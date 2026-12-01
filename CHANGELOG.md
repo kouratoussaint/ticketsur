@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0061)
+- **Centre de notifications** : notifications des 30 derniers jours (personnelles, annonces, nouveaux événements, changements d'événements suivis), par jour, nouvelles marquées, ouverture de la page liée, « Tout effacer » ; cloche avec point rouge dans l'Explorer, l'Accueil, Mes tickets et le Contrôle ; entrée dans le Profil. Migration 7100.
+
 ### Ajouté (ADR 0060)
 - **Tableau de bord en temps réel** : chaque scan met l'écran à jour (canal privé Supabase Realtime, sans donnée dans le signal) ; actualisation régulière en filet de sécurité.
 - **Alertes du promoteur** pendant le contrôle : 90 % de la capacité, capacité atteinte, refus en hausse à une porte (5 en 5 minutes) ; notification immédiate au propriétaire et aux gestionnaires, bandeaux sur le tableau de bord, réglage « Alertes du tableau de bord » dans les Paramètres. Migration 7000.

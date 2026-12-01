@@ -10692,4 +10692,49 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsDashboardAlertsHint =>
       'Pendant le contrôle : 90 % de la capacité, capacité atteinte, refus en hausse à une porte.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsSubtitle => 'Les 30 derniers jours';
+
+  @override
+  String get notificationsEntrySubtitle =>
+      'Messages reçus ces 30 derniers jours';
+
+  @override
+  String get notificationsToday => 'Aujourd\'hui';
+
+  @override
+  String get notificationsYesterday => 'Hier';
+
+  @override
+  String get notificationsNew => 'Nouvelle';
+
+  @override
+  String get notificationsEmptyTitle => 'Aucune notification';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Réponses du support, rappels, nouveaux événements et alertes s\'afficheront ici.';
+
+  @override
+  String get notificationsErrorTitle => 'Notifications indisponibles';
+
+  @override
+  String get notificationsErrorBody => 'Vérifiez la connexion puis réessayez.';
+
+  @override
+  String get notificationsRetry => 'Réessayer';
+
+  @override
+  String get notificationsClear => 'Tout effacer';
+
+  @override
+  String get notificationsClearTitle => 'Effacer les notifications ?';
+
+  @override
+  String get notificationsClearBody =>
+      'La liste est vidée sur ce téléphone. Les prochaines notifications s\'afficheront normalement.';
 }

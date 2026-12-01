@@ -58,6 +58,7 @@ import 'package:ticketsur/features/journal/presentation/journal_page.dart';
 import 'package:ticketsur/features/legal/domain/legal_document.dart';
 import 'package:ticketsur/features/legal/presentation/legal_pages.dart';
 import 'package:ticketsur/features/moderation/presentation/console_reports_page.dart';
+import 'package:ticketsur/features/notifications/presentation/notification_center_page.dart';
 import 'package:ticketsur/features/org_settings/presentation/org_settings_page.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/features/organizations/domain/organization.dart';
@@ -384,6 +385,9 @@ abstract final class AppRoutes {
 
   /// À propos : version, mise à jour, mentions (ouverte à tous).
   static const String about = '/a-propos';
+
+  /// Centre de notifications (ADR 0061), avec ou sans compte.
+  static const String notifications = '/notifications';
 
   /// Mentions légales : `/mentions/conditions` ou `/mentions/confidentialite`.
   static String legal(LegalSlug slug) => '/mentions/${legalPathOf(slug)}';
@@ -1005,6 +1009,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.about,
         pageBuilder: (context, state) => _forwardPage(state, const AboutPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        pageBuilder: (context, state) =>
+            _forwardPage(state, const NotificationCenterPage()),
       ),
       GoRoute(
         path: '/mentions/:slug',

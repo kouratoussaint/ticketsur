@@ -29,6 +29,7 @@ import 'package:ticketsur/features/events/domain/event.dart';
 import 'package:ticketsur/features/events/presentation/event_copy.dart';
 import 'package:ticketsur/features/events/presentation/event_cover.dart';
 import 'package:ticketsur/features/favorites/presentation/favorite_button.dart';
+import 'package:ticketsur/features/notifications/presentation/notification_center_page.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
 /// Explorer : les événements publics, sans compte (refonte Tikéo, étape B).
@@ -191,10 +192,13 @@ class _ExplorePageState extends ConsumerState<ExplorePage> {
                   title: l10n.exploreHeroTitle,
                   subtitle: l10n.exploreHeroSubtitle,
                   actions: [
-                    CityPillButton(
-                      city: query.city,
-                      onPressed: () => unawaited(_pickCity(query)),
+                    Flexible(
+                      child: CityPillButton(
+                        city: query.city,
+                        onPressed: () => unawaited(_pickCity(query)),
+                      ),
                     ),
+                    const NotificationsBell(),
                   ],
                 ),
                 TikeoOverlapCard(

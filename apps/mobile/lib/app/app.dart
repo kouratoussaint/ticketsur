@@ -11,6 +11,7 @@ import 'package:ticketsur/design_system/ticketsur_theme.dart';
 import 'package:ticketsur/features/admin_accounts/presentation/password_change_gate.dart';
 import 'package:ticketsur/features/auth/application/auth_providers.dart';
 import 'package:ticketsur/features/notifications/application/event_topics.dart';
+import 'package:ticketsur/features/notifications/application/notification_center_providers.dart';
 import 'package:ticketsur/features/notifications/application/push_providers.dart';
 import 'package:ticketsur/features/notifications/domain/push.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
@@ -48,6 +49,9 @@ class _TicketSurAppState extends ConsumerState<TicketSurApp> {
   StreamSubscription<String>? _opened;
   StreamSubscription<String>? _trayOpened;
   StreamSubscription<void>? _recovery;
+
+  /// Retour dans l'app : le centre de notifications relit sa liste.
+  late final AppLifecycleListener _lifecycle;
   bool _updateShown = false;
 
   /// « Nouvelle version disponible » : une fenêtre par lancement (#9).
@@ -72,6 +76,9 @@ class _TicketSurAppState extends ConsumerState<TicketSurApp> {
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(notificationsProvider),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(SystemNavigator.setFrameworkHandlesBack(true));
       unawaited(_listenToPush());
@@ -89,6 +96,7 @@ class _TicketSurAppState extends ConsumerState<TicketSurApp> {
     unawaited(_opened?.cancel());
     unawaited(_trayOpened?.cancel());
     unawaited(_recovery?.cancel());
+    _lifecycle.dispose();
     super.dispose();
   }
 
@@ -112,6 +120,8 @@ class _TicketSurAppState extends ConsumerState<TicketSurApp> {
     _opened = service.opened.listen(_open);
     _trayOpened = tray.opened.listen(_open);
     _foreground = service.foreground.listen((message) async {
+      // Centre de notifications : le nouveau message y apparaît.
+      ref.invalidate(notificationsProvider);
       // Dans la barre du téléphone, comme app fermée (ADR 0054) ; sinon
       // bandeau en bas de l'écran.
       if (await tray.show(message)) return;

@@ -16419,6 +16419,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pendant le contrôle : 90 % de la capacité, capacité atteinte, refus en hausse à une porte.'**
   String get settingsDashboardAlertsHint;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les 30 derniers jours'**
+  String get notificationsSubtitle;
+
+  /// No description provided for @notificationsEntrySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages reçus ces 30 derniers jours'**
+  String get notificationsEntrySubtitle;
+
+  /// No description provided for @notificationsToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get notificationsToday;
+
+  /// No description provided for @notificationsYesterday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hier'**
+  String get notificationsYesterday;
+
+  /// No description provided for @notificationsNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle'**
+  String get notificationsNew;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses du support, rappels, nouveaux événements et alertes s\'afficheront ici.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationsErrorTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications indisponibles'**
+  String get notificationsErrorTitle;
+
+  /// No description provided for @notificationsErrorBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez la connexion puis réessayez.'**
+  String get notificationsErrorBody;
+
+  /// No description provided for @notificationsRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get notificationsRetry;
+
+  /// No description provided for @notificationsClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout effacer'**
+  String get notificationsClear;
+
+  /// No description provided for @notificationsClearTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer les notifications ?'**
+  String get notificationsClearTitle;
+
+  /// No description provided for @notificationsClearBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La liste est vidée sur ce téléphone. Les prochaines notifications s\'afficheront normalement.'**
+  String get notificationsClearBody;
 }
 
 class _AppLocalizationsDelegate

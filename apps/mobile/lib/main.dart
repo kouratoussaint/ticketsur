@@ -47,8 +47,10 @@ import 'package:ticketsur/features/legal/application/legal_providers.dart';
 import 'package:ticketsur/features/legal/data/supabase_legal_repository.dart';
 import 'package:ticketsur/features/moderation/application/moderation_providers.dart';
 import 'package:ticketsur/features/moderation/data/supabase_moderation_repository.dart';
+import 'package:ticketsur/features/notifications/application/notification_center_providers.dart';
 import 'package:ticketsur/features/notifications/application/push_providers.dart';
 import 'package:ticketsur/features/notifications/data/firebase_push_service.dart';
+import 'package:ticketsur/features/notifications/data/supabase_notification_center_repository.dart';
 import 'package:ticketsur/features/notifications/data/supabase_push_repository.dart';
 import 'package:ticketsur/features/notifications/data/tray_notifier.dart';
 import 'package:ticketsur/features/org_settings/application/org_settings_providers.dart';
@@ -121,6 +123,9 @@ Future<void> main() async {
         ),
         dashboardLiveFeedProvider.overrideWithValue(
           SupabaseDashboardLiveFeed(client),
+        ),
+        notificationCenterRepositoryProvider.overrideWithValue(
+          SupabaseNotificationCenterRepository(client),
         ),
         catalogRepositoryProvider.overrideWithValue(
           SupabaseCatalogRepository(client),

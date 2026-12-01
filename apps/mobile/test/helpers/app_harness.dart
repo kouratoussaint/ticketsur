@@ -25,9 +25,11 @@ import 'package:ticketsur/features/events/application/event_setup_providers.dart
 import 'package:ticketsur/features/journal/presentation/journal_page.dart';
 import 'package:ticketsur/features/legal/application/legal_providers.dart';
 import 'package:ticketsur/features/moderation/application/moderation_providers.dart';
+import 'package:ticketsur/features/notifications/application/notification_center_providers.dart';
 import 'package:ticketsur/features/notifications/application/push_providers.dart';
 import 'package:ticketsur/features/notifications/data/tray_notifier.dart';
 import 'package:ticketsur/features/notifications/domain/push.dart';
+import 'package:ticketsur/features/notifications/presentation/notification_center_page.dart';
 import 'package:ticketsur/features/org_settings/application/org_settings_providers.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/features/platform/application/platform_providers.dart';
@@ -67,6 +69,7 @@ import 'fake_event_setup_repository.dart';
 import 'fake_journal_repository.dart';
 import 'fake_legal_repository.dart';
 import 'fake_moderation_repository.dart';
+import 'fake_notification_center_repository.dart';
 import 'fake_org_settings_repository.dart';
 import 'fake_organization_repository.dart';
 import 'fake_platform_repository.dart';
@@ -144,6 +147,8 @@ Future<List<Override>> appOverrides({
   FakeTicketRenderer? renderer,
   Duration dashboardRefresh = const Duration(hours: 1),
   DashboardLiveFeed? dashboardLive,
+  FakeNotificationCenterRepository? notificationCenter,
+  DateTime? notificationClock,
   Map<String, Object> preferences = const {},
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
@@ -193,6 +198,13 @@ Future<List<Override>> appOverrides({
     dashboardRefreshIntervalProvider.overrideWithValue(dashboardRefresh),
     dashboardLiveFeedProvider.overrideWithValue(
       dashboardLive ?? const NoDashboardLiveFeed(),
+    ),
+    notificationCenterRepositoryProvider.overrideWithValue(
+      notificationCenter ?? FakeNotificationCenterRepository(),
+    ),
+    // Heure du centre de notifications : celle du catalogue (1er juin 2030).
+    notificationClockProvider.overrideWithValue(
+      () => notificationClock ?? DateTime.utc(2030, 6),
     ),
     // Aucun sélecteur système en test : renoncement par défaut.
     importFilePickerProvider.overrideWithValue(
