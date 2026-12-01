@@ -32,6 +32,7 @@ import 'package:ticketsur/features/events/presentation/event_cover.dart';
 import 'package:ticketsur/features/events/presentation/event_status_chip.dart';
 import 'package:ticketsur/features/events/presentation/events_tab_page.dart';
 import 'package:ticketsur/features/home/first_steps_card.dart';
+import 'package:ticketsur/features/notifications/presentation/notification_center_page.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/features/organizations/presentation/organization_copy.dart';
 import 'package:ticketsur/features/organizations/presentation/organization_switcher.dart';
@@ -157,6 +158,7 @@ class _Header extends ConsumerWidget {
       titleKey: const Key('home-hello'),
       subtitle: l10n.homeHeroSubtitle,
       actions: [
+        const NotificationsBell(),
         // Recherche globale (lot 4-6b) : propriétaire et gestionnaires.
         if (canManageEvents(ref.watch(activeOrganizationProvider)))
           IconButton(

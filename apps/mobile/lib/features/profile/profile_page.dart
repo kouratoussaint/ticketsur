@@ -146,6 +146,15 @@ class ProfilePage extends ConsumerWidget {
                         ),
                       const _ClosedOrganizationsRow(),
                       SettingsRow(
+                        key: const Key('profile-notifications'),
+                        icon: Icons.notifications_rounded,
+                        tint: tints.red,
+                        title: l10n.notificationsTitle,
+                        subtitle: l10n.notificationsEntrySubtitle,
+                        onTap: () =>
+                            unawaited(context.push(AppRoutes.notifications)),
+                      ),
+                      SettingsRow(
                         key: const Key('profile-settings'),
                         icon: Icons.settings_rounded,
                         tint: tints.gray,

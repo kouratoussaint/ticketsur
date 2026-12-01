@@ -5979,5 +5979,19 @@
   },
   "dashboardNoDoor": "porte inconnue",
   "settingsDashboardAlerts": "Alertes du tableau de bord",
-  "settingsDashboardAlertsHint": "Pendant le contrôle : 90 % de la capacité, capacité atteinte, refus en hausse à une porte."
+  "settingsDashboardAlertsHint": "Pendant le contrôle : 90 % de la capacité, capacité atteinte, refus en hausse à une porte.",
+  "notificationsTitle": "Notifications",
+  "notificationsSubtitle": "Les 30 derniers jours",
+  "notificationsEntrySubtitle": "Messages reçus ces 30 derniers jours",
+  "notificationsToday": "Aujourd'hui",
+  "notificationsYesterday": "Hier",
+  "notificationsNew": "Nouvelle",
+  "notificationsEmptyTitle": "Aucune notification",
+  "notificationsEmptyBody": "Réponses du support, rappels, nouveaux événements et alertes s'afficheront ici.",
+  "notificationsErrorTitle": "Notifications indisponibles",
+  "notificationsErrorBody": "Vérifiez la connexion puis réessayez.",
+  "notificationsRetry": "Réessayer",
+  "notificationsClear": "Tout effacer",
+  "notificationsClearTitle": "Effacer les notifications ?",
+  "notificationsClearBody": "La liste est vidée sur ce téléphone. Les prochaines notifications s'afficheront normalement."
 }

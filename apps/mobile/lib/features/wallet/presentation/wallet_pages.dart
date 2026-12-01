@@ -27,6 +27,7 @@ import 'package:ticketsur/features/events/domain/event.dart';
 import 'package:ticketsur/features/events/domain/event_time.dart';
 import 'package:ticketsur/features/events/presentation/event_copy.dart';
 import 'package:ticketsur/features/events/presentation/event_cover.dart';
+import 'package:ticketsur/features/notifications/presentation/notification_center_page.dart';
 import 'package:ticketsur/features/scanner/presentation/camera/scan_camera.dart';
 import 'package:ticketsur/features/ticket_templates/presentation/ticket_artwork.dart';
 import 'package:ticketsur/features/tickets/domain/ticket.dart';
@@ -124,6 +125,7 @@ class WalletPage extends ConsumerWidget {
       illustration: TikeoIllustration.wallet,
       onBack: showBack ? () => context.popOr(AppRoutes.profile) : null,
       overlap: withSummary ? TikeoSizes.heroOverlap : 0,
+      actions: [if (!showBack) const NotificationsBell()],
     );
     final content = switch (wallet) {
       AsyncData(value: WalletState(:final tickets)) when tickets.isEmpty => [

@@ -15,6 +15,7 @@ import 'package:ticketsur/design_system/widgets/fade_slide_in.dart';
 import 'package:ticketsur/design_system/widgets/skeleton.dart';
 import 'package:ticketsur/features/announcements/presentation/announcement_banner.dart';
 import 'package:ticketsur/features/events/presentation/event_copy.dart';
+import 'package:ticketsur/features/notifications/presentation/notification_center_page.dart';
 import 'package:ticketsur/features/scanner/application/scan_providers.dart';
 import 'package:ticketsur/features/scanner/domain/scan_post.dart';
 import 'package:ticketsur/l10n/l10n.dart';
@@ -47,6 +48,7 @@ class ControlHomePage extends ConsumerWidget {
       illustration: TikeoIllustration.scanner,
       onBack: canPop ? () => Navigator.of(context).maybePop() : null,
       overlap: mine == null || mine.isEmpty ? 0 : TikeoSizes.heroOverlap,
+      actions: const [NotificationsBell()],
     );
     return Scaffold(
       body: RefreshIndicator(

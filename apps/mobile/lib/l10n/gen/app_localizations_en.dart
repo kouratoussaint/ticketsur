@@ -10609,4 +10609,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsDashboardAlertsHint =>
       'During entry control: 90% of capacity, capacity reached, refusals rising at a gate.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsSubtitle => 'The last 30 days';
+
+  @override
+  String get notificationsEntrySubtitle =>
+      'Messages received in the last 30 days';
+
+  @override
+  String get notificationsToday => 'Today';
+
+  @override
+  String get notificationsYesterday => 'Yesterday';
+
+  @override
+  String get notificationsNew => 'New';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Support replies, reminders, new events and alerts will show up here.';
+
+  @override
+  String get notificationsErrorTitle => 'Notifications unavailable';
+
+  @override
+  String get notificationsErrorBody => 'Check your connection, then try again.';
+
+  @override
+  String get notificationsRetry => 'Try again';
+
+  @override
+  String get notificationsClear => 'Clear all';
+
+  @override
+  String get notificationsClearTitle => 'Clear notifications?';
+
+  @override
+  String get notificationsClearBody =>
+      'The list is emptied on this phone. Future notifications will show up as usual.';
 }

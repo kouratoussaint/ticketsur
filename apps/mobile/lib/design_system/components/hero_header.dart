@@ -122,8 +122,14 @@ class TikeoHeroHeader extends StatelessWidget {
                           height: TikeoSizes.headerLogo,
                           onDark: true,
                         ),
-                      const Spacer(),
-                      ...actions,
+                      // Actions à droite ; une action `Flexible` (ville de
+                      // l'Explorer) prend la place qui reste.
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: actions,
+                        ),
+                      ),
                     ],
                   ),
                 ),

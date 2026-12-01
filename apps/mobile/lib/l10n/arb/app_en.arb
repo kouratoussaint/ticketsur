@@ -2716,5 +2716,19 @@
   "dashboardAlertRefusalsBody": "{count} refusals in 5 minutes (alert at {time}). Check what is happening at this gate.",
   "dashboardNoDoor": "unknown gate",
   "settingsDashboardAlerts": "Dashboard alerts",
-  "settingsDashboardAlertsHint": "During entry control: 90% of capacity, capacity reached, refusals rising at a gate."
+  "settingsDashboardAlertsHint": "During entry control: 90% of capacity, capacity reached, refusals rising at a gate.",
+  "notificationsTitle": "Notifications",
+  "notificationsSubtitle": "The last 30 days",
+  "notificationsEntrySubtitle": "Messages received in the last 30 days",
+  "notificationsToday": "Today",
+  "notificationsYesterday": "Yesterday",
+  "notificationsNew": "New",
+  "notificationsEmptyTitle": "No notifications",
+  "notificationsEmptyBody": "Support replies, reminders, new events and alerts will show up here.",
+  "notificationsErrorTitle": "Notifications unavailable",
+  "notificationsErrorBody": "Check your connection, then try again.",
+  "notificationsRetry": "Try again",
+  "notificationsClear": "Clear all",
+  "notificationsClearTitle": "Clear notifications?",
+  "notificationsClearBody": "The list is emptied on this phone. Future notifications will show up as usual."
 }
