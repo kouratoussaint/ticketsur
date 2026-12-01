@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
     show FutureProviderFamily, NotifierProviderFamily;
+import 'package:ticketsur/features/dashboard/data/dashboard_live_feed.dart';
 import 'package:ticketsur/features/dashboard/domain/event_dashboard.dart';
 import 'package:ticketsur/features/dashboard/domain/event_summary.dart';
 
@@ -17,6 +18,17 @@ final dashboardRepositoryProvider = Provider<DashboardRepository>(
 /// Intervalle d'actualisation automatique pendant que l'écran est visible.
 final dashboardRefreshIntervalProvider = Provider<Duration>(
   (ref) => const Duration(seconds: 15),
+);
+
+/// Canal temps réel des scans (ADR 0060) ; sans canal par défaut.
+final dashboardLiveFeedProvider = Provider<DashboardLiveFeed>(
+  (ref) => const NoDashboardLiveFeed(),
+);
+
+/// Attente avant de relire après un scan : plusieurs scans rapprochés ne
+/// donnent qu'une lecture.
+final dashboardLiveDebounceProvider = Provider<Duration>(
+  (ref) => const Duration(milliseconds: 1500),
 );
 
 /// État du tableau de bord : les derniers chiffres reçus et l'issue de la

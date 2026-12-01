@@ -78,6 +78,16 @@ class ProfileController extends AsyncNotifier<UserProfile> {
     if (current == null) return;
     state = AsyncData(current.copyWith(eventReminders: saved));
   }
+
+  /// Active ou coupe les alertes du tableau de bord (ADR 0060).
+  Future<void> setDashboardAlerts({required bool enabled}) async {
+    final saved = await ref
+        .read(profileRepositoryProvider)
+        .setDashboardAlerts(enabled: enabled);
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(dashboardAlerts: saved));
+  }
 }
 
 /// Profil de l'utilisateur connecté (libéré à la déconnexion).

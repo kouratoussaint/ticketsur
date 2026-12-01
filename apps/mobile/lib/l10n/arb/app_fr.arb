@@ -5930,5 +5930,54 @@
   "adminOrgsUnverified": "Badge vérifié retiré.",
   "auditAdminOrganizationVerified": "Badge « Structure vérifiée » donné",
   "auditAdminOrganizationUnverified": "Badge « Structure vérifiée » retiré",
-  "auditOrganizationVerificationLapsed": "Badge vérifié retiré (nom changé)"
+  "auditOrganizationVerificationLapsed": "Badge vérifié retiré (nom changé)",
+  "dashboardRealtimeAt": "En temps réel · dernier calcul à {time}",
+  "@dashboardRealtimeAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAlertCapacity90": "90 % de la capacité atteinte",
+  "dashboardAlertCapacityFull": "Capacité atteinte",
+  "dashboardAlertCapacityBody": "{count} personnes entrées sur {capacity} (alerte de {time}).",
+  "@dashboardAlertCapacityBody": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "capacity": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAlertRefusals": "Refus en hausse : {door}",
+  "@dashboardAlertRefusals": {
+    "placeholders": {
+      "door": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAlertRefusalsBody": "{count} refus en 5 minutes (alerte de {time}). Vérifiez ce qui se passe à cette porte.",
+  "@dashboardAlertRefusalsBody": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNoDoor": "porte inconnue",
+  "settingsDashboardAlerts": "Alertes du tableau de bord",
+  "settingsDashboardAlertsHint": "Pendant le contrôle : 90 % de la capacité, capacité atteinte, refus en hausse à une porte."
 }

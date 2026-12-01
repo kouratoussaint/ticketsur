@@ -70,6 +70,17 @@ class FakeProfileRepository implements ProfileRepository {
     );
   }
 
+  /// Choix envoyés pour les alertes du tableau de bord.
+  final List<bool> alertCalls = [];
+
+  @override
+  Future<bool> setDashboardAlerts({required bool enabled}) async {
+    alertCalls.add(enabled);
+    _fail();
+    profile = profile.copyWith(dashboardAlerts: enabled);
+    return enabled;
+  }
+
   @override
   Future<bool> setEventReminders({required bool enabled}) async {
     reminderCalls.add(enabled);

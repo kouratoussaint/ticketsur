@@ -16365,6 +16365,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Badge vérifié retiré (nom changé)'**
   String get auditOrganizationVerificationLapsed;
+
+  /// No description provided for @dashboardRealtimeAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'En temps réel · dernier calcul à {time}'**
+  String dashboardRealtimeAt(String time);
+
+  /// No description provided for @dashboardAlertCapacity90.
+  ///
+  /// In fr, this message translates to:
+  /// **'90 % de la capacité atteinte'**
+  String get dashboardAlertCapacity90;
+
+  /// No description provided for @dashboardAlertCapacityFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capacité atteinte'**
+  String get dashboardAlertCapacityFull;
+
+  /// No description provided for @dashboardAlertCapacityBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} personnes entrées sur {capacity} (alerte de {time}).'**
+  String dashboardAlertCapacityBody(int count, int capacity, String time);
+
+  /// No description provided for @dashboardAlertRefusals.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refus en hausse : {door}'**
+  String dashboardAlertRefusals(String door);
+
+  /// No description provided for @dashboardAlertRefusalsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} refus en 5 minutes (alerte de {time}). Vérifiez ce qui se passe à cette porte.'**
+  String dashboardAlertRefusalsBody(int count, String time);
+
+  /// No description provided for @dashboardNoDoor.
+  ///
+  /// In fr, this message translates to:
+  /// **'porte inconnue'**
+  String get dashboardNoDoor;
+
+  /// No description provided for @settingsDashboardAlerts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes du tableau de bord'**
+  String get settingsDashboardAlerts;
+
+  /// No description provided for @settingsDashboardAlertsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pendant le contrôle : 90 % de la capacité, capacité atteinte, refus en hausse à une porte.'**
+  String get settingsDashboardAlertsHint;
 }
 
 class _AppLocalizationsDelegate

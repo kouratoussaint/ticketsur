@@ -156,10 +156,27 @@ void main() {
       expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
     });
 
+    testWidgets(
+      'alertes du tableau de bord : réglage du promoteur (ADR 0060)',
+      (tester) async {
+        profiles = FakeProfileRepository();
+        await openApp(tester);
+        await go(tester, AppRoutes.settings);
+        final toggle = find.byKey(const Key('settings-dashboard-alerts'));
+        await reveal(tester, toggle);
+        expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(profiles!.alertCalls, [false]);
+        expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      },
+    );
+
     testWidgets('sans compte : pas de réglage des rappels', (tester) async {
       await openApp(tester, signedIn: null);
       await go(tester, AppRoutes.settings);
       expect(find.byKey(const Key('settings-reminders')), findsNothing);
+      expect(find.byKey(const Key('settings-dashboard-alerts')), findsNothing);
     });
 
     testWidgets('mentions lisibles sans compte', (tester) async {

@@ -35,6 +35,7 @@ import 'package:ticketsur/features/catalog/data/supabase_catalog_repository.dart
 import 'package:ticketsur/features/closed_orgs/application/closed_org_providers.dart';
 import 'package:ticketsur/features/closed_orgs/data/supabase_closed_org_repository.dart';
 import 'package:ticketsur/features/dashboard/application/dashboard_providers.dart';
+import 'package:ticketsur/features/dashboard/data/dashboard_live_feed.dart';
 import 'package:ticketsur/features/dashboard/data/supabase_dashboard_repository.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
 import 'package:ticketsur/features/events/application/event_setup_providers.dart';
@@ -117,6 +118,9 @@ Future<void> main() async {
         ),
         dashboardRepositoryProvider.overrideWithValue(
           SupabaseDashboardRepository(client),
+        ),
+        dashboardLiveFeedProvider.overrideWithValue(
+          SupabaseDashboardLiveFeed(client),
         ),
         catalogRepositoryProvider.overrideWithValue(
           SupabaseCatalogRepository(client),

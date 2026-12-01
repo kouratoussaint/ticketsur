@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ticketsur/features/dashboard/data/dashboard_live_feed.dart';
 import 'package:ticketsur/features/dashboard/domain/event_dashboard.dart';
 import 'package:ticketsur/features/dashboard/domain/event_summary.dart';
 import 'package:ticketsur/features/scanner/domain/scan_verdict.dart';
@@ -193,3 +194,18 @@ EventSummary sampleSummary({String eventId = 'evt-1'}) => EventSummary(
     ),
   ],
 );
+
+/// Canal temps réel piloté par les tests (ADR 0060).
+class FakeDashboardLiveFeed implements DashboardLiveFeed {
+  final StreamController<DashboardLiveEvent> events =
+      StreamController<DashboardLiveEvent>.broadcast();
+
+  /// Événements écoutés.
+  final List<String> watched = [];
+
+  @override
+  Stream<DashboardLiveEvent> watch(String eventId) {
+    watched.add(eventId);
+    return events.stream;
+  }
+}

@@ -24,6 +24,7 @@ import 'package:ticketsur/design_system/widgets/fade_slide_in.dart';
 import 'package:ticketsur/design_system/widgets/skeleton.dart';
 import 'package:ticketsur/features/catalog/presentation/catalog_copy.dart';
 import 'package:ticketsur/features/dashboard/application/dashboard_providers.dart';
+import 'package:ticketsur/features/dashboard/data/dashboard_live_feed.dart';
 import 'package:ticketsur/features/dashboard/domain/event_dashboard.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
 import 'package:ticketsur/features/events/domain/event_time.dart';
@@ -32,9 +33,9 @@ import 'package:ticketsur/features/scanner/domain/scan_verdict.dart';
 import 'package:ticketsur/features/scanner/presentation/verdict_copy.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
+part 'dashboard_cards.dart';
 part 'dashboard_hero.dart';
 part 'dashboard_timeline.dart';
-part 'dashboard_cards.dart';
 
 /// Tableau de bord en direct d'un événement (DASH-01, S19).
 ///
@@ -56,6 +57,13 @@ class _EventDashboardPageState extends ConsumerState<EventDashboardPage> {
   late final AppLifecycleListener _lifecycle;
   bool _foreground = true;
 
+  /// Canal temps réel ouvert (ADR 0060) : l'actualisation régulière ne sert
+  /// plus que de filet, une fois sur quatre.
+  bool _realtime = false;
+  int _ticks = 0;
+  StreamSubscription<DashboardLiveEvent>? _live;
+  Timer? _debounce;
+
   DashboardController get _controller =>
       ref.read(dashboardProvider(widget.eventId).notifier);
 
@@ -70,13 +78,37 @@ class _EventDashboardPageState extends ConsumerState<EventDashboardPage> {
       onHide: () => _foreground = false,
     );
     _timer = Timer.periodic(ref.read(dashboardRefreshIntervalProvider), (_) {
+      _ticks++;
+      if (_realtime && _ticks % 4 != 0) return;
       if (_foreground && mounted) unawaited(_controller.refresh());
     });
+    _live = ref
+        .read(dashboardLiveFeedProvider)
+        .watch(widget.eventId)
+        .listen(_onLive);
+  }
+
+  void _onLive(DashboardLiveEvent event) {
+    if (!mounted) return;
+    switch (event) {
+      case DashboardLiveEvent.connected:
+        if (!_realtime) setState(() => _realtime = true);
+      case DashboardLiveEvent.disconnected:
+        if (_realtime) setState(() => _realtime = false);
+      case DashboardLiveEvent.changed:
+        // Plusieurs scans rapprochés : une seule lecture.
+        _debounce?.cancel();
+        _debounce = Timer(ref.read(dashboardLiveDebounceProvider), () {
+          if (_foreground && mounted) unawaited(_controller.refresh());
+        });
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _debounce?.cancel();
+    unawaited(_live?.cancel());
     _lifecycle.dispose();
     super.dispose();
   }
@@ -155,7 +187,13 @@ class _EventDashboardPageState extends ConsumerState<EventDashboardPage> {
       null => (const Key('dashboard-loading'), [const _LoadingView()]),
       final EventDashboard data => (
         const Key('dashboard-body'),
-        _dashboardSections(context, data: data, zone: zone, stale: state.stale),
+        _dashboardSections(
+          context,
+          data: data,
+          zone: zone,
+          stale: state.stale,
+          realtime: _realtime,
+        ),
       ),
     };
     return Scaffold(
@@ -260,6 +298,7 @@ List<Widget> _dashboardSections(
   required EventDashboard data,
   required String zone,
   required bool stale,
+  bool realtime = false,
 }) {
   final l10n = context.l10n;
   final tints = context.tints;
@@ -268,7 +307,13 @@ List<Widget> _dashboardSections(
   const gap = SizedBox(height: TikeoSizes.cardGap);
   return [
     gap,
-    _LiveBar(data: data, zone: zone, stale: stale),
+    _LiveBar(data: data, zone: zone, stale: stale, realtime: realtime),
+    // Alertes de l'événement en cours (ADR 0060).
+    if (data.scanWindowOpen)
+      for (final alert in data.alerts) ...[
+        gap,
+        _AlertBanner(alert: alert, data: data, zone: zone),
+      ],
     gap,
     FadeSlideIn(
       delay: const Duration(milliseconds: 40),
