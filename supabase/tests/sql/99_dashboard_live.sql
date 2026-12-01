@@ -143,10 +143,18 @@ begin
   if to_regclass('realtime.messages') is null then
     return 'absent';
   end if;
-  execute 'select count(*) from realtime.messages where topic = $1 and extension = ''broadcast'''
-    into v_count using p_topic;
   select count(*) into v_policy from pg_policies
    where schemaname = 'realtime' and tablename = 'messages' and policyname = 'tikeo_dashboard_live';
+  -- Le service Realtime crée la partition du jour quand un client se connecte :
+  -- sans elle, realtime.send n'écrit rien (avertissement), le scan passe.
+  if not exists (
+    select 1 from pg_inherits i join pg_class c on c.oid = i.inhrelid
+     where i.inhparent = 'realtime.messages'::regclass
+       and c.relname = 'messages_' || to_char(now() at time zone 'UTC', 'YYYY_MM_DD')) then
+    return case when v_policy = 1 then 'ok' else 'politique ' || v_policy end;
+  end if;
+  execute 'select count(*) from realtime.messages where topic = $1 and extension = ''broadcast'''
+    into v_count using p_topic;
   return case when v_count > 0 and v_policy = 1 then 'ok'
               else 'messages ' || v_count || ', politique ' || v_policy end;
 end;
