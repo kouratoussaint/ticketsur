@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Modifié (ADR 0058)
+- **APK allégée** : code Dart compacté (symboles gardés en artefact du build), polices réduites aux alphabets latins, logos inutilisés retirés de l'APK ; budget de taille vérifié à chaque build. Le module de lecture des QR reste embarqué (aucune fonction perdue sur les téléphones sans services Google).
+
 ### Modifié (ADR 0057)
 - **Pertes évitées** : un refus « déjà utilisé » n'est écarté comme double scan que s'il arrive moins de **15 secondes** (au lieu d'une minute) après l'entrée du même ticket ; le tableau de bord indique combien de refus sont écartés et pourquoi.
 - **Console › Réglages** : « Doubles scans » règle ce délai (0 à 300 secondes).

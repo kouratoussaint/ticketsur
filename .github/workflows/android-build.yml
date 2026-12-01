@@ -121,7 +121,10 @@ jobs:
           TICKETSUR_KEY_PASSWORD: ${{ secrets.TICKETSUR_KEY_PASSWORD }}
         # Numéro de build = numéro du run : toujours croissant, chaque APK est
         # une mise à jour de la précédente.
-        run: flutter build apk --release --split-per-abi --build-number="$GITHUB_RUN_NUMBER" --dart-define=TIKEO_BUILD="$GITHUB_RUN_NUMBER" --dart-define-from-file=config/staging.json --dart-define-from-file="$TIKEO_FIREBASE_DEFINES"
+        # Code Dart compacté (--obfuscate) et informations de débogage sorties
+        # de l'APK (--split-debug-info, gardées en artefact pour lire une trace
+        # de plantage) : APK plus légère (ADR 0058).
+        run: flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --build-number="$GITHUB_RUN_NUMBER" --dart-define=TIKEO_BUILD="$GITHUB_RUN_NUMBER" --dart-define-from-file=config/staging.json --dart-define-from-file="$TIKEO_FIREBASE_DEFINES"
       - name: Effacer la clé du runner
         if: always()
         run: rm -f "$RUNNER_TEMP/ticketsur.jks"
@@ -162,6 +165,16 @@ jobs:
             fi
             name="TicketSur-staging-${version}-${GITHUB_SHA::7}-$abi.apk"
             cp "$apk" "/tmp/apk/$name"
+            # Budget de taille (ADR 0058) : une dépendance lourde ajoutée par
+            # mégarde fait échouer le build au lieu d'alourdir l'APK en silence.
+            size=$(stat -c %s "$apk")
+            case "$abi" in arm64-v8a) budget=$((36 * 1024 * 1024)) ;; armeabi-v7a) budget=$((34 * 1024 * 1024)) ;; esac
+            echo "Taille $abi : $((size / 1024)) Kio (budget $((budget / 1024)) Kio)"
+            echo "- $abi : $(numfmt --to=iec-i --suffix=o "$size") (budget $(numfmt --to=iec-i --suffix=o "$budget"))" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$size" -gt "$budget" ]; then
+              echo "::error::APK $abi trop lourde : $size octets (budget $budget)."
+              exit 1
+            fi
           done
           (cd /tmp/apk && sha256sum *.apk | tee SHA256SUMS.txt && ls -lh)
           echo "ARTIFACT_NAME=TicketSur-staging-${version}-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
@@ -180,6 +193,14 @@ jobs:
           name: ${{ env.ARTIFACT_NAME }}
           path: /tmp/apk/
           retention-days: 30
+          if-no-files-found: error
+      # Symboles du code compacté : pas un secret ; sert à relire une trace de
+      # plantage (flutter symbolize).
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}-symboles
+          path: apps/mobile/build/symbols/
+          retention-days: 90
           if-no-files-found: error
 
   release:
