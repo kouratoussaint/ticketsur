@@ -46,7 +46,11 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/branding/
+    # Seuls les logos affichés par l'app sont embarqués (APK allégée, ADR 0058) ;
+    # Tikeo_Icone.png et Tikeo_Symbole.png restent dans le dépôt comme sources.
+    - assets/branding/Tikeo_Logo.png
+    - assets/branding/Tikeo_Logo_Clair.png
+    - assets/branding/Tikeo_Logo_Clair_480.png
     - assets/sounds/
   fonts:
     - family: Nunito
