@@ -16293,6 +16293,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Délai des doubles scans modifié'**
   String get auditAdminDoubleScanUpdated;
+
+  /// No description provided for @verifiedBadgeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Structure vérifiée'**
+  String get verifiedBadgeLabel;
+
+  /// No description provided for @verifiedInfoBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe Tikéo a vérifié l\'identité de cette structure (documents et contacts). Le badge ne garantit pas chaque événement : en cas de doute, signalez-le depuis sa fiche.'**
+  String get verifiedInfoBody;
+
+  /// No description provided for @orgNameVerifiedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre structure est vérifiée : changer son nom retire le badge, que l\'équipe Tikéo pourra redonner.'**
+  String get orgNameVerifiedHint;
+
+  /// No description provided for @adminOrgsVerify.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer comme vérifiée'**
+  String get adminOrgsVerify;
+
+  /// No description provided for @adminOrgsVerifyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {name} » portera le badge « Structure vérifiée » sur sa page et ses événements. Faites-le seulement après avoir vérifié ses documents.'**
+  String adminOrgsVerifyHint(String name);
+
+  /// No description provided for @adminOrgsVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge « Structure vérifiée » donné.'**
+  String get adminOrgsVerified;
+
+  /// No description provided for @adminOrgsUnverify.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le badge vérifié'**
+  String get adminOrgsUnverify;
+
+  /// No description provided for @adminOrgsUnverifyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le badge disparaît de la page et des événements de la structure. Le motif est envoyé au propriétaire s\'il est prévenu.'**
+  String get adminOrgsUnverifyHint;
+
+  /// No description provided for @adminOrgsUnverified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge vérifié retiré.'**
+  String get adminOrgsUnverified;
+
+  /// No description provided for @auditAdminOrganizationVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge « Structure vérifiée » donné'**
+  String get auditAdminOrganizationVerified;
+
+  /// No description provided for @auditAdminOrganizationUnverified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge « Structure vérifiée » retiré'**
+  String get auditAdminOrganizationUnverified;
+
+  /// No description provided for @auditOrganizationVerificationLapsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge vérifié retiré (nom changé)'**
+  String get auditOrganizationVerificationLapsed;
 }
 
 class _AppLocalizationsDelegate

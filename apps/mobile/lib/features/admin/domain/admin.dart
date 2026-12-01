@@ -108,6 +108,7 @@ final class AdminOrganization {
     this.disabledAt,
     this.disabledReason,
     this.closedAt,
+    this.verifiedAt,
   });
 
   factory fromJson(Map<String, Object?> json) => AdminOrganization(
@@ -124,6 +125,7 @@ final class AdminOrganization {
     disabledAt: _date(json['disabled_at']),
     disabledReason: json['disabled_reason'] as String?,
     closedAt: _date(json['closed_at']),
+    verifiedAt: _date(json['verified_at']),
   );
 
   final String id;
@@ -141,6 +143,9 @@ final class AdminOrganization {
 
   /// Fermée pour toujours (lot 4-11b) : ni réactivation ni modification.
   final DateTime? closedAt;
+
+  /// Badge « Structure vérifiée » (ADR 0059).
+  final DateTime? verifiedAt;
 }
 
 /// Filtre de la liste des comptes (`admin_accounts`, `p_filter`).

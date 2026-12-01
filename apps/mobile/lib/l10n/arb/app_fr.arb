@@ -5911,5 +5911,24 @@
   },
   "consoleDoubleScanSheetTitle": "Délai des doubles scans",
   "consoleDoubleScanSheetHint": "Après l'entrée d'un ticket, le scanner peut relire le même QR. Pendant ce délai, ces refus ne sont pas comptés comme des pertes évitées.",
-  "auditAdminDoubleScanUpdated": "Délai des doubles scans modifié"
+  "auditAdminDoubleScanUpdated": "Délai des doubles scans modifié",
+  "verifiedBadgeLabel": "Structure vérifiée",
+  "verifiedInfoBody": "L'équipe Tikéo a vérifié l'identité de cette structure (documents et contacts). Le badge ne garantit pas chaque événement : en cas de doute, signalez-le depuis sa fiche.",
+  "orgNameVerifiedHint": "Votre structure est vérifiée : changer son nom retire le badge, que l'équipe Tikéo pourra redonner.",
+  "adminOrgsVerify": "Marquer comme vérifiée",
+  "adminOrgsVerifyHint": "« {name} » portera le badge « Structure vérifiée » sur sa page et ses événements. Faites-le seulement après avoir vérifié ses documents.",
+  "@adminOrgsVerifyHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminOrgsVerified": "Badge « Structure vérifiée » donné.",
+  "adminOrgsUnverify": "Retirer le badge vérifié",
+  "adminOrgsUnverifyHint": "Le badge disparaît de la page et des événements de la structure. Le motif est envoyé au propriétaire s'il est prévenu.",
+  "adminOrgsUnverified": "Badge vérifié retiré.",
+  "auditAdminOrganizationVerified": "Badge « Structure vérifiée » donné",
+  "auditAdminOrganizationUnverified": "Badge « Structure vérifiée » retiré",
+  "auditOrganizationVerificationLapsed": "Badge vérifié retiré (nom changé)"
 }

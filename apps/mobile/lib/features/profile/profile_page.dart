@@ -10,6 +10,7 @@ import 'package:ticketsur/design_system/components/cards.dart';
 import 'package:ticketsur/design_system/components/confirm.dart';
 import 'package:ticketsur/design_system/components/controls.dart';
 import 'package:ticketsur/design_system/components/hero_header.dart';
+import 'package:ticketsur/design_system/components/verified_badge.dart';
 import 'package:ticketsur/design_system/ticketsur_colors.dart';
 import 'package:ticketsur/design_system/ticketsur_spacing.dart';
 import 'package:ticketsur/design_system/tikeo_tints.dart';
@@ -599,10 +600,21 @@ class _OrganizationCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        organization.name,
-                        key: const Key('profile-org-name'),
-                        style: textTheme.titleSmall,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              organization.name,
+                              key: const Key('profile-org-name'),
+                              style: textTheme.titleSmall,
+                            ),
+                          ),
+                          if (organization.verified)
+                            const VerifiedBadge(
+                              key: Key('profile-org-verified'),
+                              size: 18,
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Wrap(

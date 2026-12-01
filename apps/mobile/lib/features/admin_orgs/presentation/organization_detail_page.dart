@@ -217,6 +217,44 @@ class _Detail extends ConsumerWidget {
       });
     }
 
+    Future<void> setVerified() async {
+      if (!org.verified) {
+        final reason = await showConsoleConfirm(
+          context,
+          title: l10n.adminOrgsVerify,
+          body: l10n.adminOrgsVerifyHint(org.name),
+          confirmLabel: l10n.adminOrgsVerify,
+          needsReason: false,
+          destructive: false,
+          confirmKey: const Key('org-verify-confirm'),
+        );
+        if (reason == null || !context.mounted) return;
+        await _run(context, ref, () async {
+          await orgs.setVerified(org.id, verified: true, notify: notify);
+          return l10n.adminOrgsVerified;
+        });
+        return;
+      }
+      final result = await showAccountActionSheet(
+        context,
+        title: l10n.adminOrgsUnverify,
+        body: l10n.adminOrgsUnverifyHint,
+        confirmLabel: l10n.adminOrgsUnverify,
+        notifyDefault: notify,
+        destructive: true,
+      );
+      if (result == null || !context.mounted) return;
+      await _run(context, ref, () async {
+        await orgs.setVerified(
+          org.id,
+          verified: false,
+          reason: result.reason,
+          notify: result.notify,
+        );
+        return l10n.adminOrgsUnverified;
+      });
+    }
+
     Future<void> setStatus() async {
       final reason = await showConsoleConfirm(
         context,
@@ -386,6 +424,19 @@ class _Detail extends ConsumerWidget {
             label: Text(l10n.adminOrgsRemoveLogo),
           ),
       ],
+      if (org.editable && canStatus)
+        OutlinedButton.icon(
+          key: Key(org.verified ? 'org-unverify' : 'org-verify'),
+          onPressed: () => unawaited(setVerified()),
+          icon: Icon(
+            org.verified
+                ? Icons.remove_moderator_rounded
+                : Icons.verified_rounded,
+          ),
+          label: Text(
+            org.verified ? l10n.adminOrgsUnverify : l10n.adminOrgsVerify,
+          ),
+        ),
       if (org.editable && canStatus)
         OutlinedButton.icon(
           key: Key(org.active ? 'org-suspend' : 'org-reactivate'),
@@ -605,6 +656,12 @@ class _Detail extends ConsumerWidget {
                         key: const Key('org-tag-suspended'),
                         label: l10n.consoleSuspended,
                         danger: true,
+                      ),
+                    if (org.verified)
+                      ConsoleTag(
+                        key: const Key('org-tag-verified'),
+                        label: l10n.verifiedBadgeLabel,
+                        danger: false,
                       ),
                     if (org.packName case final pack?)
                       ConsoleTag(label: pack, danger: false),

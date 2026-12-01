@@ -107,6 +107,7 @@ final class OrganizationDetail {
     this.publicPhone,
     this.disabledReason,
     this.closedAt,
+    this.verifiedAt,
     this.trashedAt,
     this.purgedAt,
     this.purgeDueAt,
@@ -146,6 +147,7 @@ final class OrganizationDetail {
       publicPhone: json['public_phone'] as String?,
       disabledReason: json['disabled_reason'] as String?,
       closedAt: _date(json['closed_at']),
+      verifiedAt: _date(json['verified_at']),
       trashedAt: _date(json['trashed_at']),
       purgedAt: _date(json['purged_at']),
       purgeDueAt: _date(json['purge_due_at']),
@@ -179,6 +181,9 @@ final class OrganizationDetail {
   final String? publicPhone;
   final String? disabledReason;
   final DateTime? closedAt;
+
+  /// Badge « Structure vérifiée » (ADR 0059).
+  final DateTime? verifiedAt;
   final DateTime? trashedAt;
   final DateTime? purgedAt;
   final DateTime? purgeDueAt;
@@ -196,6 +201,7 @@ final class OrganizationDetail {
   final List<AccountAction> actions;
 
   bool get closed => closedAt != null;
+  bool get verified => verifiedAt != null;
   bool get trashed => trashedAt != null && purgedAt == null;
   bool get purged => purgedAt != null;
 
@@ -323,6 +329,15 @@ abstract interface class AdminOrgsRepository {
   Future<void> removeLogo(
     String organizationId, {
     required String reason,
+    bool? notify,
+  });
+
+  /// Donne ou retire le badge « Structure vérifiée » (motif exigé pour le
+  /// retrait).
+  Future<void> setVerified(
+    String organizationId, {
+    required bool verified,
+    String? reason,
     bool? notify,
   });
 

@@ -249,6 +249,17 @@ void main() {
       });
       expect(org.role, MemberRole.manager);
       expect(org.slug, 'nuits-sacrees');
+      expect(org.verified, isFalse);
+      expect(
+        Organization.fromJson(const {
+          'id': 'a',
+          'name': 'Nuits Sacrées',
+          'slug': 'nuits-sacrees',
+          'role': 'owner',
+          'verified_at': '2026-12-01T10:00:00Z',
+        }).verified,
+        isTrue,
+      );
     });
 
     test('rôle inconnu : le moins privilégié', () {

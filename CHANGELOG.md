@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0059)
+- **Badge « Structure vérifiée »** donné ou retiré depuis la console, affiché sur la fiche publique d'un événement, la page de la structure, le Profil et la console ; changer le nom d'une structure vérifiée retire le badge. Migration 6900.
+
 ### Modifié (ADR 0058)
 - **APK allégée** : code Dart compacté (symboles gardés en artefact du build), polices réduites aux alphabets latins, logos inutilisés retirés de l'APK ; budget de taille vérifié à chaque build. Le module de lecture des QR reste embarqué (aucune fonction perdue sur les téléphones sans services Google).
 

@@ -44,6 +44,7 @@ final class Organization {
     this.facebookUrl,
     this.instagramUrl,
     this.tiktokUrl,
+    this.verifiedAt,
   });
 
   /// Lit une ligne de `my_organizations` ou la réponse de
@@ -68,6 +69,10 @@ final class Organization {
       facebookUrl: json['facebook_url'] as String?,
       instagramUrl: json['instagram_url'] as String?,
       tiktokUrl: json['tiktok_url'] as String?,
+      verifiedAt: switch (json['verified_at']) {
+        final String at => DateTime.parse(at).toUtc(),
+        _ => null,
+      },
     );
   }
 
@@ -110,6 +115,10 @@ final class Organization {
   final String? instagramUrl;
   final String? tiktokUrl;
 
+  /// Badge « Structure vérifiée » donné par l'équipe Tikéo (ADR 0059).
+  final DateTime? verifiedAt;
+  bool get verified => verifiedAt != null;
+
   /// Copie avec le rôle [role] (la fiche serveur ne le renvoie pas).
   Organization withRole(MemberRole role) => Organization(
     id: id,
@@ -126,6 +135,7 @@ final class Organization {
     facebookUrl: facebookUrl,
     instagramUrl: instagramUrl,
     tiktokUrl: tiktokUrl,
+    verifiedAt: verifiedAt,
   );
 
   @override

@@ -56,6 +56,10 @@ String auditActionLabel(
   'admin.reports_dismissed' => l10n.auditAdminReportsDismissed,
   'admin.platform_status_updated' => l10n.auditAdminPlatformStatusUpdated,
   'admin.double_scan_updated' => l10n.auditAdminDoubleScanUpdated,
+  'admin.organization_verified' => l10n.auditAdminOrganizationVerified,
+  'admin.organization_unverified' => l10n.auditAdminOrganizationUnverified,
+  'organization.verification_lapsed' =>
+    l10n.auditOrganizationVerificationLapsed,
   'admin.export' => l10n.auditAdminExport,
   'organization.settings_updated' => l10n.auditOrganizationSettingsUpdated,
   'event.defaults_applied' => l10n.auditEventDefaultsApplied,

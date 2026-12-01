@@ -331,6 +331,24 @@ void main() {
       expect(find.byKey(const Key('org-delete')), findsNothing);
     });
 
+    testWidgets('badge vérifié : donner sans motif, retirer avec motif '
+        '(ADR 0059)', (tester) async {
+      await openApp(tester);
+      await openOrg(tester);
+      expect(find.byKey(const Key('org-tag-verified')), findsNothing);
+      await tapAction(tester, 'org-verify');
+      await tester.tap(find.byKey(const Key('org-verify-confirm')));
+      await tester.pumpAndSettle();
+      expect(orgs.calls, ['verified o1 true -']);
+
+      orgs.organizations['o1'] = orgDetail(verifiedAt: DateTime.utc(2026, 12));
+      await openOrg(tester);
+      expect(find.byKey(const Key('org-tag-verified')), findsOneWidget);
+      await tapAction(tester, 'org-unverify');
+      await confirmWithReason(tester, 'Documents expirés');
+      expect(orgs.calls.last, 'verified o1 false Documents expirés');
+    });
+
     testWidgets('rôle modération : suspendre seulement', (tester) async {
       accounts.meValue = AdminMe(
         role: AdminRole.moderation,
@@ -340,6 +358,7 @@ void main() {
       await openApp(tester);
       await openOrg(tester);
       expect(find.byKey(const Key('org-suspend')), findsOneWidget);
+      expect(find.byKey(const Key('org-verify')), findsOneWidget);
       expect(find.byKey(const Key('org-edit')), findsNothing);
       expect(find.byKey(const Key('org-add-member')), findsNothing);
     });

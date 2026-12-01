@@ -349,6 +349,38 @@ void main() {
       expect(find.byKey(const Key('team-invite')), findsOneWidget);
     });
 
+    testWidgets('structure vérifiée : badge, avertissement avant de changer '
+        'le nom (ADR 0059)', (tester) async {
+      organizations = FakeOrganizationRepository([
+        Organization(
+          id: testOrganization.id,
+          name: testOrganization.name,
+          slug: testOrganization.slug,
+          role: MemberRole.owner,
+          verifiedAt: DateTime.utc(2026, 12),
+        ),
+      ]);
+      await pumpApp(tester);
+      expect(find.byKey(const Key('profile-org-verified')), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('profile-edit-org')));
+      expect(
+        find.textContaining('changer son nom retire le badge'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('structure non vérifiée : ni badge ni avertissement', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(find.byKey(const Key('profile-org-verified')), findsNothing);
+      await tapVisible(tester, find.byKey(const Key('profile-edit-org')));
+      expect(
+        find.textContaining('changer son nom retire le badge'),
+        findsNothing,
+      );
+    });
+
     testWidgets('contrôleur : ni équipe, ni facturation, ni pack', (
       tester,
     ) async {

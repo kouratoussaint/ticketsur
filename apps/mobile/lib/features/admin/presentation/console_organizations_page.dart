@@ -9,6 +9,7 @@ import 'package:ticketsur/app/routes.dart';
 import 'package:ticketsur/design_system/components/hero_header.dart';
 import 'package:ticketsur/design_system/ticketsur_palette.dart';
 import 'package:ticketsur/design_system/ticketsur_spacing.dart';
+import 'package:ticketsur/design_system/tikeo_tints.dart';
 import 'package:ticketsur/design_system/widgets/toaster.dart';
 import 'package:ticketsur/features/admin/application/admin_providers.dart';
 import 'package:ticketsur/features/admin/domain/admin.dart';
@@ -229,6 +230,14 @@ class _OrganizationTile extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: Text(org.name, style: textTheme.titleMedium)),
+                if (org.verifiedAt != null)
+                  Icon(
+                    Icons.verified_rounded,
+                    key: Key('console-org-verified-${org.id}'),
+                    size: 20,
+                    color: context.tints.blue.icon,
+                    semanticLabel: l10n.verifiedBadgeLabel,
+                  ),
                 if (org.closedAt != null)
                   ConsoleTag(
                     key: Key('console-org-closed-${org.id}'),

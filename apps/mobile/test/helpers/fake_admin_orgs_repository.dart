@@ -11,6 +11,7 @@ OrganizationDetail orgDetail({
   bool active = true,
   DateTime? closedAt,
   DateTime? trashedAt,
+  DateTime? verifiedAt,
   List<OrgMember>? members,
   List<OrgInvitationSummary>? invitations,
   int eventsTotal = 1,
@@ -25,6 +26,7 @@ OrganizationDetail orgDetail({
   city: 'Ouagadougou',
   closedAt: closedAt,
   trashedAt: trashedAt,
+  verifiedAt: verifiedAt,
   purgeDueAt: trashedAt?.add(const Duration(days: 30)),
   packName: 'Découverte',
   members:
@@ -148,6 +150,17 @@ class FakeAdminOrgsRepository implements AdminOrgsRepository {
     bool? notify,
   }) async {
     calls.add('remove-logo $organizationId $reason');
+    _fail();
+  }
+
+  @override
+  Future<void> setVerified(
+    String organizationId, {
+    required bool verified,
+    String? reason,
+    bool? notify,
+  }) async {
+    calls.add('verified $organizationId $verified ${reason ?? '-'}');
     _fail();
   }
 

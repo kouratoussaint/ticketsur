@@ -10518,4 +10518,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditAdminDoubleScanUpdated => 'Double-scan delay changed';
+
+  @override
+  String get verifiedBadgeLabel => 'Verified organization';
+
+  @override
+  String get verifiedInfoBody =>
+      'The Tikéo team checked this organization\'s identity (documents and contacts). The badge does not vouch for every event: if in doubt, report it from its page.';
+
+  @override
+  String get orgNameVerifiedHint =>
+      'Your organization is verified: changing its name removes the badge, which the Tikéo team can give back.';
+
+  @override
+  String get adminOrgsVerify => 'Mark as verified';
+
+  @override
+  String adminOrgsVerifyHint(String name) {
+    return '“$name” will show the “Verified organization” badge on its page and events. Only do this after checking its documents.';
+  }
+
+  @override
+  String get adminOrgsVerified => '“Verified organization” badge given.';
+
+  @override
+  String get adminOrgsUnverify => 'Remove verified badge';
+
+  @override
+  String get adminOrgsUnverifyHint =>
+      'The badge disappears from the organization\'s page and events. The reason is sent to the owner if notified.';
+
+  @override
+  String get adminOrgsUnverified => 'Verified badge removed.';
+
+  @override
+  String get auditAdminOrganizationVerified =>
+      '“Verified organization” badge given';
+
+  @override
+  String get auditAdminOrganizationUnverified =>
+      '“Verified organization” badge removed';
+
+  @override
+  String get auditOrganizationVerificationLapsed =>
+      'Verified badge removed (name changed)';
 }
