@@ -116,6 +116,7 @@ final class PublicEventSummary {
     this.city,
     this.coverUrl,
     this.minPrice,
+    this.organizationVerified = false,
   });
 
   /// Lit une ligne de `public_events`.
@@ -139,6 +140,7 @@ final class PublicEventSummary {
           : coverUrlOf?.call(cover),
       organizationName: json['organization_name']! as String,
       minPrice: (json['min_price'] as num?)?.toInt(),
+      organizationVerified: json['organization_verified'] == true,
     );
   }
 
@@ -156,6 +158,9 @@ final class PublicEventSummary {
   /// Plus petit prix indicatif, `null` si l'organisateur n'en donne pas.
   final int? minPrice;
 
+  /// Structure vérifiée par l'équipe Tikéo (ADR 0059).
+  final bool organizationVerified;
+
   /// Ligne gardée sur l'appareil, relue par [PublicEventSummary.fromJson]
   /// (l'adresse de l'affiche y est déjà résolue).
   Map<String, Object?> toJson() => {
@@ -170,6 +175,7 @@ final class PublicEventSummary {
     'cover_url': ?coverUrl,
     'organization_name': organizationName,
     'min_price': ?minPrice,
+    'organization_verified': organizationVerified,
   };
 }
 
@@ -205,6 +211,7 @@ final class PublicEventDetail {
       summary: PublicEventSummary.fromJson({
         ...json,
         'organization_name': organization['name'],
+        'organization_verified': organization['verified'],
       }, coverUrlOf: coverUrlOf),
       description: json['description'] as String?,
       venueAddress: json['venue_address'] as String?,
@@ -258,6 +265,7 @@ final class PublicOrganization {
     this.tiktokUrl,
     this.followers = 0,
     this.following = false,
+    this.verified = false,
   });
 
   /// Lit la réponse de `public_organization`.
@@ -281,6 +289,7 @@ final class PublicOrganization {
       tiktokUrl: json['tiktok_url'] as String?,
       followers: (json['followers'] as num?)?.toInt() ?? 0,
       following: json['following'] == true,
+      verified: json['verified'] == true,
       events: [
         for (final row in (json['events'] as List?) ?? const [])
           PublicEventSummary.fromJson(
@@ -318,6 +327,9 @@ final class PublicOrganization {
   final int followers;
   final bool following;
 
+  /// Structure vérifiée par l'équipe Tikéo (ADR 0059).
+  final bool verified;
+
   /// Copie après « Suivre » ou « Ne plus suivre ».
   PublicOrganization withFollow(({bool following, int followers}) state) =>
       PublicOrganization(
@@ -335,6 +347,7 @@ final class PublicOrganization {
         tiktokUrl: tiktokUrl,
         followers: state.followers,
         following: state.following,
+        verified: verified,
       );
 }
 

@@ -252,6 +252,11 @@ class _OrganizationEditPageState extends ConsumerState<OrganizationEditPage> {
                         decoration: InputDecoration(
                           labelText: l10n.orgNameLabel,
                           prefixIcon: const Icon(Icons.apartment_rounded),
+                          // Changer le nom retire le badge (ADR 0059).
+                          helperText: organization.verified
+                              ? l10n.orgNameVerifiedHint
+                              : null,
+                          helperMaxLines: 3,
                         ),
                         validator: (value) {
                           final length = (value ?? '').trim().length;

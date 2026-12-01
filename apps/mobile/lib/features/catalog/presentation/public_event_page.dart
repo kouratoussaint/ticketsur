@@ -7,6 +7,7 @@ import 'package:ticketsur/app/routes.dart';
 import 'package:ticketsur/design_system/components/cards.dart';
 import 'package:ticketsur/design_system/components/controls.dart';
 import 'package:ticketsur/design_system/components/tiles.dart';
+import 'package:ticketsur/design_system/components/verified_badge.dart';
 import 'package:ticketsur/design_system/ticketsur_colors.dart';
 import 'package:ticketsur/design_system/ticketsur_palette.dart';
 import 'package:ticketsur/design_system/ticketsur_spacing.dart';
@@ -407,9 +408,19 @@ class _Detail extends ConsumerWidget {
                                         color: muted,
                                       ),
                                     ),
-                                    Text(
-                                      event.organizationName,
-                                      style: textTheme.titleMedium,
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            event.organizationName,
+                                            style: textTheme.titleMedium,
+                                          ),
+                                        ),
+                                        if (event.organizationVerified)
+                                          const VerifiedBadge(
+                                            key: Key('public-event-verified'),
+                                          ),
+                                      ],
                                     ),
                                     if (detail.organizationId != null)
                                       Text(

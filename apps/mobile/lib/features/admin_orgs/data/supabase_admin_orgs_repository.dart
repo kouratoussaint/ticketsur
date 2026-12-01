@@ -84,6 +84,22 @@ class SupabaseAdminOrgsRepository implements AdminOrgsRepository {
   }
 
   @override
+  Future<void> setVerified(
+    String organizationId, {
+    required bool verified,
+    String? reason,
+    bool? notify,
+  }) async {
+    await _rpc<Object?>('admin_set_organization_verified', {
+      'p_organization_id': organizationId,
+      'p_verified': verified,
+      'p_reason': reason,
+      'p_notify': notify,
+    });
+    _flush();
+  }
+
+  @override
   Future<void> removeLogo(
     String organizationId, {
     required String reason,

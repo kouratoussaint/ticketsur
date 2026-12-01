@@ -10601,4 +10601,48 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get auditAdminDoubleScanUpdated => 'Délai des doubles scans modifié';
+
+  @override
+  String get verifiedBadgeLabel => 'Structure vérifiée';
+
+  @override
+  String get verifiedInfoBody =>
+      'L\'équipe Tikéo a vérifié l\'identité de cette structure (documents et contacts). Le badge ne garantit pas chaque événement : en cas de doute, signalez-le depuis sa fiche.';
+
+  @override
+  String get orgNameVerifiedHint =>
+      'Votre structure est vérifiée : changer son nom retire le badge, que l\'équipe Tikéo pourra redonner.';
+
+  @override
+  String get adminOrgsVerify => 'Marquer comme vérifiée';
+
+  @override
+  String adminOrgsVerifyHint(String name) {
+    return '« $name » portera le badge « Structure vérifiée » sur sa page et ses événements. Faites-le seulement après avoir vérifié ses documents.';
+  }
+
+  @override
+  String get adminOrgsVerified => 'Badge « Structure vérifiée » donné.';
+
+  @override
+  String get adminOrgsUnverify => 'Retirer le badge vérifié';
+
+  @override
+  String get adminOrgsUnverifyHint =>
+      'Le badge disparaît de la page et des événements de la structure. Le motif est envoyé au propriétaire s\'il est prévenu.';
+
+  @override
+  String get adminOrgsUnverified => 'Badge vérifié retiré.';
+
+  @override
+  String get auditAdminOrganizationVerified =>
+      'Badge « Structure vérifiée » donné';
+
+  @override
+  String get auditAdminOrganizationUnverified =>
+      'Badge « Structure vérifiée » retiré';
+
+  @override
+  String get auditOrganizationVerificationLapsed =>
+      'Badge vérifié retiré (nom changé)';
 }

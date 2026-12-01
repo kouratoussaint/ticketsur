@@ -2695,5 +2695,17 @@
   "consoleDoubleScanValue": "{seconds, plural, =0{No delay} other{{seconds} s}}",
   "consoleDoubleScanSheetTitle": "Double-scan delay",
   "consoleDoubleScanSheetHint": "After a ticket enters, the scanner may read the same QR again. During this delay, those refusals are not counted as losses avoided.",
-  "auditAdminDoubleScanUpdated": "Double-scan delay changed"
+  "auditAdminDoubleScanUpdated": "Double-scan delay changed",
+  "verifiedBadgeLabel": "Verified organization",
+  "verifiedInfoBody": "The Tikéo team checked this organization's identity (documents and contacts). The badge does not vouch for every event: if in doubt, report it from its page.",
+  "orgNameVerifiedHint": "Your organization is verified: changing its name removes the badge, which the Tikéo team can give back.",
+  "adminOrgsVerify": "Mark as verified",
+  "adminOrgsVerifyHint": "“{name}” will show the “Verified organization” badge on its page and events. Only do this after checking its documents.",
+  "adminOrgsVerified": "“Verified organization” badge given.",
+  "adminOrgsUnverify": "Remove verified badge",
+  "adminOrgsUnverifyHint": "The badge disappears from the organization's page and events. The reason is sent to the owner if notified.",
+  "adminOrgsUnverified": "Verified badge removed.",
+  "auditAdminOrganizationVerified": "“Verified organization” badge given",
+  "auditAdminOrganizationUnverified": "“Verified organization” badge removed",
+  "auditOrganizationVerificationLapsed": "Verified badge removed (name changed)"
 }

@@ -71,6 +71,29 @@ void main() {
         'categories': const <Object?>[],
       });
       expect(detail.organizationId, 'o1');
+      expect(
+        (page.verified, detail.summary.organizationVerified),
+        (false, false),
+      );
+      final verified = PublicEventDetail.fromJson({
+        ...publicEvent().toJson(),
+        'organization': const {
+          'id': 'o1',
+          'name': 'Faso Live',
+          'verified': true,
+        },
+        'categories': const <Object?>[],
+      });
+      expect(verified.summary.organizationVerified, isTrue);
+      expect(
+        PublicOrganization.fromJson(const {
+          'id': 'o1',
+          'name': 'Faso Live',
+          'created_at': '2026-03-01T00:00:00Z',
+          'verified': true,
+        }).verified,
+        isTrue,
+      );
     });
 
     test('événement gardé sur l’appareil puis relu à l’identique', () {
@@ -584,6 +607,67 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PublicEventPage), findsOneWidget);
       expect(find.text(events[1].title), findsWidgets);
+    });
+
+    testWidgets('structure vérifiée : badge sur la fiche et la page '
+        '(ADR 0059)', (tester) async {
+      final first = events.first;
+      catalog.details['p1'] = PublicEventDetail(
+        summary: PublicEventSummary(
+          id: first.id,
+          title: first.title,
+          kind: first.kind,
+          startsAt: first.startsAt,
+          endsAt: first.endsAt,
+          timezone: first.timezone,
+          organizationName: first.organizationName,
+          venue: first.venue,
+          city: first.city,
+          minPrice: first.minPrice,
+          organizationVerified: true,
+        ),
+        organizationId: 'org-1',
+        categories: const [],
+      );
+      catalog.organizations['org-1'] = PublicOrganization(
+        id: 'org-1',
+        name: 'Faso Live',
+        createdAt: DateTime.utc(2026, 3, 2),
+        verified: true,
+      );
+      await pumpGuest(tester);
+      await tester.tap(find.byKey(const Key('explore-featured')));
+      await tester.pumpAndSettle();
+      final badge = find.byKey(const Key('public-event-verified'));
+      await tester.scrollUntilVisible(badge, 200);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Structure vérifiée'), findsOneWidget);
+      await tester.tap(badge);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('verified-info')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('public-event-organizer')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('public-org-verified')), findsOneWidget);
+    });
+
+    testWidgets('structure non vérifiée : aucun badge', (tester) async {
+      catalog.organizations['org-1'] = PublicOrganization(
+        id: 'org-1',
+        name: 'Faso Live',
+        createdAt: DateTime.utc(2026, 3, 2),
+      );
+      await pumpGuest(tester);
+      await tester.tap(find.byKey(const Key('explore-featured')));
+      await tester.pumpAndSettle();
+      final organizer = find.byKey(const Key('public-event-organizer'));
+      await tester.scrollUntilVisible(organizer, 200);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('public-event-verified')), findsNothing);
+      await tester.tap(organizer);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('public-org-verified')), findsNothing);
     });
 
     testWidgets('fiche : agenda, itinéraire, type et ville vers l’Explorer', (

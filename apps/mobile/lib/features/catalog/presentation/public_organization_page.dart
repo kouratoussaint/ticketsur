@@ -9,6 +9,7 @@ import 'package:ticketsur/design_system/components/cards.dart';
 import 'package:ticketsur/design_system/components/controls.dart';
 import 'package:ticketsur/design_system/components/hero_header.dart';
 import 'package:ticketsur/design_system/components/tiles.dart';
+import 'package:ticketsur/design_system/components/verified_badge.dart';
 import 'package:ticketsur/design_system/ticketsur_colors.dart';
 import 'package:ticketsur/design_system/ticketsur_palette.dart';
 import 'package:ticketsur/design_system/tikeo_tints.dart';
@@ -343,10 +344,21 @@ class _Identity extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          organization.name,
-                          key: const Key('public-org-name'),
-                          style: textTheme.titleLarge,
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                organization.name,
+                                key: const Key('public-org-name'),
+                                style: textTheme.titleLarge,
+                              ),
+                            ),
+                            if (organization.verified)
+                              const VerifiedBadge(
+                                key: Key('public-org-verified'),
+                                size: 22,
+                              ),
+                          ],
                         ),
                         if (organization.city case final city?)
                           Text(city, style: textTheme.bodyMedium),
