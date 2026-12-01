@@ -16,6 +16,7 @@ Le tableau de bord se relisait toutes les 15 secondes. Pendant une soirée, le p
 - Seuls le propriétaire et les gestionnaires peuvent écouter le canal : politique `tikeo_dashboard_live` sur `realtime.messages` (`private.can_watch_dashboard`).
 - App : plusieurs scans rapprochés donnent une seule lecture (attente de 1,5 s). Quand le canal est ouvert, l'actualisation régulière passe de 15 s à 60 s (filet de sécurité) et la barre d'état indique « En temps réel » ; si le canal tombe, retour aux 15 s.
 - Ni le signal ni les alertes ne peuvent faire échouer un scan : erreurs captées et seulement journalisées (`raise warning`).
+- `realtime.messages` est partitionnée par jour et la partition n'est créée qu'une fois qu'un client s'est connecté (ou par le nettoyage périodique du service) : tant que personne n'écoute, `realtime.send` n'écrit rien (avertissement `WarnSendingBroadcastMessage`, « no partition … found »), sans effet sur les scans — et le message n'aurait atteint personne. Constaté sur le staging le 1/12, avant toute connexion d'un client Realtime (documentation Supabase : « Realtime: WarnSendingBroadcastMessage when broadcasting from the database »).
 
 ### Alertes (pendant le contrôle, statut `in_progress`)
 
