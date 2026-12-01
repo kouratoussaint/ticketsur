@@ -13,6 +13,7 @@ final class UserProfile {
     this.locale = 'fr',
     this.deletionRequestedAt,
     this.eventReminders = true,
+    this.dashboardAlerts = true,
   });
 
   /// Lit une ligne de `my_profile` ou de `profiles`.
@@ -33,6 +34,7 @@ final class UserProfile {
           ? null
           : DateTime.parse(deletion).toUtc(),
       eventReminders: json['event_reminders'] != false,
+      dashboardAlerts: json['dashboard_alerts'] != false,
     );
   }
 
@@ -53,10 +55,14 @@ final class UserProfile {
   /// Rappels avant les événements dont un ticket est dans « Mes tickets ».
   final bool eventReminders;
 
+  /// Alertes du tableau de bord (capacité, refus en hausse ; ADR 0060).
+  final bool dashboardAlerts;
+
   /// Copie avec la demande de suppression ou les rappels remplacés.
   UserProfile copyWith({
     DateTime? Function()? deletionRequestedAt,
     bool? eventReminders,
+    bool? dashboardAlerts,
   }) => UserProfile(
     id: id,
     displayName: displayName,
@@ -68,6 +74,7 @@ final class UserProfile {
         ? this.deletionRequestedAt
         : deletionRequestedAt(),
     eventReminders: eventReminders ?? this.eventReminders,
+    dashboardAlerts: dashboardAlerts ?? this.dashboardAlerts,
   );
 
   /// Délai avant la suppression effective.
@@ -99,7 +106,8 @@ final class UserProfile {
       other.phone == phone &&
       other.locale == locale &&
       other.deletionRequestedAt == deletionRequestedAt &&
-      other.eventReminders == eventReminders;
+      other.eventReminders == eventReminders &&
+      other.dashboardAlerts == dashboardAlerts;
 
   @override
   int get hashCode => Object.hash(
@@ -111,6 +119,7 @@ final class UserProfile {
     locale,
     deletionRequestedAt,
     eventReminders,
+    dashboardAlerts,
   );
 }
 
@@ -162,6 +171,9 @@ abstract interface class ProfileRepository {
   /// Active ou coupe les rappels avant l'événement ; renvoie le choix
   /// enregistré.
   Future<bool> setEventReminders({required bool enabled});
+
+  /// Alertes du tableau de bord (propriétaire, gestionnaire).
+  Future<bool> setDashboardAlerts({required bool enabled});
 }
 
 /// Validation locale d'un nom affiché (2 à 60 caractères).

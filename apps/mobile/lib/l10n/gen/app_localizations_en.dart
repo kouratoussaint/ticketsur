@@ -10562,4 +10562,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get auditOrganizationVerificationLapsed =>
       'Verified badge removed (name changed)';
+
+  @override
+  String dashboardRealtimeAt(String time) {
+    return 'Real time · last computed at $time';
+  }
+
+  @override
+  String get dashboardAlertCapacity90 => '90% of capacity reached';
+
+  @override
+  String get dashboardAlertCapacityFull => 'Capacity reached';
+
+  @override
+  String dashboardAlertCapacityBody(int count, int capacity, String time) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat capacityNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String capacityString = capacityNumberFormat.format(capacity);
+
+    return '$countString people in out of $capacityString (alert at $time).';
+  }
+
+  @override
+  String dashboardAlertRefusals(String door) {
+    return 'Refusals rising: $door';
+  }
+
+  @override
+  String dashboardAlertRefusalsBody(int count, String time) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString refusals in 5 minutes (alert at $time). Check what is happening at this gate.';
+  }
+
+  @override
+  String get dashboardNoDoor => 'unknown gate';
+
+  @override
+  String get settingsDashboardAlerts => 'Dashboard alerts';
+
+  @override
+  String get settingsDashboardAlertsHint =>
+      'During entry control: 90% of capacity, capacity reached, refusals rising at a gate.';
 }

@@ -3,11 +3,19 @@
 part of 'event_dashboard_page.dart';
 
 class _LiveBar extends StatelessWidget {
-  const new({required this.data, required this.zone, required this.stale});
+  const new({
+    required this.data,
+    required this.zone,
+    required this.stale,
+    this.realtime = false,
+  });
 
   final EventDashboard data;
   final String zone;
   final bool stale;
+
+  /// Canal temps réel ouvert : chaque scan met l'écran à jour (ADR 0060).
+  final bool realtime;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +77,8 @@ class _LiveBar extends StatelessWidget {
             child: Text(
               stale
                   ? l10n.dashboardStaleBody(time)
+                  : realtime && data.scanWindowOpen
+                  ? l10n.dashboardRealtimeAt(time)
                   : l10n.dashboardUpdatedAt(time),
               key: const Key('dashboard-updated-at'),
               style: textTheme.bodySmall,

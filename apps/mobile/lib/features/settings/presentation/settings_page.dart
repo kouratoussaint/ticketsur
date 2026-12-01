@@ -18,8 +18,11 @@ import 'package:ticketsur/design_system/widgets/cached_network_image.dart';
 import 'package:ticketsur/design_system/widgets/toaster.dart';
 import 'package:ticketsur/features/auth/application/auth_providers.dart';
 import 'package:ticketsur/features/catalog/application/catalog_providers.dart';
+import 'package:ticketsur/features/events/presentation/events_tab_page.dart'
+    show canManageEvents;
 import 'package:ticketsur/features/notifications/application/event_topics.dart';
 import 'package:ticketsur/features/notifications/application/push_providers.dart';
+import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/features/profile/application/profile_providers.dart';
 import 'package:ticketsur/features/profile/presentation/account_sheets.dart';
 import 'package:ticketsur/features/profile/presentation/appearance_card.dart';
@@ -248,6 +251,10 @@ class _PushCard extends ConsumerWidget {
             ),
           if (ref.watch(currentUserProvider).value != null)
             const _RemindersTile(),
+          // Propriétaire ou gestionnaire : alertes du tableau de bord.
+          if (ref.watch(currentUserProvider).value != null &&
+              canManageEvents(ref.watch(activeOrganizationProvider)))
+            const _DashboardAlertsTile(),
         ],
       ),
     );
@@ -302,6 +309,62 @@ class _RemindersTileState extends ConsumerState<_RemindersTile> {
           title: Text(l10n.settingsReminders),
           subtitle: Text(l10n.settingsRemindersHint),
           value: profile.eventReminders,
+          onChanged: _busy ? null : (value) => unawaited(_set(value)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Alertes du tableau de bord : capacité atteinte, refus en hausse à une porte
+/// (ADR 0060 ; réglage du compte, lu par le serveur).
+class _DashboardAlertsTile extends ConsumerStatefulWidget {
+  const new();
+
+  @override
+  ConsumerState<_DashboardAlertsTile> createState() =>
+      _DashboardAlertsTileState();
+}
+
+class _DashboardAlertsTileState extends ConsumerState<_DashboardAlertsTile> {
+  bool _busy = false;
+
+  Future<void> _set(bool enabled) async {
+    final l10n = context.l10n;
+    final toaster = Toaster.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(profileProvider.notifier)
+          .setDashboardAlerts(enabled: enabled);
+    } on Object {
+      toaster.error(
+        l10n.settingsRemindersError,
+        key: const Key('settings-dashboard-alerts-error'),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final profile = ref.watch(profileProvider).value;
+    if (profile == null) return const SizedBox.shrink();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Divider(height: 1),
+        SwitchListTile(
+          key: const Key('settings-dashboard-alerts'),
+          secondary: Icon(
+            Icons.notification_important_rounded,
+            color: context.palette.accentText,
+          ),
+          title: Text(l10n.settingsDashboardAlerts),
+          subtitle: Text(l10n.settingsDashboardAlertsHint),
+          value: profile.dashboardAlerts,
           onChanged: _busy ? null : (value) => unawaited(_set(value)),
         ),
       ],

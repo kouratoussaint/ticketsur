@@ -69,6 +69,7 @@ begin;
 \ir ../sql/99_notification_cases.sql
 \ir ../sql/99_dashboard_money.sql
 \ir ../sql/99_verified_organizations.sql
+\ir ../sql/99_dashboard_live.sql
 \ir ../sql/99_safeupdate.sql
 rollback;
 

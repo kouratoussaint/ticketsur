@@ -18,6 +18,7 @@ import 'package:ticketsur/features/catalog/application/catalog_providers.dart';
 import 'package:ticketsur/features/catalog/domain/catalog.dart';
 import 'package:ticketsur/features/closed_orgs/application/closed_org_providers.dart';
 import 'package:ticketsur/features/dashboard/application/dashboard_providers.dart';
+import 'package:ticketsur/features/dashboard/data/dashboard_live_feed.dart';
 import 'package:ticketsur/features/events/application/cover_picker.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
 import 'package:ticketsur/features/events/application/event_setup_providers.dart';
@@ -142,6 +143,7 @@ Future<List<Override>> appOverrides({
   Future<bool> Function(CalendarEntry entry)? calendar,
   FakeTicketRenderer? renderer,
   Duration dashboardRefresh = const Duration(hours: 1),
+  DashboardLiveFeed? dashboardLive,
   Map<String, Object> preferences = const {},
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
@@ -189,6 +191,9 @@ Future<List<Override>> appOverrides({
     ),
     // Actualisation automatique neutralisée par défaut dans les tests.
     dashboardRefreshIntervalProvider.overrideWithValue(dashboardRefresh),
+    dashboardLiveFeedProvider.overrideWithValue(
+      dashboardLive ?? const NoDashboardLiveFeed(),
+    ),
     // Aucun sélecteur système en test : renoncement par défaut.
     importFilePickerProvider.overrideWithValue(
       importPicker ?? () async => null,

@@ -74,6 +74,9 @@ void main() {
       expect(isSafePushRoute('/evenement/$id'), isTrue);
       expect(isSafePushRoute('/organisateur/$id'), isTrue);
       expect(isSafePushRoute('/organisateur/autre'), isFalse);
+      // Alertes du tableau de bord (ADR 0060).
+      expect(isSafePushRoute('/evenements/$id/tableau-de-bord'), isTrue);
+      expect(isSafePushRoute('/evenements/$id/autre'), isFalse);
     });
 
     test('texte de partage : structure, prochains événements', () {

@@ -241,8 +241,41 @@ final class TimelineBucket {
   int get total => accepted + refused;
 }
 
-/// Tableau de bord d'un événement (`event_dashboard`, version 1).
+/// Sorte d'alerte du tableau de bord (ADR 0060).
+enum DashboardAlertKind {
+  capacity90('capacity_90'),
+  capacityFull('capacity_full'),
+  refusalSpike('refusal_spike');
+
+  new(this.wireName);
+
+  final String wireName;
+
+  static DashboardAlertKind? fromWire(Object? value) => switch (value) {
+    'capacity_90' => capacity90,
+    'capacity_full' => capacityFull,
+    'refusal_spike' => refusalSpike,
+    _ => null,
+  };
+}
+
+/// Alerte envoyée au promoteur : capacité (90 %, atteinte) ou refus en
+/// hausse à une porte ([value] : personnes entrées ou refus en 5 minutes).
 @immutable
+final class DashboardAlert {
+  const new({
+    required this.kind,
+    required this.at,
+    required this.value,
+    this.checkpoint,
+  });
+
+  final DashboardAlertKind kind;
+  final DateTime at;
+  final int value;
+  final String? checkpoint;
+}
+
 /// Montants d'une catégorie (prix indicatif ; `null` : pas de prix).
 @immutable
 final class CategoryMoney {
@@ -339,6 +372,8 @@ final class DashboardMoney {
       categories.every((c) => c.isInvitation || c.price == null);
 }
 
+/// Tableau de bord d'un événement (`event_dashboard`, version 1).
+@immutable
 final class EventDashboard {
   const new({
     required this.eventId,
@@ -355,6 +390,7 @@ final class EventDashboard {
     this.stepMinutes,
     this.timeline = const [],
     this.money,
+    this.alerts = const [],
   });
 
   /// Lit la réponse de `event_dashboard`. Lève [DashboardFailure.unknown]
@@ -390,6 +426,17 @@ final class EventDashboard {
         ),
         _ => null,
       },
+      alerts: [
+        for (final row in (map['alerts'] as List?) ?? const [])
+          if (row case {'kind': final kind, 'at': final String at}
+              when DashboardAlertKind.fromWire(kind) != null)
+            DashboardAlert(
+              kind: DashboardAlertKind.fromWire(kind)!,
+              at: DateTime.parse(at).toUtc(),
+              value: _int(row['value']),
+              checkpoint: row['checkpoint'] as String?,
+            ),
+      ],
     );
   }
 
@@ -424,6 +471,9 @@ final class EventDashboard {
 
   /// Recettes et pertes évitées ; `null` : serveur plus ancien.
   final DashboardMoney? money;
+
+  /// Alertes de l'événement en cours, la plus récente d'abord (ADR 0060).
+  final List<DashboardAlert> alerts;
 
   /// Vrai si le contrôle est en cours.
   bool get scanWindowOpen => controlOpen;

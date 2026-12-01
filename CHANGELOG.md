@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0060)
+- **Tableau de bord en temps réel** : chaque scan met l'écran à jour (canal privé Supabase Realtime, sans donnée dans le signal) ; actualisation régulière en filet de sécurité.
+- **Alertes du promoteur** pendant le contrôle : 90 % de la capacité, capacité atteinte, refus en hausse à une porte (5 en 5 minutes) ; notification immédiate au propriétaire et aux gestionnaires, bandeaux sur le tableau de bord, réglage « Alertes du tableau de bord » dans les Paramètres. Migration 7000.
+
 ### Ajouté (ADR 0059)
 - **Badge « Structure vérifiée »** donné ou retiré depuis la console, affiché sur la fiche publique d'un événement, la page de la structure, le Profil et la console ; changer le nom d'une structure vérifiée retire le badge. Migration 6900.
 

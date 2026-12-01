@@ -2707,5 +2707,14 @@
   "adminOrgsUnverified": "Verified badge removed.",
   "auditAdminOrganizationVerified": "“Verified organization” badge given",
   "auditAdminOrganizationUnverified": "“Verified organization” badge removed",
-  "auditOrganizationVerificationLapsed": "Verified badge removed (name changed)"
+  "auditOrganizationVerificationLapsed": "Verified badge removed (name changed)",
+  "dashboardRealtimeAt": "Real time · last computed at {time}",
+  "dashboardAlertCapacity90": "90% of capacity reached",
+  "dashboardAlertCapacityFull": "Capacity reached",
+  "dashboardAlertCapacityBody": "{count} people in out of {capacity} (alert at {time}).",
+  "dashboardAlertRefusals": "Refusals rising: {door}",
+  "dashboardAlertRefusalsBody": "{count} refusals in 5 minutes (alert at {time}). Check what is happening at this gate.",
+  "dashboardNoDoor": "unknown gate",
+  "settingsDashboardAlerts": "Dashboard alerts",
+  "settingsDashboardAlertsHint": "During entry control: 90% of capacity, capacity reached, refusals rising at a gate."
 }

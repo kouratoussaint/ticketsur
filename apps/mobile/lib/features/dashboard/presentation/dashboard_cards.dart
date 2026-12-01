@@ -434,3 +434,48 @@ class _MoneyCard extends StatelessWidget {
     );
   }
 }
+
+/// Alerte du promoteur : capacité (90 %, atteinte) ou refus en hausse à une
+/// porte (ADR 0060).
+class _AlertBanner extends StatelessWidget {
+  const new({required this.alert, required this.data, required this.zone});
+
+  final DashboardAlert alert;
+  final EventDashboard data;
+  final String zone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tints = context.tints;
+    final time = formatClock(zone, alert.at);
+    final capacity = data.capacity ?? alert.value;
+    final (tint, icon, title, body) = switch (alert.kind) {
+      DashboardAlertKind.capacity90 => (
+        tints.amber,
+        Icons.groups_rounded,
+        l10n.dashboardAlertCapacity90,
+        l10n.dashboardAlertCapacityBody(alert.value, capacity, time),
+      ),
+      DashboardAlertKind.capacityFull => (
+        tints.red,
+        Icons.reduce_capacity_rounded,
+        l10n.dashboardAlertCapacityFull,
+        l10n.dashboardAlertCapacityBody(alert.value, capacity, time),
+      ),
+      DashboardAlertKind.refusalSpike => (
+        tints.red,
+        Icons.gpp_maybe_rounded,
+        l10n.dashboardAlertRefusals(alert.checkpoint ?? l10n.dashboardNoDoor),
+        l10n.dashboardAlertRefusalsBody(alert.value, time),
+      ),
+    };
+    return TintedBanner(
+      key: Key('dashboard-alert-${alert.kind.wireName}'),
+      tint: tint,
+      icon: icon,
+      title: title,
+      body: body,
+    );
+  }
+}

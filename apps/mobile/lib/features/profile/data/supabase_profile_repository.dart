@@ -51,6 +51,16 @@ class SupabaseProfileRepository implements ProfileRepository {
   });
 
   @override
+  Future<bool> setDashboardAlerts({required bool enabled}) => _guard(
+    () async =>
+        await _client.rpc<bool?>(
+          'set_dashboard_alerts',
+          params: {'p_enabled': enabled},
+        ) ??
+        enabled,
+  );
+
+  @override
   Future<bool> setEventReminders({required bool enabled}) => _guard(
     () async =>
         await _client.rpc<bool?>(

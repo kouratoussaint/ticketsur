@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:ticketsur/app/app.dart';
 import 'package:ticketsur/features/auth/domain/auth_repository.dart';
+import 'package:ticketsur/features/dashboard/data/dashboard_live_feed.dart';
 import 'package:ticketsur/features/dashboard/data/supabase_dashboard_repository.dart';
 import 'package:ticketsur/features/dashboard/domain/event_dashboard.dart';
 import 'package:ticketsur/features/dashboard/domain/event_summary.dart';
@@ -78,6 +79,16 @@ Map<String, Object?> _serverJson() => {
       {'at': '2026-11-20T20:10:00+00:00', 'accepted': 1, 'refused': 1},
     ],
   },
+  'alerts': [
+    {
+      'kind': 'refusal_spike',
+      'at': '2026-11-20T20:12:00+00:00',
+      'value': 5,
+      'checkpoint': 'Porte A',
+    },
+    {'kind': 'capacity_full', 'at': '2026-11-20T20:10:00+00:00', 'value': 10},
+    {'kind': 'inconnue', 'at': '2026-11-20T20:00:00+00:00', 'value': 1},
+  ],
   'money': {
     'currency': 'XOF',
     'revenue': 20000,
@@ -137,6 +148,12 @@ void main() {
       expect(money.avoided, 10000);
       expect(money.unknownRefusals, 2);
       expect(money.doubleScans, 1);
+      expect(dashboard.alerts.map((a) => a.kind), [
+        DashboardAlertKind.refusalSpike,
+        DashboardAlertKind.capacityFull,
+      ]);
+      expect(dashboard.alerts.first.checkpoint, 'Porte A');
+      expect(dashboard.alerts.last.value, 10);
       expect(money.doubleScanSeconds, 15);
       expect(money.unpriced, isFalse);
       expect(money.categories.last.price, isNull);
@@ -306,6 +323,7 @@ void main() {
       MemberRole role = MemberRole.owner,
       EventStatus status = EventStatus.inProgress,
       Duration refresh = const Duration(hours: 1),
+      DashboardLiveFeed? live,
     }) async {
       events.events.add(
         testEvent(id: 'e1', title: 'Nuit du jazz', status: status),
@@ -325,6 +343,7 @@ void main() {
             events: events,
             dashboard: dashboard,
             dashboardRefresh: refresh,
+            dashboardLive: live,
           ),
           child: const TicketSurApp(),
         ),
@@ -541,6 +560,97 @@ void main() {
       expect(find.byType(EventDashboardPage), findsNothing);
       await tester.pump(const Duration(seconds: 45));
       expect(dashboard.calls, hasLength(2));
+    });
+
+    testWidgets('temps réel : un scan relit le tableau, actualisation '
+        'régulière espacée (ADR 0060)', (tester) async {
+      reduceMotion(tester);
+      final live = FakeDashboardLiveFeed();
+      await openApp(tester, refresh: const Duration(seconds: 15), live: live);
+      await openDashboardFromHome(tester);
+      expect(live.watched, ['e1']);
+      expect(dashboard.calls, hasLength(1));
+      live.events.add(DashboardLiveEvent.connected);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        textOf(tester, const Key('dashboard-updated-at')),
+        startsWith('En temps réel'),
+      );
+
+      // Trois scans rapprochés : une seule lecture, après une courte attente.
+      dashboard.next = sampleDashboard(eventId: 'e1', admitted: 60);
+      live.events
+        ..add(DashboardLiveEvent.changed)
+        ..add(DashboardLiveEvent.changed)
+        ..add(DashboardLiveEvent.changed);
+      await tester.pump(const Duration(seconds: 1));
+      expect(dashboard.calls, hasLength(1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(dashboard.calls, hasLength(2));
+      expect(textOf(tester, const Key('dashboard-admitted')), '60 entrées');
+
+      // Canal ouvert : l'actualisation régulière ne relit qu'une fois sur 4.
+      await tester.pump(const Duration(seconds: 45));
+      expect(dashboard.calls, hasLength(2));
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump();
+      expect(dashboard.calls, hasLength(3));
+
+      // Canal perdu : retour aux 15 secondes.
+      live.events.add(DashboardLiveEvent.disconnected);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump();
+      expect(dashboard.calls, hasLength(4));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      live.events.add(DashboardLiveEvent.changed);
+      await tester.pump(const Duration(seconds: 2));
+      expect(dashboard.calls, hasLength(4));
+      await live.events.close();
+    });
+
+    testWidgets('alertes : capacité et refus en hausse (ADR 0060)', (
+      tester,
+    ) async {
+      reduceMotion(tester);
+      dashboard.next = EventDashboard(
+        eventId: 'e1',
+        serverTime: DateTime.utc(2026, 11, 20, 21),
+        capacity: 100,
+        controlOpen: true,
+        tickets: const TicketCounts(issued: 120, admitted: 92, remaining: 28),
+        alerts: [
+          DashboardAlert(
+            kind: DashboardAlertKind.refusalSpike,
+            at: DateTime.utc(2026, 11, 20, 20, 55),
+            value: 6,
+            checkpoint: 'Porte VIP',
+          ),
+          DashboardAlert(
+            kind: DashboardAlertKind.capacity90,
+            at: DateTime.utc(2026, 11, 20, 20, 40),
+            value: 90,
+          ),
+        ],
+      );
+      await openApp(tester);
+      await openDashboardFromHome(tester);
+      expect(
+        find.byKey(const Key('dashboard-alert-refusal_spike')),
+        findsOneWidget,
+      );
+      expect(find.text('Refus en hausse : Porte VIP'), findsOneWidget);
+      expect(find.textContaining('6 refus en 5 minutes'), findsOneWidget);
+      expect(find.text('90 % de la capacité atteinte'), findsOneWidget);
+      expect(
+        find.textContaining('90 personnes entrées sur 100'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('premier chargement impossible : message et nouvel essai', (
