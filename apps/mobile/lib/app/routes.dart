@@ -29,6 +29,10 @@ import 'package:ticketsur/features/auth/presentation/forgot_password_page.dart';
 import 'package:ticketsur/features/auth/presentation/new_password_page.dart';
 import 'package:ticketsur/features/auth/presentation/sign_in_page.dart';
 import 'package:ticketsur/features/auth/presentation/sign_up_page.dart';
+import 'package:ticketsur/features/badges/presentation/badge_categories_page.dart';
+import 'package:ticketsur/features/badges/presentation/badge_detail_page.dart';
+import 'package:ticketsur/features/badges/presentation/badge_form_page.dart';
+import 'package:ticketsur/features/badges/presentation/badges_page.dart';
 import 'package:ticketsur/features/billing/domain/billing_admin.dart';
 import 'package:ticketsur/features/billing/presentation/addons_page.dart';
 import 'package:ticketsur/features/billing/presentation/choose_pack_page.dart';
@@ -179,6 +183,25 @@ abstract final class AppRoutes {
   /// Modèle d'une catégorie.
   static String ticketTemplate(String eventId, String categoryId) =>
       '/evenements/$eventId/modeles/$categoryId';
+
+  /// Badges d'accès d'un événement (B1, ADR 0062).
+  static String badges(String eventId) => '/evenements/$eventId/badges';
+
+  /// Catégories de badges d'un événement.
+  static String badgeCategories(String eventId) =>
+      '/evenements/$eventId/badges/categories';
+
+  /// Création d'un badge (B3).
+  static String newBadge(String eventId) =>
+      '/evenements/$eventId/badges/nouveau';
+
+  /// Fiche d'un badge (B7).
+  static String badge(String eventId, String badgeId) =>
+      '/evenements/$eventId/badges/$badgeId';
+
+  /// Modification d'un badge.
+  static String editBadge(String eventId, String badgeId) =>
+      '/evenements/$eventId/badges/$badgeId/modifier';
 
   /// Onglet Tickets.
   static const String tickets = '/tickets';
@@ -1091,6 +1114,47 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _forwardPage(
           state,
           EventFormPage(eventId: state.pathParameters['eventId']),
+        ),
+      ),
+      GoRoute(
+        path: '/evenements/:eventId/badges',
+        pageBuilder: (context, state) => _forwardPage(
+          state,
+          BadgesPage(eventId: state.pathParameters['eventId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/evenements/:eventId/badges/categories',
+        pageBuilder: (context, state) => _forwardPage(
+          state,
+          BadgeCategoriesPage(eventId: state.pathParameters['eventId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/evenements/:eventId/badges/nouveau',
+        pageBuilder: (context, state) => _forwardPage(
+          state,
+          BadgeFormPage(eventId: state.pathParameters['eventId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/evenements/:eventId/badges/:badgeId',
+        pageBuilder: (context, state) => _forwardPage(
+          state,
+          BadgeDetailPage(
+            eventId: state.pathParameters['eventId']!,
+            badgeId: state.pathParameters['badgeId']!,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/evenements/:eventId/badges/:badgeId/modifier',
+        pageBuilder: (context, state) => _forwardPage(
+          state,
+          BadgeFormPage(
+            eventId: state.pathParameters['eventId']!,
+            badgeId: state.pathParameters['badgeId'],
+          ),
         ),
       ),
       GoRoute(

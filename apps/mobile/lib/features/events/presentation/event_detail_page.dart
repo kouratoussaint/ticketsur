@@ -285,21 +285,36 @@ class _EventDetailPageState extends ConsumerState<EventDetailPage> {
                       const SizedBox(height: TicketSurSpacing.md),
                       TikeoCard(
                         padding: const EdgeInsets.all(4),
-                        child: SettingsRow(
-                          key: const Key('event-billing'),
-                          icon: Icons.account_balance_wallet_rounded,
-                          tint: tints.amber,
-                          title: l10n.billingEventTitle,
-                          subtitle: switch (ref.watch(
-                            eventBillingProvider(event.id),
-                          )) {
-                            AsyncValue(value: final EventBilling billing) =>
-                              eventBillingSummary(l10n, billing),
-                            _ => null,
-                          },
-                          onTap: () => unawaited(
-                            context.push(AppRoutes.eventBilling(event.id)),
-                          ),
+                        child: Column(
+                          children: [
+                            // Badges d'accès (ADR 0062).
+                            SettingsRow(
+                              key: const Key('event-badges'),
+                              icon: Icons.badge_rounded,
+                              tint: tints.violet,
+                              title: l10n.badgesTitle,
+                              subtitle: l10n.eventBadgesHint,
+                              onTap: () => unawaited(
+                                context.push(AppRoutes.badges(event.id)),
+                              ),
+                            ),
+                            SettingsRow(
+                              key: const Key('event-billing'),
+                              icon: Icons.account_balance_wallet_rounded,
+                              tint: tints.amber,
+                              title: l10n.billingEventTitle,
+                              subtitle: switch (ref.watch(
+                                eventBillingProvider(event.id),
+                              )) {
+                                AsyncValue(value: final EventBilling billing) =>
+                                  eventBillingSummary(l10n, billing),
+                                _ => null,
+                              },
+                              onTap: () => unawaited(
+                                context.push(AppRoutes.eventBilling(event.id)),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

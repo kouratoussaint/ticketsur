@@ -10690,4 +10690,645 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditBadgesExported => 'Badge QR codes exported';
+
+  @override
+  String get badgesTitle => 'Access badges';
+
+  @override
+  String get badgesSubtitle =>
+      'Staff, press, artists: every door, unlimited entries';
+
+  @override
+  String get eventBadgesHint => 'Staff, press, artists and suppliers';
+
+  @override
+  String homeBadgesBody(String event) {
+    return 'Badges for “$event”';
+  }
+
+  @override
+  String get badgesChooseEvent => 'Choose an event';
+
+  @override
+  String get badgesStatActive => 'Badges';
+
+  @override
+  String get badgesStatToday => 'Used today';
+
+  @override
+  String get badgesStatRevoked => 'Revoked';
+
+  @override
+  String badgesQuota(int used, int limit) {
+    final intl.NumberFormat usedNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String usedString = usedNumberFormat.format(used);
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return '$usedString of $limitString badges included in your pack';
+  }
+
+  @override
+  String get badgesReadOnly =>
+      'Event over: badges can no longer be created or edited (revoking is still possible).';
+
+  @override
+  String get badgesNoCategoryTitle => 'No badge category yet';
+
+  @override
+  String get badgesNoCategoryBody =>
+      'First create a category (Staff, Press, Artist…): it gives its colour to the badges.';
+
+  @override
+  String get badgesFirstCategory => 'Create a category';
+
+  @override
+  String get badgesCreate => 'Create a badge';
+
+  @override
+  String get badgesSearchHint => 'Name, role, company or number';
+
+  @override
+  String badgesFilterAll(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'All ($countString)';
+  }
+
+  @override
+  String badgesFilterCategory(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$name ($countString)';
+  }
+
+  @override
+  String badgesFilterRevoked(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Revoked ($countString)';
+  }
+
+  @override
+  String get badgesEmptyTitle => 'No badge for this event';
+
+  @override
+  String get badgesEmptyBody =>
+      'Create your team\'s badges: one badge per person, with their photo.';
+
+  @override
+  String get badgesNoMatch => 'No matching badge.';
+
+  @override
+  String get badgesSelectHint =>
+      'Long-press a badge to select several (copy, revoke).';
+
+  @override
+  String get badgesRetry => 'Try again';
+
+  @override
+  String get badgesActionCopy => 'Copy to…';
+
+  @override
+  String get badgesActionRevoke => 'Revoke';
+
+  @override
+  String badgesRevokeTitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Revoke $countString badges?',
+      one: 'Revoke this badge?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgesRevokeBody =>
+      'The badge is refused at the door from now on. Add a reason (optional): the controller will see it.';
+
+  @override
+  String badgesRevokeConfirm(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Revoke $countString badges',
+      one: 'Revoke the badge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgesRevoked(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges revoked',
+      one: '1 badge revoked',
+      zero: 'No badge revoked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgesCopyTitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copy $countString badges to…',
+      one: 'Copy this badge to…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgesCopyBody =>
+      'New badges and new QR codes, valid during the chosen event; category with the same name (created if needed).';
+
+  @override
+  String badgesCopied(int count, String event) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges copied to $event',
+      one: '1 badge copied to $event',
+      zero: 'No badge copied to $event',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgesCopiedSkipped(int count, String event, int skipped) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat skippedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String skippedString = skippedNumberFormat.format(skipped);
+
+    return '$countString copied to $event, $skippedString already copied';
+  }
+
+  @override
+  String get badgeNoOtherEvent => 'No other event in this organisation.';
+
+  @override
+  String get badgeCategoryUnknown => 'No category';
+
+  @override
+  String get badgeStateActive => 'Active';
+
+  @override
+  String get badgeStateRevoked => 'Revoked';
+
+  @override
+  String badgeValidOn(String day) {
+    return 'On $day';
+  }
+
+  @override
+  String badgeValidRange(String from, String until) {
+    return 'From $from to $until';
+  }
+
+  @override
+  String badgeFrom(String day) {
+    return 'From $day';
+  }
+
+  @override
+  String badgeUntil(String day) {
+    return 'To $day';
+  }
+
+  @override
+  String get badgeWholeEvent => 'Whole event';
+
+  @override
+  String badgeNumber(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'No. $numberString';
+  }
+
+  @override
+  String badgeNumberReference(int number, String reference) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Badge no. $numberString · $reference';
+  }
+
+  @override
+  String badgePassagesToday(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString entries today',
+      one: '1 entry today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgePassagesCount(int count, int today) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat todayNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String todayString = todayNumberFormat.format(today);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString entries',
+      one: '1 entry',
+      zero: 'No entry',
+    );
+    return '$_temp0, $todayString today';
+  }
+
+  @override
+  String get badgeAllDoors => 'Every door · unlimited entries';
+
+  @override
+  String get badgeReasonLabel => 'Reason (optional)';
+
+  @override
+  String get badgeReasonLost => 'Badge lost';
+
+  @override
+  String get badgeReasonStolen => 'Badge stolen';
+
+  @override
+  String get badgeReasonEnded => 'Assignment ended';
+
+  @override
+  String get badgeCategoriesTitle => 'Badge categories';
+
+  @override
+  String get badgeCategoriesRules =>
+      'Each category gives its colour and name to the badges. A valid badge opens every door of the event, as often as needed.';
+
+  @override
+  String get badgeCategoriesEmptyBody =>
+      'Staff, Press, Artist, Supplier, Security…: choose your own.';
+
+  @override
+  String badgeCategoryCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges',
+      one: '1 badge',
+      zero: 'No badge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgeCategoryPhotoRequired => 'photo required';
+
+  @override
+  String get badgeCategoryNew => 'New category';
+
+  @override
+  String get badgeCategoryEdit => 'Edit the category';
+
+  @override
+  String get badgeCategoryName => 'Category name';
+
+  @override
+  String get badgeCategoryNameHint => 'Staff, Press, Artist…';
+
+  @override
+  String get badgeCategoryColor => 'Colour';
+
+  @override
+  String badgeCategoryColorLabel(int index) {
+    final intl.NumberFormat indexNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String indexString = indexNumberFormat.format(index);
+
+    return 'Colour $indexString';
+  }
+
+  @override
+  String get badgeCategoryPhotoSwitch => 'Photo required';
+
+  @override
+  String get badgeCategoryPhotoHint =>
+      'Badges in this category are not printed without a photo.';
+
+  @override
+  String get badgeCategoryRulesTitle =>
+      'Every door, unlimited entries while valid.';
+
+  @override
+  String get badgeCategoryCreate => 'Create the category';
+
+  @override
+  String get badgeCategorySave => 'Save';
+
+  @override
+  String get badgeCategoryDelete => 'Delete the category';
+
+  @override
+  String badgeCategoryDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get badgeCategoryDeleted => 'Category deleted';
+
+  @override
+  String get badgeCropTitle => 'Frame the photo';
+
+  @override
+  String get badgeCropHelp =>
+      'Drag the photo to place the face in the oval, then adjust the zoom.';
+
+  @override
+  String get badgeCropZoom => 'Zoom';
+
+  @override
+  String get badgeCropReset => 'Reset framing';
+
+  @override
+  String get badgeCropDone => 'Done';
+
+  @override
+  String get badgeFormNewTitle => 'Create a badge';
+
+  @override
+  String get badgeFormEditTitle => 'Edit the badge';
+
+  @override
+  String get badgeFormCategory => 'Category';
+
+  @override
+  String get badgeFormPhoto => 'Photo';
+
+  @override
+  String get badgeFormPhotoHint =>
+      'The controller compares the photo with the face at the door.';
+
+  @override
+  String get badgeFormPhotoRequired => 'Photo required for this category.';
+
+  @override
+  String get badgeFormPhotoAdd => 'Take or import';
+
+  @override
+  String get badgeFormPhotoChange => 'Change the photo';
+
+  @override
+  String get badgeFormPhotoRemove => 'Remove';
+
+  @override
+  String get badgeFormName => 'Full name';
+
+  @override
+  String get badgeFormJob => 'Role';
+
+  @override
+  String get badgeFormJobHint => 'Stage manager, photographer, security…';
+
+  @override
+  String get badgeFormCompany => 'Company or media';
+
+  @override
+  String get badgeFormPhone => 'Phone (optional)';
+
+  @override
+  String get badgeFormPhoneHint => 'To send them their badge.';
+
+  @override
+  String get badgeFormDoors =>
+      'The badge opens every door of the event while valid.';
+
+  @override
+  String get badgeFormCreate => 'Create the badge';
+
+  @override
+  String get badgeFormSave => 'Save';
+
+  @override
+  String badgeCreated(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Badge no. $numberString created';
+  }
+
+  @override
+  String get badgeSaved => 'Badge saved';
+
+  @override
+  String get badgeDetailTitle => 'Access badge';
+
+  @override
+  String badgeRevokedOn(String date) {
+    return 'Revoked on $date';
+  }
+
+  @override
+  String badgeReplacedBy(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Reissued: badge no. $numberString';
+  }
+
+  @override
+  String get badgeEdit => 'Edit';
+
+  @override
+  String get badgeHistoryTitle => 'Entries';
+
+  @override
+  String get badgeHistoryEmpty => 'No entry yet.';
+
+  @override
+  String get badgeHistoryError => 'Entries unavailable right now.';
+
+  @override
+  String get badgeHistoryDoor => 'Deleted door';
+
+  @override
+  String badgeHistoryLine(String time, int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return '$time · entry no. $numberString of the day';
+  }
+
+  @override
+  String get badgeRevoke => 'Revoke the badge';
+
+  @override
+  String badgeRevokeTitle(String name) {
+    return 'Revoke $name\'s badge?';
+  }
+
+  @override
+  String get badgeRevokeBody =>
+      'The badge is refused at the door from now on. Add a reason (optional): the controller will see it.';
+
+  @override
+  String get badgeRevokeConfirm => 'Revoke';
+
+  @override
+  String get badgeRevokedToast => 'Badge revoked';
+
+  @override
+  String get badgeRevokeReissue => 'Revoke and reissue';
+
+  @override
+  String get badgeReissue => 'Reissue';
+
+  @override
+  String badgeReissueTitle(String name) {
+    return 'Reissue $name\'s badge?';
+  }
+
+  @override
+  String get badgeReissueBody =>
+      'The old badge is revoked; a new badge, with a new QR code, replaces it.';
+
+  @override
+  String get badgeReissueConfirm => 'Revoke and reissue';
+
+  @override
+  String badgeReissued(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'New badge no. $numberString issued';
+  }
+
+  @override
+  String get badgeErrorCategoryExists => 'A category already has this name.';
+
+  @override
+  String get badgeErrorCategoryName => 'Category name: 1 to 40 characters.';
+
+  @override
+  String get badgeErrorCategoryColor => 'Invalid colour.';
+
+  @override
+  String get badgeErrorCategoryInUse => 'Badges use this category.';
+
+  @override
+  String get badgeErrorCategoriesLimit =>
+      'At most 30 badge categories per event.';
+
+  @override
+  String get badgeErrorCategoryNotFound => 'Choose a category.';
+
+  @override
+  String get badgeErrorNameRequired => 'The name is required.';
+
+  @override
+  String get badgeErrorNameTooLong => 'Name of at most 120 characters.';
+
+  @override
+  String get badgeErrorPhone => 'Invalid phone number.';
+
+  @override
+  String get badgeErrorTextTooLong =>
+      'Role and company: at most 80 characters.';
+
+  @override
+  String get badgeErrorPeriod => 'Validity must fall within the event dates.';
+
+  @override
+  String get badgeErrorPhoto =>
+      'Unreadable or missing photo. Try another photo.';
+
+  @override
+  String get badgeErrorPhotoTooLarge => 'Photo too large (2 MB at most).';
+
+  @override
+  String get badgeErrorPhotoRequired =>
+      'Add the photo: it is required for this category.';
+
+  @override
+  String get badgeErrorRevoked => 'Badge revoked: reissue it to edit it.';
+
+  @override
+  String get badgeErrorAlreadyReissued =>
+      'This badge has already been reissued.';
+
+  @override
+  String get badgeErrorCopySameEvent =>
+      'Choose another event than the badges\' one.';
+
+  @override
+  String get badgeErrorReason => 'Reason of at most 200 characters.';
+
+  @override
+  String get badgeErrorNotFound => 'Badge not found or insufficient rights.';
+
+  @override
+  String get badgeErrorEventLocked => 'Event closed, cancelled or archived.';
+
+  @override
+  String get badgeErrorBilling => 'Your pack does not allow this.';
+
+  @override
+  String get badgeErrorMaintenance =>
+      'Tikéo is under maintenance: changes will resume soon.';
+
+  @override
+  String get badgeErrorNetwork =>
+      'No connection. Check the network and try again.';
+
+  @override
+  String get badgeErrorUnknown => 'Something went wrong. Try again.';
 }

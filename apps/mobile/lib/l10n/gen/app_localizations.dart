@@ -16575,6 +16575,840 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'QR des badges exportés'**
   String get auditBadgesExported;
+
+  /// No description provided for @badgesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges d\'accès'**
+  String get badgesTitle;
+
+  /// No description provided for @badgesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Staff, presse, artistes : toutes les portes, entrées illimitées'**
+  String get badgesSubtitle;
+
+  /// No description provided for @eventBadgesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Staff, presse, artistes et prestataires'**
+  String get eventBadgesHint;
+
+  /// No description provided for @homeBadgesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges de « {event} »'**
+  String homeBadgesBody(String event);
+
+  /// No description provided for @badgesChooseEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un événement'**
+  String get badgesChooseEvent;
+
+  /// No description provided for @badgesStatActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges'**
+  String get badgesStatActive;
+
+  /// No description provided for @badgesStatToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisés aujourd\'hui'**
+  String get badgesStatToday;
+
+  /// No description provided for @badgesStatRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoqués'**
+  String get badgesStatRevoked;
+
+  /// No description provided for @badgesQuota.
+  ///
+  /// In fr, this message translates to:
+  /// **'{used} badges sur {limit} compris dans votre pack'**
+  String badgesQuota(int used, int limit);
+
+  /// No description provided for @badgesReadOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Événement terminé : les badges ne se créent ni ne se modifient plus (la révocation reste possible).'**
+  String get badgesReadOnly;
+
+  /// No description provided for @badgesNoCategoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune catégorie de badges'**
+  String get badgesNoCategoryTitle;
+
+  /// No description provided for @badgesNoCategoryBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez d\'abord une catégorie (Staff, Presse, Artiste…) : elle donne sa couleur aux badges.'**
+  String get badgesNoCategoryBody;
+
+  /// No description provided for @badgesFirstCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer une catégorie'**
+  String get badgesFirstCategory;
+
+  /// No description provided for @badgesCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un badge'**
+  String get badgesCreate;
+
+  /// No description provided for @badgesSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, fonction, société ou numéro'**
+  String get badgesSearchHint;
+
+  /// No description provided for @badgesFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous ({count})'**
+  String badgesFilterAll(int count);
+
+  /// No description provided for @badgesFilterCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} ({count})'**
+  String badgesFilterCategory(String name, int count);
+
+  /// No description provided for @badgesFilterRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoqués ({count})'**
+  String badgesFilterRevoked(int count);
+
+  /// No description provided for @badgesEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun badge pour cet événement'**
+  String get badgesEmptyTitle;
+
+  /// No description provided for @badgesEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez les badges de votre équipe : un badge par personne, avec sa photo.'**
+  String get badgesEmptyBody;
+
+  /// No description provided for @badgesNoMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun badge ne correspond.'**
+  String get badgesNoMatch;
+
+  /// No description provided for @badgesSelectHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appui long sur un badge pour en choisir plusieurs (copier, révoquer).'**
+  String get badgesSelectHint;
+
+  /// No description provided for @badgesRetry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get badgesRetry;
+
+  /// No description provided for @badgesActionCopy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier vers…'**
+  String get badgesActionCopy;
+
+  /// No description provided for @badgesActionRevoke.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer'**
+  String get badgesActionRevoke;
+
+  /// No description provided for @badgesRevokeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Révoquer ce badge ?} other{Révoquer {count} badges ?}}'**
+  String badgesRevokeTitle(int count);
+
+  /// No description provided for @badgesRevokeBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le badge est refusé à l\'entrée dès maintenant. Indiquez un motif (facultatif) : le contrôleur le verra.'**
+  String get badgesRevokeBody;
+
+  /// No description provided for @badgesRevokeConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Révoquer le badge} other{Révoquer {count} badges}}'**
+  String badgesRevokeConfirm(int count);
+
+  /// No description provided for @badgesRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun badge révoqué} =1{1 badge révoqué} other{{count} badges révoqués}}'**
+  String badgesRevoked(int count);
+
+  /// No description provided for @badgesCopyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Copier ce badge vers…} other{Copier {count} badges vers…}}'**
+  String badgesCopyTitle(int count);
+
+  /// No description provided for @badgesCopyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveaux badges et nouveaux QR, valables pendant l\'événement choisi ; catégorie du même nom (créée si besoin).'**
+  String get badgesCopyBody;
+
+  /// No description provided for @badgesCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun badge copié vers {event}} =1{1 badge copié vers {event}} other{{count} badges copiés vers {event}}}'**
+  String badgesCopied(int count, String event);
+
+  /// No description provided for @badgesCopiedSkipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} copiés vers {event}, {skipped} déjà copiés'**
+  String badgesCopiedSkipped(int count, String event, int skipped);
+
+  /// No description provided for @badgeNoOtherEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun autre événement de la structure.'**
+  String get badgeNoOtherEvent;
+
+  /// No description provided for @badgeCategoryUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans catégorie'**
+  String get badgeCategoryUnknown;
+
+  /// No description provided for @badgeStateActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif'**
+  String get badgeStateActive;
+
+  /// No description provided for @badgeStateRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoqué'**
+  String get badgeStateRevoked;
+
+  /// No description provided for @badgeValidOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le {day}'**
+  String badgeValidOn(String day);
+
+  /// No description provided for @badgeValidRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du {from} au {until}'**
+  String badgeValidRange(String from, String until);
+
+  /// No description provided for @badgeFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du {day}'**
+  String badgeFrom(String day);
+
+  /// No description provided for @badgeUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au {day}'**
+  String badgeUntil(String day);
+
+  /// No description provided for @badgeWholeEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la durée de l\'événement'**
+  String get badgeWholeEvent;
+
+  /// No description provided for @badgeNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {number}'**
+  String badgeNumber(int number);
+
+  /// No description provided for @badgeNumberReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge n° {number} · {reference}'**
+  String badgeNumberReference(int number, String reference);
+
+  /// No description provided for @badgePassagesToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 passage aujourd\'hui} other{{count} passages aujourd\'hui}}'**
+  String badgePassagesToday(int count);
+
+  /// No description provided for @badgePassagesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun passage} =1{1 passage} other{{count} passages}}, dont {today} aujourd\'hui'**
+  String badgePassagesCount(int count, int today);
+
+  /// No description provided for @badgeAllDoors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les portes · entrées illimitées'**
+  String get badgeAllDoors;
+
+  /// No description provided for @badgeReasonLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif (facultatif)'**
+  String get badgeReasonLabel;
+
+  /// No description provided for @badgeReasonLost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge perdu'**
+  String get badgeReasonLost;
+
+  /// No description provided for @badgeReasonStolen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge volé'**
+  String get badgeReasonStolen;
+
+  /// No description provided for @badgeReasonEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de mission'**
+  String get badgeReasonEnded;
+
+  /// No description provided for @badgeCategoriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories de badges'**
+  String get badgeCategoriesTitle;
+
+  /// No description provided for @badgeCategoriesRules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque catégorie donne sa couleur et son nom aux badges. Un badge valable ouvre toutes les portes de l\'événement, autant de fois que nécessaire.'**
+  String get badgeCategoriesRules;
+
+  /// No description provided for @badgeCategoriesEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Staff, Presse, Artiste, Prestataire, Sécurité… : choisissez les vôtres.'**
+  String get badgeCategoriesEmptyBody;
+
+  /// No description provided for @badgeCategoryCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun badge} =1{1 badge} other{{count} badges}}'**
+  String badgeCategoryCount(int count);
+
+  /// No description provided for @badgeCategoryPhotoRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'photo obligatoire'**
+  String get badgeCategoryPhotoRequired;
+
+  /// No description provided for @badgeCategoryNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle catégorie'**
+  String get badgeCategoryNew;
+
+  /// No description provided for @badgeCategoryEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la catégorie'**
+  String get badgeCategoryEdit;
+
+  /// No description provided for @badgeCategoryName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la catégorie'**
+  String get badgeCategoryName;
+
+  /// No description provided for @badgeCategoryNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Staff, Presse, Artiste…'**
+  String get badgeCategoryNameHint;
+
+  /// No description provided for @badgeCategoryColor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur'**
+  String get badgeCategoryColor;
+
+  /// No description provided for @badgeCategoryColorLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur {index}'**
+  String badgeCategoryColorLabel(int index);
+
+  /// No description provided for @badgeCategoryPhotoSwitch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo obligatoire'**
+  String get badgeCategoryPhotoSwitch;
+
+  /// No description provided for @badgeCategoryPhotoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les badges de cette catégorie ne s\'impriment pas sans photo.'**
+  String get badgeCategoryPhotoHint;
+
+  /// No description provided for @badgeCategoryRulesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les portes, entrées illimitées pendant la validité.'**
+  String get badgeCategoryRulesTitle;
+
+  /// No description provided for @badgeCategoryCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la catégorie'**
+  String get badgeCategoryCreate;
+
+  /// No description provided for @badgeCategorySave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get badgeCategorySave;
+
+  /// No description provided for @badgeCategoryDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la catégorie'**
+  String get badgeCategoryDelete;
+
+  /// No description provided for @badgeCategoryDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer « {name} » ?'**
+  String badgeCategoryDeleteTitle(String name);
+
+  /// No description provided for @badgeCategoryDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie supprimée'**
+  String get badgeCategoryDeleted;
+
+  /// No description provided for @badgeCropTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadrer la photo'**
+  String get badgeCropTitle;
+
+  /// No description provided for @badgeCropHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez la photo pour placer le visage dans l\'ovale, puis réglez le zoom.'**
+  String get badgeCropHelp;
+
+  /// No description provided for @badgeCropZoom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zoom'**
+  String get badgeCropZoom;
+
+  /// No description provided for @badgeCropReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir au cadrage d\'origine'**
+  String get badgeCropReset;
+
+  /// No description provided for @badgeCropDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get badgeCropDone;
+
+  /// No description provided for @badgeFormNewTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un badge'**
+  String get badgeFormNewTitle;
+
+  /// No description provided for @badgeFormEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le badge'**
+  String get badgeFormEditTitle;
+
+  /// No description provided for @badgeFormCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get badgeFormCategory;
+
+  /// No description provided for @badgeFormPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get badgeFormPhoto;
+
+  /// No description provided for @badgeFormPhotoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le contrôleur compare la photo au visage à l\'entrée.'**
+  String get badgeFormPhotoHint;
+
+  /// No description provided for @badgeFormPhotoRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo obligatoire pour cette catégorie.'**
+  String get badgeFormPhotoRequired;
+
+  /// No description provided for @badgeFormPhotoAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre ou importer'**
+  String get badgeFormPhotoAdd;
+
+  /// No description provided for @badgeFormPhotoChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get badgeFormPhotoChange;
+
+  /// No description provided for @badgeFormPhotoRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get badgeFormPhotoRemove;
+
+  /// No description provided for @badgeFormName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom et prénom'**
+  String get badgeFormName;
+
+  /// No description provided for @badgeFormJob.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction'**
+  String get badgeFormJob;
+
+  /// No description provided for @badgeFormJobHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Régie, photographe, sécurité…'**
+  String get badgeFormJobHint;
+
+  /// No description provided for @badgeFormCompany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Société ou média'**
+  String get badgeFormCompany;
+
+  /// No description provided for @badgeFormPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone (facultatif)'**
+  String get badgeFormPhone;
+
+  /// No description provided for @badgeFormPhoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour lui envoyer son badge.'**
+  String get badgeFormPhoneHint;
+
+  /// No description provided for @badgeFormDoors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le badge ouvre toutes les portes de l\'événement pendant sa validité.'**
+  String get badgeFormDoors;
+
+  /// No description provided for @badgeFormCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer le badge'**
+  String get badgeFormCreate;
+
+  /// No description provided for @badgeFormSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get badgeFormSave;
+
+  /// No description provided for @badgeCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge n° {number} créé'**
+  String badgeCreated(int number);
+
+  /// No description provided for @badgeSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge enregistré'**
+  String get badgeSaved;
+
+  /// No description provided for @badgeDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge d\'accès'**
+  String get badgeDetailTitle;
+
+  /// No description provided for @badgeRevokedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoqué le {date}'**
+  String badgeRevokedOn(String date);
+
+  /// No description provided for @badgeReplacedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réémis : badge n° {number}'**
+  String badgeReplacedBy(int number);
+
+  /// No description provided for @badgeEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get badgeEdit;
+
+  /// No description provided for @badgeHistoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passages'**
+  String get badgeHistoryTitle;
+
+  /// No description provided for @badgeHistoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun passage pour le moment.'**
+  String get badgeHistoryEmpty;
+
+  /// No description provided for @badgeHistoryError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passages indisponibles pour le moment.'**
+  String get badgeHistoryError;
+
+  /// No description provided for @badgeHistoryDoor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Porte supprimée'**
+  String get badgeHistoryDoor;
+
+  /// No description provided for @badgeHistoryLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{time} · passage n° {number} du jour'**
+  String badgeHistoryLine(String time, int number);
+
+  /// No description provided for @badgeRevoke.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer le badge'**
+  String get badgeRevoke;
+
+  /// No description provided for @badgeRevokeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer le badge de {name} ?'**
+  String badgeRevokeTitle(String name);
+
+  /// No description provided for @badgeRevokeBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le badge est refusé à l\'entrée dès maintenant. Indiquez un motif (facultatif) : le contrôleur le verra.'**
+  String get badgeRevokeBody;
+
+  /// No description provided for @badgeRevokeConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer'**
+  String get badgeRevokeConfirm;
+
+  /// No description provided for @badgeRevokedToast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge révoqué'**
+  String get badgeRevokedToast;
+
+  /// No description provided for @badgeRevokeReissue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer et réémettre'**
+  String get badgeRevokeReissue;
+
+  /// No description provided for @badgeReissue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réémettre'**
+  String get badgeReissue;
+
+  /// No description provided for @badgeReissueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réémettre le badge de {name} ?'**
+  String badgeReissueTitle(String name);
+
+  /// No description provided for @badgeReissueBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'ancien badge est révoqué ; un nouveau badge, avec un nouveau QR, le remplace.'**
+  String get badgeReissueBody;
+
+  /// No description provided for @badgeReissueConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoquer et réémettre'**
+  String get badgeReissueConfirm;
+
+  /// No description provided for @badgeReissued.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau badge n° {number} émis'**
+  String badgeReissued(int number);
+
+  /// No description provided for @badgeErrorCategoryExists.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une catégorie porte déjà ce nom.'**
+  String get badgeErrorCategoryExists;
+
+  /// No description provided for @badgeErrorCategoryName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de catégorie : 1 à 40 caractères.'**
+  String get badgeErrorCategoryName;
+
+  /// No description provided for @badgeErrorCategoryColor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur invalide.'**
+  String get badgeErrorCategoryColor;
+
+  /// No description provided for @badgeErrorCategoryInUse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des badges utilisent cette catégorie.'**
+  String get badgeErrorCategoryInUse;
+
+  /// No description provided for @badgeErrorCategoriesLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'30 catégories de badges par événement au plus.'**
+  String get badgeErrorCategoriesLimit;
+
+  /// No description provided for @badgeErrorCategoryNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une catégorie.'**
+  String get badgeErrorCategoryNotFound;
+
+  /// No description provided for @badgeErrorNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom est obligatoire.'**
+  String get badgeErrorNameRequired;
+
+  /// No description provided for @badgeErrorNameTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de 120 caractères au plus.'**
+  String get badgeErrorNameTooLong;
+
+  /// No description provided for @badgeErrorPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone invalide.'**
+  String get badgeErrorPhone;
+
+  /// No description provided for @badgeErrorTextTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction et société : 80 caractères au plus.'**
+  String get badgeErrorTextTooLong;
+
+  /// No description provided for @badgeErrorPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'La validité doit être comprise dans les dates de l\'événement.'**
+  String get badgeErrorPeriod;
+
+  /// No description provided for @badgeErrorPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo illisible ou introuvable. Réessayez avec une autre photo.'**
+  String get badgeErrorPhoto;
+
+  /// No description provided for @badgeErrorPhotoTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo trop lourde (2 Mo au plus).'**
+  String get badgeErrorPhotoTooLarge;
+
+  /// No description provided for @badgeErrorPhotoRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez la photo : elle est obligatoire pour cette catégorie.'**
+  String get badgeErrorPhotoRequired;
+
+  /// No description provided for @badgeErrorRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge révoqué : réémettez-le pour le modifier.'**
+  String get badgeErrorRevoked;
+
+  /// No description provided for @badgeErrorAlreadyReissued.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce badge a déjà été réémis.'**
+  String get badgeErrorAlreadyReissued;
+
+  /// No description provided for @badgeErrorCopySameEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un autre événement que celui des badges.'**
+  String get badgeErrorCopySameEvent;
+
+  /// No description provided for @badgeErrorReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif de 200 caractères au plus.'**
+  String get badgeErrorReason;
+
+  /// No description provided for @badgeErrorNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge introuvable ou droits insuffisants.'**
+  String get badgeErrorNotFound;
+
+  /// No description provided for @badgeErrorEventLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Événement clôturé, annulé ou archivé.'**
+  String get badgeErrorEventLocked;
+
+  /// No description provided for @badgeErrorBilling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre pack ne permet pas cette action.'**
+  String get badgeErrorBilling;
+
+  /// No description provided for @badgeErrorMaintenance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tikéo est en maintenance : les modifications reprendront bientôt.'**
+  String get badgeErrorMaintenance;
+
+  /// No description provided for @badgeErrorNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion. Vérifiez le réseau et réessayez.'**
+  String get badgeErrorNetwork;
+
+  /// No description provided for @badgeErrorUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue. Réessayez.'**
+  String get badgeErrorUnknown;
 }
 
 class _AppLocalizationsDelegate

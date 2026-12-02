@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0063)
+- **Badges d'accès, écrans du promoteur** : ligne « Badges d'accès » sur la fiche d'un événement et raccourci sur l'Accueil ; liste des badges (chiffres, catégories, recherche, révoqués), sélection multiple pour copier vers un autre événement ou révoquer avec un motif ; catégories (couleur, validité, photo obligatoire) ; création et modification d'un badge avec photo prise ou importée et cadrage du visage ; fiche d'un badge (validité, passages, historique par porte, révoquer, révoquer et réémettre).
+
 ### Ajouté (ADR 0062)
 - **Badges d'accès, base** (serveur) : catégories de badges par événement (couleur, photo obligatoire, validité par défaut), badges nominatifs numérotés avec QR propre `TB1.` (format des tickets inchangé), entrées illimitées à toutes les portes pendant la période de validité, numéro du passage du jour, révocation immédiate avec motif, réémission (nouveau QR), copie vers un autre événement de la même structure, design (13 designs ou design importé, éléments placés en proportions, QR de 3 cm au moins) et informations affichées par événement ou par catégorie, photos dans un espace privé lisible des contrôleurs pendant le contrôle.
 - Les passages des badges ont leur propre journal : ils ne comptent ni dans les entrées réelles de la facturation à l'usage, ni dans le tableau de bord du public.

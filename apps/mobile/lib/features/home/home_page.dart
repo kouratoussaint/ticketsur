@@ -110,6 +110,7 @@ class HomePage extends ConsumerWidget {
                 child: _EventCounts(),
               ),
             ),
+            padded(const _BadgesShortcut()),
             const SizedBox(height: TikeoSizes.sectionGap - 12),
             padded(
               FadeSlideIn(
@@ -361,6 +362,39 @@ class _ControlShortcut extends ConsumerWidget {
                 ),
               ),
             ),
+    );
+  }
+}
+
+/// Raccourci vers les badges d'accès de l'événement mis en avant
+/// (propriétaire et gestionnaires, ADR 0062).
+class _BadgesShortcut extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final canManage = canManageEvents(ref.watch(activeOrganizationProvider));
+    final event = switch (ref.watch(eventsProvider)) {
+      AsyncData(:final value) => _currentEvent(value),
+      _ => null,
+    };
+    if (!canManage || event == null) {
+      return const SizedBox(width: double.infinity);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: TikeoSizes.cardGap),
+      child: TikeoCard(
+        padding: EdgeInsets.zero,
+        child: SettingsRow(
+          key: const Key('home-badges'),
+          icon: Icons.badge_rounded,
+          tint: context.tints.violet,
+          title: l10n.badgesTitle,
+          subtitle: l10n.homeBadgesBody(event.title),
+          onTap: () => unawaited(context.push(AppRoutes.badges(event.id))),
+        ),
+      ),
     );
   }
 }
