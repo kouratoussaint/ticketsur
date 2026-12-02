@@ -5993,5 +5993,17 @@
   "notificationsRetry": "Réessayer",
   "notificationsClear": "Tout effacer",
   "notificationsClearTitle": "Effacer les notifications ?",
-  "notificationsClearBody": "La liste est vidée sur ce téléphone. Les prochaines notifications s'afficheront normalement."
+  "notificationsClearBody": "La liste est vidée sur ce téléphone. Les prochaines notifications s'afficheront normalement.",
+  "billingOptionAccessBadges": "Badges d'accès par événement",
+  "billingOptionBadgeCustomDesign": "Design de badge importé",
+  "auditBadgeCategoryCreated": "Catégorie de badges créée",
+  "auditBadgeCategoryUpdated": "Catégorie de badges modifiée",
+  "auditBadgeCategoryDeleted": "Catégorie de badges supprimée",
+  "auditBadgeDesignUpdated": "Design des badges modifié",
+  "auditBadgesCreated": "Badges d'accès créés",
+  "auditBadgeUpdated": "Badge d'accès modifié",
+  "auditBadgesRevoked": "Badges d'accès révoqués",
+  "auditBadgeReissued": "Badge d'accès réémis",
+  "auditBadgesCopied": "Badges copiés vers un autre événement",
+  "auditBadgesExported": "QR des badges exportés"
 }

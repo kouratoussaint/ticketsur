@@ -10,6 +10,7 @@ enum BillingOption {
   ticketsPerPeriod('tickets_per_period', numeric: true),
   membersPerStructure('members_per_structure', numeric: true),
   controllersPerEvent('controllers_per_event', numeric: true),
+  accessBadges('access_badges', numeric: true),
   assistedSend('assisted_send'),
   bulkSend('bulk_send'),
   import('import'),
@@ -19,7 +20,8 @@ enum BillingOption {
   namedTickets('named_tickets'),
   liveDashboard('live_dashboard'),
   publicCatalog('public_catalog'),
-  prioritySupport('priority_support');
+  prioritySupport('priority_support'),
+  badgeCustomDesign('badge_custom_design');
 
   new(this.key, {this.numeric = false});
 
@@ -45,6 +47,7 @@ enum BillingOption {
     ticketsPerPeriod => l10n.billingOptionTicketsPerPeriod,
     membersPerStructure => l10n.billingOptionMembersPerStructure,
     controllersPerEvent => l10n.billingOptionControllersPerEvent,
+    accessBadges => l10n.billingOptionAccessBadges,
     assistedSend => l10n.billingOptionAssistedSend,
     bulkSend => l10n.billingOptionBulkSend,
     import => l10n.billingOptionImport,
@@ -55,5 +58,6 @@ enum BillingOption {
     liveDashboard => l10n.billingOptionLiveDashboard,
     publicCatalog => l10n.billingOptionPublicCatalog,
     prioritySupport => l10n.billingOptionPrioritySupport,
+    badgeCustomDesign => l10n.billingOptionBadgeCustomDesign,
   };
 }

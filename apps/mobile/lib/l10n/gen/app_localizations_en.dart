@@ -10654,4 +10654,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsClearBody =>
       'The list is emptied on this phone. Future notifications will show up as usual.';
+
+  @override
+  String get billingOptionAccessBadges => 'Access badges per event';
+
+  @override
+  String get billingOptionBadgeCustomDesign => 'Imported badge design';
+
+  @override
+  String get auditBadgeCategoryCreated => 'Badge category created';
+
+  @override
+  String get auditBadgeCategoryUpdated => 'Badge category changed';
+
+  @override
+  String get auditBadgeCategoryDeleted => 'Badge category deleted';
+
+  @override
+  String get auditBadgeDesignUpdated => 'Badge design changed';
+
+  @override
+  String get auditBadgesCreated => 'Access badges created';
+
+  @override
+  String get auditBadgeUpdated => 'Access badge changed';
+
+  @override
+  String get auditBadgesRevoked => 'Access badges revoked';
+
+  @override
+  String get auditBadgeReissued => 'Access badge reissued';
+
+  @override
+  String get auditBadgesCopied => 'Badges copied to another event';
+
+  @override
+  String get auditBadgesExported => 'Badge QR codes exported';
 }

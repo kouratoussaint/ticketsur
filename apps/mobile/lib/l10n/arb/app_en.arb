@@ -2730,5 +2730,17 @@
   "notificationsRetry": "Try again",
   "notificationsClear": "Clear all",
   "notificationsClearTitle": "Clear notifications?",
-  "notificationsClearBody": "The list is emptied on this phone. Future notifications will show up as usual."
+  "notificationsClearBody": "The list is emptied on this phone. Future notifications will show up as usual.",
+  "billingOptionAccessBadges": "Access badges per event",
+  "billingOptionBadgeCustomDesign": "Imported badge design",
+  "auditBadgeCategoryCreated": "Badge category created",
+  "auditBadgeCategoryUpdated": "Badge category changed",
+  "auditBadgeCategoryDeleted": "Badge category deleted",
+  "auditBadgeDesignUpdated": "Badge design changed",
+  "auditBadgesCreated": "Access badges created",
+  "auditBadgeUpdated": "Access badge changed",
+  "auditBadgesRevoked": "Access badges revoked",
+  "auditBadgeReissued": "Access badge reissued",
+  "auditBadgesCopied": "Badges copied to another event",
+  "auditBadgesExported": "Badge QR codes exported"
 }

@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0062)
+- **Badges d'accès, base** (serveur) : catégories de badges par événement (couleur, photo obligatoire, validité par défaut), badges nominatifs numérotés avec QR propre `TB1.` (format des tickets inchangé), entrées illimitées à toutes les portes pendant la période de validité, numéro du passage du jour, révocation immédiate avec motif, réémission (nouveau QR), copie vers un autre événement de la même structure, design (13 designs ou design importé, éléments placés en proportions, QR de 3 cm au moins) et informations affichées par événement ou par catégorie, photos dans un espace privé lisible des contrôleurs pendant le contrôle.
+- Les passages des badges ont leur propre journal : ils ne comptent ni dans les entrées réelles de la facturation à l'usage, ni dans le tableau de bord du public.
+- **Options de pack** « Badges d'accès par événement » et « Design de badge importé » (console des packs, Mon pack) ; nouvelles actions lisibles dans le journal. Migration 7200.
+
 ### Ajouté (ADR 0061)
 - **Centre de notifications** : notifications des 30 derniers jours (personnelles, annonces, nouveaux événements, changements d'événements suivis), par jour, nouvelles marquées, ouverture de la page liée, « Tout effacer » ; cloche avec point rouge dans l'Explorer, l'Accueil, Mes tickets et le Contrôle ; entrée dans le Profil. Migration 7100.
 
