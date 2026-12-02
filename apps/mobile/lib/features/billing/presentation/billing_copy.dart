@@ -113,6 +113,7 @@ IconData optionIcon(BillingOption option) => switch (option) {
   BillingOption.ticketsPerPeriod => Icons.local_activity_rounded,
   BillingOption.membersPerStructure => Icons.groups_rounded,
   BillingOption.controllersPerEvent => Icons.qr_code_scanner_rounded,
+  BillingOption.accessBadges => Icons.assignment_ind_rounded,
   BillingOption.assistedSend => Icons.send_rounded,
   BillingOption.bulkSend => Icons.forward_to_inbox_rounded,
   BillingOption.import => Icons.upload_file_rounded,
@@ -123,4 +124,5 @@ IconData optionIcon(BillingOption option) => switch (option) {
   BillingOption.liveDashboard => Icons.insights_rounded,
   BillingOption.publicCatalog => Icons.travel_explore_rounded,
   BillingOption.prioritySupport => Icons.support_agent_rounded,
+  BillingOption.badgeCustomDesign => Icons.style_rounded,
 };

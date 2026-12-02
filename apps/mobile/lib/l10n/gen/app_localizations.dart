@@ -16503,6 +16503,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La liste est vidée sur ce téléphone. Les prochaines notifications s\'afficheront normalement.'**
   String get notificationsClearBody;
+
+  /// No description provided for @billingOptionAccessBadges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges d\'accès par événement'**
+  String get billingOptionAccessBadges;
+
+  /// No description provided for @billingOptionBadgeCustomDesign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Design de badge importé'**
+  String get billingOptionBadgeCustomDesign;
+
+  /// No description provided for @auditBadgeCategoryCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie de badges créée'**
+  String get auditBadgeCategoryCreated;
+
+  /// No description provided for @auditBadgeCategoryUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie de badges modifiée'**
+  String get auditBadgeCategoryUpdated;
+
+  /// No description provided for @auditBadgeCategoryDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie de badges supprimée'**
+  String get auditBadgeCategoryDeleted;
+
+  /// No description provided for @auditBadgeDesignUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Design des badges modifié'**
+  String get auditBadgeDesignUpdated;
+
+  /// No description provided for @auditBadgesCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges d\'accès créés'**
+  String get auditBadgesCreated;
+
+  /// No description provided for @auditBadgeUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge d\'accès modifié'**
+  String get auditBadgeUpdated;
+
+  /// No description provided for @auditBadgesRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges d\'accès révoqués'**
+  String get auditBadgesRevoked;
+
+  /// No description provided for @auditBadgeReissued.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge d\'accès réémis'**
+  String get auditBadgeReissued;
+
+  /// No description provided for @auditBadgesCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges copiés vers un autre événement'**
+  String get auditBadgesCopied;
+
+  /// No description provided for @auditBadgesExported.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR des badges exportés'**
+  String get auditBadgesExported;
 }
 
 class _AppLocalizationsDelegate

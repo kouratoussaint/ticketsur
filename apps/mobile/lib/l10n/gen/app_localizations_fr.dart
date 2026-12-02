@@ -10737,4 +10737,40 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notificationsClearBody =>
       'La liste est vidée sur ce téléphone. Les prochaines notifications s\'afficheront normalement.';
+
+  @override
+  String get billingOptionAccessBadges => 'Badges d\'accès par événement';
+
+  @override
+  String get billingOptionBadgeCustomDesign => 'Design de badge importé';
+
+  @override
+  String get auditBadgeCategoryCreated => 'Catégorie de badges créée';
+
+  @override
+  String get auditBadgeCategoryUpdated => 'Catégorie de badges modifiée';
+
+  @override
+  String get auditBadgeCategoryDeleted => 'Catégorie de badges supprimée';
+
+  @override
+  String get auditBadgeDesignUpdated => 'Design des badges modifié';
+
+  @override
+  String get auditBadgesCreated => 'Badges d\'accès créés';
+
+  @override
+  String get auditBadgeUpdated => 'Badge d\'accès modifié';
+
+  @override
+  String get auditBadgesRevoked => 'Badges d\'accès révoqués';
+
+  @override
+  String get auditBadgeReissued => 'Badge d\'accès réémis';
+
+  @override
+  String get auditBadgesCopied => 'Badges copiés vers un autre événement';
+
+  @override
+  String get auditBadgesExported => 'QR des badges exportés';
 }

@@ -9,14 +9,24 @@ void main() {
   final l10n = AppLocalizationsFr();
 
   test('options : même liste que le serveur, dans le même ordre', () {
-    final sql = File(
-      '../../supabase/migrations/20261120003600_billing_base.sql',
-    ).readAsStringSync();
+    // Dernière définition des listes (migrations dans l'ordre).
+    final migrations =
+        Directory('../../supabase/migrations')
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.sql'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
     List<String> keysOf(String function) {
-      final body = RegExp(
+      final pattern = RegExp(
         'function private\\.$function\\(\\).*?array\\[(.*?)\\]',
         dotAll: true,
-      ).firstMatch(sql)!.group(1)!;
+      );
+      final body = migrations
+          .map((f) => pattern.allMatches(f.readAsStringSync()))
+          .expand((m) => m)
+          .last
+          .group(1)!;
       return RegExp("'([a-z_]+)'")
           .allMatches(body)
           .map((m) => m.group(1)!)
@@ -37,6 +47,16 @@ void main() {
     expect(BillingOption.byKey('live_dashboard'), BillingOption.liveDashboard);
     expect(BillingOption.byKey('teleportation'), isNull);
     expect(BillingOption.ticketsPerPeriod.label(l10n), 'Tickets par période');
+    expect(BillingOption.byKey('access_badges'), BillingOption.accessBadges);
+    expect(
+      BillingOption.badgeCustomDesign.label(l10n),
+      'Design de badge importé',
+    );
+  });
+
+  test('journal : actions des badges lisibles', () {
+    expect(auditActionLabel(l10n, 'badges.revoked'), "Badges d'accès révoqués");
+    expect(auditActionLabel(l10n, 'badges.exported'), 'QR des badges exportés');
   });
 
   test('journal : actions de facturation lisibles', () {
