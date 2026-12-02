@@ -2111,13 +2111,13 @@ abstract class AppLocalizations {
   /// No description provided for @scannerManualLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Code du ticket'**
+  /// **'Code du ticket ou du badge'**
   String get scannerManualLabel;
 
   /// No description provided for @scannerManualHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Collez ou saisissez le code du ticket. Il commence par TS1.'**
+  /// **'Collez ou saisissez le code du ticket ou du badge. Il commence par TS1. ou TB1.'**
   String get scannerManualHelp;
 
   /// No description provided for @scannerPaste.
@@ -17841,6 +17841,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 badge {category} généré} other{{count} badges {category} générés}}'**
   String badgeGenerated(int count, String category);
+
+  /// No description provided for @verdictBadgeTitleAdmitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'ACCÈS AUTORISÉ'**
+  String get verdictBadgeTitleAdmitted;
+
+  /// No description provided for @verdictBadgeTitleRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'ACCÈS REFUSÉ'**
+  String get verdictBadgeTitleRefused;
+
+  /// No description provided for @verdictBadgeReasonAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge valide — accès autorisé'**
+  String get verdictBadgeReasonAccepted;
+
+  /// No description provided for @verdictBadgeReasonRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge révoqué'**
+  String get verdictBadgeReasonRevoked;
+
+  /// No description provided for @verdictBadgeReasonExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge hors de sa période de validité'**
+  String get verdictBadgeReasonExpired;
+
+  /// No description provided for @verdictBadgeReasonNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge inconnu'**
+  String get verdictBadgeReasonNotFound;
+
+  /// No description provided for @verdictBadgeReasonWrongEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge d\'un autre événement'**
+  String get verdictBadgeReasonWrongEvent;
+
+  /// No description provided for @verdictBadgePassage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passage n° {count} aujourd\'hui'**
+  String verdictBadgePassage(int count);
+
+  /// No description provided for @verdictBadgePassageAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passage n° {count} aujourd\'hui · {checkpoint}'**
+  String verdictBadgePassageAt(int count, String checkpoint);
+
+  /// No description provided for @verdictBadgeRevokedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révoqué le {date} à {time}'**
+  String verdictBadgeRevokedAt(String date, String time);
+
+  /// No description provided for @verdictBadgeRevokedReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif : {reason}'**
+  String verdictBadgeRevokedReason(String reason);
+
+  /// No description provided for @verdictBadgeRevokedAdvice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retenez le badge et prévenez l\'organisateur.'**
+  String get verdictBadgeRevokedAdvice;
+
+  /// No description provided for @verdictBadgeExpiredAdvice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le titulaire doit voir l\'organisateur.'**
+  String get verdictBadgeExpiredAdvice;
+
+  /// No description provided for @verdictBadgeCompare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comparez la photo au visage du porteur.'**
+  String get verdictBadgeCompare;
+
+  /// No description provided for @verdictBadgeNoPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de photo sur ce badge'**
+  String get verdictBadgeNoPhoto;
+
+  /// No description provided for @verdictBadgePhotoUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo indisponible'**
+  String get verdictBadgePhotoUnavailable;
+
+  /// No description provided for @verdictBadgeReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réf. {reference} · n° {number}'**
+  String verdictBadgeReference(String reference, int number);
+
+  /// No description provided for @historyBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge'**
+  String get historyBadge;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'package:ticketsur/design_system/verdict_colors.dart';
+import 'package:ticketsur/features/badges/domain/badge.dart' show BadgeDay;
 import 'package:ticketsur/features/events/domain/event_setup.dart'
     show EntryPolicy;
 
@@ -32,6 +33,76 @@ final class PassEntries {
 
   /// Plus aucune entrée possible (pass limité).
   bool get exhausted => max != null && used >= max!;
+}
+
+/// Badge d'accès lu au scan (champ `badge` d'une réponse `kind: badge`,
+/// ADR 0062) : ce que le contrôleur compare au porteur.
+final class BadgeScan {
+  const new({
+    this.publicReference,
+    this.number,
+    this.holderName,
+    this.jobTitle,
+    this.company,
+    this.category,
+    this.color,
+    this.photoPath,
+    this.validFrom,
+    this.validUntil,
+    this.passage,
+    this.revokedAt,
+    this.revokedReason,
+  });
+
+  /// Lit `badge` ; `null` si absent (badge inconnu ou d'un autre événement).
+  static BadgeScan? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    int? number(Object? value) => value is num ? value.toInt() : null;
+    return BadgeScan(
+      publicReference: ScanVerdict._string(json['public_reference']),
+      number: number(json['number']),
+      holderName: ScanVerdict._string(json['holder_name']),
+      jobTitle: ScanVerdict._string(json['job_title']),
+      company: ScanVerdict._string(json['company']),
+      category: ScanVerdict._string(json['category']),
+      color: ScanVerdict._string(json['color']),
+      photoPath: ScanVerdict._string(json['photo_path']),
+      validFrom: BadgeDay.tryParse(json['valid_from']),
+      validUntil: BadgeDay.tryParse(json['valid_until']),
+      passage: number(json['passage']),
+      revokedAt: ScanVerdict._date(json['revoked_at']),
+      revokedReason: ScanVerdict._string(json['revoked_reason']),
+    );
+  }
+
+  /// Référence imprimée (`TB-XXXX-XXXX`), jamais le jeton.
+  final String? publicReference;
+
+  /// Numéro du badge dans l'événement.
+  final int? number;
+
+  /// Titulaire (absent pour un badge sans nom, ADR 0065).
+  final String? holderName;
+  final String? jobTitle;
+  final String? company;
+
+  /// Catégorie et sa couleur (`#RRGGBB`).
+  final String? category;
+  final String? color;
+
+  /// Photo dans le dossier privé `badge-photos` (adresse signée à demander).
+  final String? photoPath;
+
+  /// Période de validité (dates de l'événement par défaut).
+  final BadgeDay? validFrom;
+  final BadgeDay? validUntil;
+
+  /// Numéro du passage du jour (badge accepté).
+  final int? passage;
+
+  /// Révocation (badge révoqué).
+  final DateTime? revokedAt;
+  final String? revokedReason;
 }
 
 /// Codes de verdict du contrat `validate_scan` (version 1).
@@ -105,6 +176,8 @@ final class ScanVerdict {
     this.checkpointLabel,
     this.serverTime,
     this.entries,
+    this.isBadge = false,
+    this.badge,
   });
 
   /// Verdict produit localement quand le serveur ne répond pas.
@@ -117,7 +190,9 @@ final class ScanVerdict {
       firstValidatedAt = null,
       checkpointLabel = null,
       serverTime = null,
-      entries = null;
+      entries = null,
+      isBadge = false,
+      badge = null;
 
   /// Interprète la réponse JSON de `validate_scan`.
   factory fromServer(Object? json, {required String expectedRequestId}) {
@@ -152,6 +227,8 @@ final class ScanVerdict {
       checkpointLabel: _string(json['checkpoint_label']),
       serverTime: _date(json['server_time']),
       entries: PassEntries.fromJson(json['entries']),
+      isBadge: json['kind'] == 'badge',
+      badge: json['kind'] == 'badge' ? BadgeScan.fromJson(json['badge']) : null,
     );
   }
 
@@ -187,6 +264,12 @@ final class ScanVerdict {
 
   /// Pass à plusieurs entrées : règle et compteur (ADR 0024).
   final PassEntries? entries;
+
+  /// QR d'un badge d'accès (réponse `kind: badge`, ADR 0062).
+  final bool isBadge;
+
+  /// Badge lu (absent s'il est inconnu ou d'un autre événement).
+  final BadgeScan? badge;
 
   /// Nature du verdict pour l'agent.
   VerdictKind get kind => result.kind;

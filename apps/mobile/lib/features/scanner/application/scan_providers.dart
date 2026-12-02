@@ -3,9 +3,11 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show NotifierProviderFamily;
+import 'package:flutter_riverpod/misc.dart'
+    show FutureProviderFamily, NotifierProviderFamily;
 import 'package:ticketsur/app/feedback/feedback.dart';
 import 'package:ticketsur/design_system/verdict_colors.dart';
+import 'package:ticketsur/features/badges/application/badge_providers.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/features/scanner/domain/scan_post.dart';
 import 'package:ticketsur/features/scanner/domain/scan_verdict.dart';
@@ -226,4 +228,13 @@ final NotifierProviderFamily<
 scanSessionProvider = NotifierProvider.autoDispose
     .family<ScanSessionController, ScanSessionState, ScanPostKey>(
       ScanSessionController.new,
+    );
+
+/// Adresse signée (une heure) de la photo d'un badge lu au scan : le
+/// contrôleur affecté peut la lire pendant le contrôle (ADR 0062). `null` si
+/// elle est inaccessible ; jamais mise dans le cache disque des images.
+final FutureProviderFamily<String?, String> badgeScanPhotoProvider =
+    FutureProvider.autoDispose.family<String?, String>(
+      (ref, path) => ref.read(badgeRepositoryProvider).photoUrl(path),
+      retry: (retryCount, error) => null,
     );

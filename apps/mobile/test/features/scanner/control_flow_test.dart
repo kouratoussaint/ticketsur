@@ -203,6 +203,61 @@ void main() {
       expect(find.textContaining('TS-AAAA-0001'), findsNWidgets(2));
     });
 
+    testWidgets('badge d’accès (TB1) : envoyé au serveur, « Accès autorisé » '
+        '(B9)', (tester) async {
+      const badgeToken = 'TB1.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ';
+      scan.script.add((id) => badgeScanResponse(id, 'accepted', passage: 2));
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('control-door-p1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('scanner-manual')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('scanner-code')), badgeToken);
+      await tester.tap(find.byKey(const Key('scanner-validate')));
+      await tester.pumpAndSettle();
+      expect(scan.tokens, [badgeToken]);
+      expect(find.text('ACCÈS AUTORISÉ'), findsOneWidget);
+      expect(find.text('Awa Ouédraogo'), findsOneWidget);
+      expect(
+        find.text("Passage n° 2 aujourd'hui · Entrée Nord"),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('verdict-next')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('scanner-admitted')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('historique : passage d’un badge', (tester) async {
+      scan = FakeScanRepository(
+        posts: [testPost()],
+        recent: [
+          RecentScan(
+            id: 'b1',
+            serverTime: DateTime.utc(2030, 1, 1, 20),
+            outcome: ScanResult.revoked,
+            eventTitle: 'Gala',
+            reference: 'TB-AB12-CD34',
+            category: 'Staff',
+            isBadge: true,
+          ),
+        ],
+      );
+      await pumpApp(tester);
+      await tester.tap(navLabel('Historique'));
+      await tester.pumpAndSettle();
+      expect(find.text('ACCÈS REFUSÉ · Badge révoqué'), findsOneWidget);
+      expect(
+        find.textContaining('Badge · TB-AB12-CD34 · Staff · Gala'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('Retour depuis le poste de scan : liste des postes', (
       tester,
     ) async {
