@@ -383,6 +383,28 @@ insert into badge_scans select 'ticket', public.validate_scan(gen_random_uuid(),
 select test.check('Ticket : toujours accepté une fois, sans « kind »',
   (select (response->>'result') || '|' || (response ? 'kind')::text
      from badge_scans where label = 'ticket'), 'accepted|false');
+
+-- Historique du contrôleur (migration 7400, ADR 0066) : passages de badges
+-- avec la référence et la catégorie, rien de plus.
+select test.check('Historique : passages de badges et tickets, colonne « kind »',
+  (select string_agg(kind || ':' || outcome::text, ',' order by kind, outcome::text)
+     from public.my_recent_scans(100) where event_id in (:'ev', :'ev2')),
+  'badge:accepted,badge:accepted,badge:accepted,badge:accepted,badge:expired,badge:expired,'
+  || 'badge:not_found,badge:wrong_event,ticket:accepted,ticket:event_inactive');
+reset role;
+select public_reference as awa_ref from public.access_badges where id = :'b_awa' \gset
+set role authenticated;
+select test.login('aaaaaaaa-7200-0000-0000-000000000002');
+select test.check('Historique : badge avec référence, catégorie et porte',
+  (select string_agg(category_name || ':' || checkpoint_name, ',' order by checkpoint_name collate "C")
+     from public.my_recent_scans(100) r
+    where r.kind = 'badge' and r.outcome = 'accepted' and r.public_reference = :'awa_ref'),
+  'Staff:Entrée artistes,Staff:Entrée artistes,Staff:Entrée presse');
+select test.check('Historique : badge d''un autre événement ou inconnu, rien révélé',
+  (select string_agg(outcome::text || ':' || coalesce(public_reference, '-') || ':'
+                     || coalesce(category_name, '-'), ',' order by outcome::text)
+     from public.my_recent_scans(100) where kind = 'badge' and outcome in ('wrong_event', 'not_found')),
+  'not_found:-:-,wrong_event:-:-');
 reset role;
 select test.check('Facturation : seule l''entrée du ticket compte',
   private.billing_entries(:'ev')::text, '1');

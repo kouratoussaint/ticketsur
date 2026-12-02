@@ -176,13 +176,19 @@ class _ScanTile extends StatelessWidget {
         child: Icon(icon, color: tint.icon),
       ),
       title:
-          '${verdictTitle(l10n, kind)} · ${verdictReason(l10n, scan.outcome)}',
+          '${verdictTitle(l10n, kind, badge: scan.isBadge)} · '
+          '${verdictReason(l10n, scan.outcome, badge: scan.isBadge)}',
       lines: [
         [
           formatLocalDateTime(scan.serverTime),
           ?scan.checkpointName,
         ].join(' · '),
-        [?scan.reference, ?scan.category, ?scan.eventTitle].join(' · '),
+        [
+          if (scan.isBadge) l10n.historyBadge,
+          ?scan.reference,
+          ?scan.category,
+          ?scan.eventTitle,
+        ].join(' · '),
       ].where((line) => line.isNotEmpty).toList(),
     );
   }

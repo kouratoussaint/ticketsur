@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0066)
+- **Contrôle des badges d'accès** : le scanner lit les QR des badges ; verdict « Accès autorisé » avec la grande photo à comparer, le nom, la fonction, la catégorie et le numéro du passage du jour, ou « Accès refusé » avec la date et le motif de la révocation, la période de validité ou « badge d'un autre événement ». L'historique du contrôleur montre aussi les passages de badges. Migration 7400.
+
 ### Ajouté (ADR 0065)
 - **Badges sans nom, générés en lot** : bouton « Générer en lot (sans nom) » dans la liste des badges (catégorie, nombre de 1 à 500, validité) ; chaque badge a son numéro et son QR. Le nom devient facultatif partout : on peut l'ajouter plus tard depuis la fiche du badge. Migration 7300.
 

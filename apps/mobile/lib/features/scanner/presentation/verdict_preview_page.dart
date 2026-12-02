@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ticketsur/features/badges/domain/badge.dart' show BadgeDay;
 import 'package:ticketsur/features/scanner/domain/scan_verdict.dart';
 import 'package:ticketsur/features/scanner/presentation/scan_verdict_view.dart';
 import 'package:ticketsur/features/scanner/presentation/verdict_copy.dart';
@@ -35,6 +36,40 @@ class _VerdictPreviewPageState extends State<VerdictPreviewPage> {
             ? 'Entrée principale'
             : null,
       ),
+    // Badges d'accès (B9, B10), sans photo : aucun appel réseau.
+    for (final result in [
+      ScanResult.accepted,
+      ScanResult.revoked,
+      ScanResult.expired,
+      ScanResult.wrongEvent,
+    ])
+      ScanVerdict(
+        requestId: 'apercu-badge-${result.wireName}',
+        result: result,
+        validationId: result == ScanResult.accepted ? 'apercu' : null,
+        checkpointLabel: result == ScanResult.accepted
+            ? 'Entrée artistes'
+            : null,
+        isBadge: true,
+        badge: result == ScanResult.wrongEvent
+            ? null
+            : BadgeScan(
+                publicReference: 'TB-7K3P-9QXM',
+                number: 12,
+                holderName: 'Awa Ouédraogo',
+                jobTitle: 'Régie',
+                company: 'Sono Plus',
+                category: 'Staff',
+                color: '#006B5B',
+                validFrom: const BadgeDay(2026, 12, 12),
+                validUntil: const BadgeDay(2026, 12, 14),
+                passage: result == ScanResult.accepted ? 2 : null,
+                revokedAt: result == ScanResult.revoked ? _firstPassage : null,
+                revokedReason: result == ScanResult.revoked
+                    ? 'Badge perdu'
+                    : null,
+              ),
+      ),
   ];
 
   int _index = -1;
@@ -57,8 +92,15 @@ class _VerdictPreviewPageState extends State<VerdictPreviewPage> {
             ),
             for (final (i, sample) in _samples.indexed)
               ListTile(
-                title: Text(verdictReason(l10n, sample.result)),
-                subtitle: Text(sample.result.wireName),
+                title: Text(
+                  verdictReason(l10n, sample.result, badge: sample.isBadge),
+                ),
+                subtitle: Text(
+                  [
+                    if (sample.isBadge) 'badge',
+                    sample.result.wireName,
+                  ].join(' · '),
+                ),
                 onTap: () => setState(() => _index = i),
               ),
           ],

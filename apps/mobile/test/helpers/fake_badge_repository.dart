@@ -268,7 +268,13 @@ class FakeBadgeRepository implements BadgeRepository {
   }
 
   @override
-  Future<String?> photoUrl(String path) async => null;
+  Future<String?> photoUrl(String path) async {
+    photoRequests.add(path);
+    return null;
+  }
+
+  /// Photos demandées (adresse signée), dans l'ordre.
+  final List<String> photoRequests = [];
 
   @override
   Future<List<CreatedBadge>> create(

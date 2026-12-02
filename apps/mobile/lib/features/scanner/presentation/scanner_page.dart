@@ -486,7 +486,7 @@ class _ManualEntrySheetState extends State<_ManualEntrySheet> {
               textInputAction: TextInputAction.go,
               decoration: InputDecoration(
                 labelText: l10n.scannerManualLabel,
-                hintText: 'TS1.…',
+                hintText: 'TS1.… · TB1.…',
               ),
               onSubmitted: _submit,
             ),

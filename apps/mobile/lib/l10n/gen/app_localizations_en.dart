@@ -1174,11 +1174,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlLoadError => 'Could not load your posts.';
 
   @override
-  String get scannerManualLabel => 'Ticket code';
+  String get scannerManualLabel => 'Ticket or badge code';
 
   @override
   String get scannerManualHelp =>
-      'Paste or type the ticket code. It starts with TS1.';
+      'Paste or type the ticket or badge code. It starts with TS1. or TB1.';
 
   @override
   String get scannerPaste => 'Paste and check';
@@ -11662,4 +11662,82 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get verdictBadgeTitleAdmitted => 'ACCESS GRANTED';
+
+  @override
+  String get verdictBadgeTitleRefused => 'ACCESS DENIED';
+
+  @override
+  String get verdictBadgeReasonAccepted => 'Valid badge — access granted';
+
+  @override
+  String get verdictBadgeReasonRevoked => 'Badge revoked';
+
+  @override
+  String get verdictBadgeReasonExpired => 'Badge outside its validity period';
+
+  @override
+  String get verdictBadgeReasonNotFound => 'Unknown badge';
+
+  @override
+  String get verdictBadgeReasonWrongEvent => 'Badge for another event';
+
+  @override
+  String verdictBadgePassage(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Entry no. $countString today';
+  }
+
+  @override
+  String verdictBadgePassageAt(int count, String checkpoint) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Entry no. $countString today · $checkpoint';
+  }
+
+  @override
+  String verdictBadgeRevokedAt(String date, String time) {
+    return 'Revoked on $date at $time';
+  }
+
+  @override
+  String verdictBadgeRevokedReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get verdictBadgeRevokedAdvice =>
+      'Keep the badge and inform the organizer.';
+
+  @override
+  String get verdictBadgeExpiredAdvice => 'The holder must see the organizer.';
+
+  @override
+  String get verdictBadgeCompare =>
+      'Compare the photo with the holder\'s face.';
+
+  @override
+  String get verdictBadgeNoPhoto => 'No photo on this badge';
+
+  @override
+  String get verdictBadgePhotoUnavailable => 'Photo unavailable';
+
+  @override
+  String verdictBadgeReference(String reference, int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Ref. $reference · no. $numberString';
+  }
+
+  @override
+  String get historyBadge => 'Badge';
 }

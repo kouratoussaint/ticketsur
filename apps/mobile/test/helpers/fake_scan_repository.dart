@@ -39,6 +39,43 @@ Map<String, Object?> scanResponse(
   'server_time': DateTime.now().toUtc().toIso8601String(),
 };
 
+/// Réponse `validate_scan` pour un badge d'accès (`kind: badge`, ADR 0062).
+Map<String, Object?> badgeScanResponse(
+  String requestId,
+  String result, {
+  String? holderName = 'Awa Ouédraogo',
+  int number = 7,
+  int? passage,
+  String? photoPath = 'org/e1/photo.jpg',
+  String? revokedAt,
+  String? revokedReason,
+  bool withBadge = true,
+}) => {
+  'version': 1,
+  'request_id': requestId,
+  'result': result,
+  'kind': 'badge',
+  if (result == 'accepted') 'validation_id': 'passage-1',
+  if (withBadge)
+    'badge': {
+      'public_reference': 'TB-AB12-CD34',
+      'number': number,
+      'holder_name': ?holderName,
+      'job_title': 'Régie',
+      'company': 'Sono Plus',
+      'category': 'Staff',
+      'color': '#006B5B',
+      'photo_path': ?photoPath,
+      'valid_from': '2030-06-01',
+      'valid_until': '2030-06-03',
+      'passage': ?passage,
+      'revoked_at': ?revokedAt,
+      'revoked_reason': ?revokedReason,
+    },
+  if (result == 'accepted') 'checkpoint_label': 'Entrée Nord',
+  'server_time': DateTime.now().toUtc().toIso8601String(),
+};
+
 /// Faux serveur de contrôle. Chaque appel à [validate] consomme la réponse
 /// suivante de [script] : une fonction qui reçoit l'identifiant de requête
 /// et renvoie le JSON, ou lève (par exemple [ScanTransportException]).

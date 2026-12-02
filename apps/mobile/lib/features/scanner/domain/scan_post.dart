@@ -92,6 +92,7 @@ final class RecentScan {
     this.checkpointName,
     this.reference,
     this.category,
+    this.isBadge = false,
   });
 
   /// Lit une ligne de `my_recent_scans`.
@@ -103,6 +104,7 @@ final class RecentScan {
     checkpointName: json['checkpoint_name'] as String?,
     reference: json['public_reference'] as String?,
     category: json['category_name'] as String?,
+    isBadge: json['kind'] == 'badge',
   );
 
   final String id;
@@ -112,6 +114,9 @@ final class RecentScan {
   final String? checkpointName;
   final String? reference;
   final String? category;
+
+  /// Passage d'un badge d'accès (colonne `kind`, migration 7400).
+  final bool isBadge;
 }
 
 /// Erreur de transport : la requête n'a peut-être pas abouti (à rejouer

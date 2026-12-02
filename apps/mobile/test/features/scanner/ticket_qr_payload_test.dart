@@ -10,6 +10,15 @@ void main() {
       expect(TicketQrPayload.tryParse(valid)?.token, valid);
     });
 
+    test('accepte un badge d’accès TB1 (ADR 0062)', () {
+      final badge = TicketQrPayload.tryParse(
+        valid.replaceFirst('TS1.', 'TB1.'),
+      );
+      expect(badge?.isBadge, isTrue);
+      expect(TicketQrPayload.tryParse(valid)?.isBadge, isFalse);
+      expect('$badge', 'TicketQrPayload(TB1.***)');
+    });
+
     test('tolère les espaces autour du contenu', () {
       expect(TicketQrPayload.tryParse('  $valid\n')?.token, valid);
     });
@@ -19,6 +28,7 @@ void main() {
       ('vide', ''),
       ('URL', 'https://exemple.com/ticket/123'),
       ('mauvais préfixe', valid.replaceFirst('TS1.', 'TS2.')),
+      ('préfixe inconnu', valid.replaceFirst('TS1.', 'TX1.')),
       ('trop court', valid.substring(0, 46)),
       ('trop long', '${valid}A'),
       ('caractère hors base64url', valid.replaceFirst('A', '+')),
