@@ -11212,7 +11212,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String badgeRevokeTitle(String name) {
-    return 'Revoke $name\'s badge?';
+    return 'Revoke “$name”?';
   }
 
   @override
@@ -11233,7 +11233,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String badgeReissueTitle(String name) {
-    return 'Reissue $name\'s badge?';
+    return 'Reissue “$name”?';
   }
 
   @override
@@ -11574,5 +11574,92 @@ class AppLocalizationsEn extends AppLocalizations {
     final String countString = countNumberFormat.format(count);
 
     return '$countString badges created, then stopped: $reason';
+  }
+
+  @override
+  String badgeUnnamed(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'Badge no. $numberString';
+  }
+
+  @override
+  String get badgeFormNameOptional => 'Full name (optional)';
+
+  @override
+  String get badgeFormNameHint => 'Leave empty for a badge without a name.';
+
+  @override
+  String get badgeGenerateEntry => 'Generate in bulk (no name)';
+
+  @override
+  String get badgeGenerateTitle => 'Generate badges in bulk';
+
+  @override
+  String get badgeGenerateBody =>
+      'Badges without name or photo, numbered, for one category. Each has its own QR code.';
+
+  @override
+  String get badgeGeneratePhotoCategories =>
+      'Categories requiring a photo are not offered: a badge without a photo could not be printed there.';
+
+  @override
+  String get badgeGenerateCount => 'Number of badges';
+
+  @override
+  String badgeGenerateCountHint(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'From 1 to $maxString badges at once.';
+  }
+
+  @override
+  String badgeGenerateCountError(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Enter a number from 1 to $maxString.';
+  }
+
+  @override
+  String get badgeGenerateLater =>
+      'Name, role and photo can be added later, badge by badge.';
+
+  @override
+  String badgeGenerateSubmit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Generate $countString badges',
+      one: 'Generate 1 badge',
+      zero: 'Generate the badges',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgeGenerated(int count, String category) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString $category badges generated',
+      one: '1 $category badge generated',
+    );
+    return '$_temp0';
   }
 }

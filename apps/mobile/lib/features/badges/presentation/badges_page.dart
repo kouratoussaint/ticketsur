@@ -18,6 +18,7 @@ import 'package:ticketsur/design_system/widgets/skeleton.dart';
 import 'package:ticketsur/design_system/widgets/toaster.dart';
 import 'package:ticketsur/features/badges/application/badge_providers.dart';
 import 'package:ticketsur/features/badges/domain/badge.dart';
+import 'package:ticketsur/features/badges/presentation/badge_generate_sheet.dart';
 import 'package:ticketsur/features/badges/presentation/badge_widgets.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
@@ -64,7 +65,7 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
             (_filter.categoryId == null ||
                 badge.categoryId == _filter.categoryId) &&
             (query.isEmpty ||
-                badge.holderName.toLowerCase().contains(query) ||
+                (badge.holderName?.toLowerCase().contains(query) ?? false) ||
                 (badge.role?.toLowerCase().contains(query) ?? false) ||
                 badge.reference.toLowerCase().contains(query) ||
                 '${badge.number}' == query))
@@ -91,6 +92,15 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
     );
     if (event == null || !mounted) return;
     context.pushReplacement(AppRoutes.badges(event.id));
+  }
+
+  Future<void> _generate(TicketEvent event, BadgeSetup setup) async {
+    final created = await showBadgeGenerateSheet(
+      context,
+      event: event,
+      setup: setup,
+    );
+    if (created != null && mounted) await _refresh();
   }
 
   Future<void> _revokeSelected() async {
@@ -187,6 +197,7 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
         selected: _selected,
         onFilter: (filter) => setState(() => _filter = filter),
         onQuery: (query) => setState(() => _query = query),
+        onGenerate: event == null ? null : () => unawaited(_generate(event, s)),
         onChooseEvent: otherEvents.length > 1
             ? () => unawaited(_chooseEvent(otherEvents))
             : null,
@@ -323,6 +334,7 @@ class _Content extends StatelessWidget {
     required this.selected,
     required this.onFilter,
     required this.onQuery,
+    required this.onGenerate,
     required this.onChooseEvent,
     required this.onOpen,
     required this.onSelect,
@@ -338,6 +350,7 @@ class _Content extends StatelessWidget {
   final Set<String> selected;
   final ValueChanged<_Filter> onFilter;
   final ValueChanged<String> onQuery;
+  final VoidCallback? onGenerate;
   final VoidCallback? onChooseEvent;
   final ValueChanged<AccessBadge> onOpen;
   final ValueChanged<AccessBadge> onSelect;
@@ -504,6 +517,15 @@ class _Content extends StatelessWidget {
             const SizedBox(height: 8),
             padded(
               OutlinedButton.icon(
+                key: const Key('badges-generate'),
+                onPressed: onGenerate,
+                icon: const Icon(Icons.auto_awesome_motion_rounded),
+                label: Text(l10n.badgeGenerateEntry),
+              ),
+            ),
+            const SizedBox(height: 8),
+            padded(
+              OutlinedButton.icon(
                 key: const Key('badges-import'),
                 onPressed: () =>
                     unawaited(context.push(AppRoutes.badgeImport(eventId))),
@@ -665,7 +687,7 @@ class _BadgeRow extends StatelessWidget {
         key: Key('badge-${badge.id}'),
         stripe: badgeColor(category?.color ?? '#374151'),
         leading: BadgeAvatar(badge: badge, category: category),
-        title: badge.holderName,
+        title: badgeTitle(l10n, badge),
         subtitle: badge.role,
         lines: [
           [

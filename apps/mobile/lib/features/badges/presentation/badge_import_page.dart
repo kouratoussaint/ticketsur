@@ -300,7 +300,7 @@ class _BadgeImportPageState extends ConsumerState<BadgeImportPage> {
                         setup?.category(draft.categoryId)?.color ?? '#374151',
                       ),
                     ),
-                    title: Text(draft.holderName),
+                    title: Text(draft.holderName ?? ''),
                     subtitle: Text(
                       [
                         setup?.category(draft.categoryId)?.name ?? '',

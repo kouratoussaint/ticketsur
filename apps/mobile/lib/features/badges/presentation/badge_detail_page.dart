@@ -54,7 +54,7 @@ class _BadgeDetailPageState extends ConsumerState<BadgeDetailPage> {
     final toast = Toaster.of(context);
     final reason = await askRevokeReason(
       context,
-      title: l10n.badgeRevokeTitle(badge.holderName),
+      title: l10n.badgeRevokeTitle(badgeTitle(l10n, badge)),
       body: l10n.badgeRevokeBody,
       confirmLabel: l10n.badgeRevokeConfirm,
     );
@@ -80,7 +80,7 @@ class _BadgeDetailPageState extends ConsumerState<BadgeDetailPage> {
     if (badge.isActive) {
       reason = await askRevokeReason(
         context,
-        title: l10n.badgeReissueTitle(badge.holderName),
+        title: l10n.badgeReissueTitle(badgeTitle(l10n, badge)),
         body: l10n.badgeReissueBody,
         confirmLabel: l10n.badgeReissueConfirm,
       );
@@ -259,7 +259,7 @@ class _Detail extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            badge.holderName,
+                            badgeTitle(l10n, badge),
                             key: const Key('badge-name'),
                             style: theme.textTheme.titleLarge,
                           ),

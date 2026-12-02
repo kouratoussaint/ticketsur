@@ -172,7 +172,7 @@ BadgeImportPlan buildBadgeImportPlan(
               line: line,
               draft: BadgeDraft(
                 categoryId: category!.id,
-                holderName: name!,
+                holderName: name,
                 jobTitle: job,
                 company: company,
                 phone: phone,
