@@ -376,6 +376,14 @@ class _Content extends StatelessWidget {
               ),
               actions: [
                 IconButton(
+                  key: const Key('badges-design'),
+                  tooltip: l10n.badgeDesignTitle,
+                  color: TicketSurColors.white,
+                  onPressed: () =>
+                      unawaited(context.push(AppRoutes.badgeDesign(eventId))),
+                  icon: const Icon(Icons.palette_rounded),
+                ),
+                IconButton(
                   key: const Key('badges-categories'),
                   tooltip: l10n.badgeCategoriesTitle,
                   color: TicketSurColors.white,
@@ -491,6 +499,16 @@ class _Content extends StatelessWidget {
                 icon: Icons.add_rounded,
                 onPressed: () =>
                     unawaited(context.push(AppRoutes.newBadge(eventId))),
+              ),
+            ),
+            const SizedBox(height: 8),
+            padded(
+              OutlinedButton.icon(
+                key: const Key('badges-import'),
+                onPressed: () =>
+                    unawaited(context.push(AppRoutes.badgeImport(eventId))),
+                icon: const Icon(Icons.upload_file_rounded),
+                label: Text(l10n.badgeImportEntry),
               ),
             ),
             const SizedBox(height: TikeoSizes.cardGap),

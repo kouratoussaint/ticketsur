@@ -6397,5 +6397,115 @@
   "badgeErrorBilling": "Votre pack ne permet pas cette action.",
   "badgeErrorMaintenance": "Tikéo est en maintenance : les modifications reprendront bientôt.",
   "badgeErrorNetwork": "Pas de connexion. Vérifiez le réseau et réessayez.",
-  "badgeErrorUnknown": "Une erreur est survenue. Réessayez."
+  "badgeErrorUnknown": "Une erreur est survenue. Réessayez.",
+  "badgeDesignTitle": "Design des badges",
+  "badgeDesignIntro": "Choisissez un design pour tout l'événement, ou un design propre à une catégorie (Artiste en Premium, Sécurité en Grand code couleur…). La couleur et le nom de la catégorie s'appliquent d'eux-mêmes.",
+  "badgeDesignScopeEvent": "Tout l'événement",
+  "badgeDesignInherit": "Comme l'événement",
+  "badgeDesignInheritHint": "Désactivez pour choisir un design et des informations propres à cette catégorie.",
+  "badgeDesignPreviewHint": "Aperçu simplifié : le rendu final des designs arrive avec l'impression des badges.",
+  "badgeDesignCustomCurrent": "Design importé : il reste appliqué tant que vous n'en choisissez pas un autre.",
+  "badgeDesignChoose": "13 designs",
+  "badgeDesignCustomSoon": "Mon design (votre propre image) : bientôt, avec l'impression des badges.",
+  "badgeDesignSave": "Enregistrer le design",
+  "badgeDesignSaved": "Design enregistré",
+  "badgeDesignSampleName": "Awa Ouédraogo",
+  "badgeDesignSampleJob": "Régie",
+  "badgeDesignSampleCompany": "Sono Plus",
+  "badgeDesignSampleCategory": "Staff",
+  "badgeDesignPersonal": "Strictement personnel",
+  "badgeDesign1": "Classique Nuit",
+  "badgeDesign2": "Bandeau latéral",
+  "badgeDesign3": "Plein cadre couleur",
+  "badgeDesign4": "Photo en grand",
+  "badgeDesign5": "Minimal",
+  "badgeDesign6": "Festival",
+  "badgeDesign7": "Conférence",
+  "badgeDesign8": "Gala noir et or",
+  "badgeDesign9": "Sport",
+  "badgeDesign10": "Pagne rayé",
+  "badgeDesign11": "Grand code couleur",
+  "badgeDesign12": "Premium",
+  "badgeDesign13": "Éco noir et blanc",
+  "badgeFieldsTitle": "Informations affichées sur le badge",
+  "badgeFieldName": "Nom et prénom",
+  "badgeFieldQr": "QR code",
+  "badgeFieldAlways": "Toujours affiché",
+  "badgeFieldPhoto": "Photo",
+  "badgeFieldPhotoHint": "Masquée sur le badge, elle reste visible au contrôleur au scan.",
+  "badgeFieldJob": "Fonction",
+  "badgeFieldCompany": "Société ou média",
+  "badgeFieldCategoryName": "Nom de la catégorie",
+  "badgeFieldCategoryColor": "Couleur de la catégorie",
+  "badgeFieldValidity": "Validité",
+  "badgeFieldNumber": "Numéro du badge",
+  "badgeFieldEvent": "Événement (titre, dates, ville)",
+  "badgeFieldLogo": "Logo de la structure",
+  "badgeFieldPersonal": "« Strictement personnel »",
+  "badgeFieldSeal": "Sceau d'authenticité",
+  "badgeFieldSealHint": "Pour les designs qui en ont un.",
+  "badgeFieldCategoryWarning": "Sans le nom de la catégorie, les équipes de sécurité repèrent moins vite les accès : à garder si possible.",
+  "badgeImportEntry": "Importer une liste (Excel, CSV)",
+  "badgeImportTitle": "Importer des badges",
+  "badgeImportIntro": "Une ligne par personne. Colonnes reconnues : nom (ou prénom et nom), fonction, société ou média, téléphone et catégorie. Fichier Excel (.xlsx) ou CSV, 1 000 lignes au plus.",
+  "badgeImportReady": "{count, plural, =0{Aucun badge prêt} =1{1 badge prêt} other{{count} badges prêts}}",
+  "@badgeImportReady": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeImportPhotosLater": "Les photos s'ajoutent ensuite, badge par badge.",
+  "badgeImportTooMany": "{max} lignes au plus par fichier : découpez la liste.",
+  "@badgeImportTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeImportOverQuota": "Votre pack permet encore {remaining} badges pour cet événement.",
+  "@badgeImportOverQuota": {
+    "placeholders": {
+      "remaining": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeImportPreview": "Aperçu",
+  "badgeImportProblemText": "fonction ou société trop longue (80 caractères au plus)",
+  "badgeImportSubmit": "{count, plural, =0{Créer les badges} =1{Créer 1 badge} other{Créer {count} badges}}",
+  "@badgeImportSubmit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeImportDone": "{count, plural, =1{1 badge créé} other{{count} badges créés}}",
+  "@badgeImportDone": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeImportPartial": "{count} badges créés, puis arrêt : {reason}",
+  "@badgeImportPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

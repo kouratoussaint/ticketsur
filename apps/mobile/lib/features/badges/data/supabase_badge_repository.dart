@@ -278,6 +278,25 @@ class SupabaseBadgeRepository implements BadgeRepository {
     }
     return (copied: copied, skipped: skipped);
   });
+
+  @override
+  Future<BadgeSetup> saveDesign(
+    String eventId, {
+    String? categoryId,
+    Map<String, Object?>? design,
+    Map<String, bool>? fields,
+  }) => _guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'set_badge_design',
+      params: {
+        'p_event_id': eventId,
+        'p_category_id': categoryId,
+        'p_design': design,
+        'p_fields': fields,
+      },
+    );
+    return BadgeSetup.fromJson(json);
+  });
 }
 
 /// Traduit une erreur PostgREST, Storage ou réseau en [BadgeFailure] ; un

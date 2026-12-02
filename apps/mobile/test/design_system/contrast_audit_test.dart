@@ -68,6 +68,8 @@ void main() {
       'badge révoqué': AppRoutes.badge('e2', 'b3'),
       'catégories de badges': AppRoutes.badgeCategories('e2'),
       'nouveau badge': AppRoutes.newBadge('e2'),
+      'design des badges': AppRoutes.badgeDesign('e2'),
+      'import de badges': AppRoutes.badgeImport('e2'),
       'modifier le profil': AppRoutes.editProfile,
       'nouvel événement': AppRoutes.newEvent,
       'explorer (connecté)': AppRoutes.explore,

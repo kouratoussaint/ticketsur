@@ -30,8 +30,10 @@ import 'package:ticketsur/features/auth/presentation/new_password_page.dart';
 import 'package:ticketsur/features/auth/presentation/sign_in_page.dart';
 import 'package:ticketsur/features/auth/presentation/sign_up_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_categories_page.dart';
+import 'package:ticketsur/features/badges/presentation/badge_design_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_detail_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_form_page.dart';
+import 'package:ticketsur/features/badges/presentation/badge_import_page.dart';
 import 'package:ticketsur/features/badges/presentation/badges_page.dart';
 import 'package:ticketsur/features/billing/domain/billing_admin.dart';
 import 'package:ticketsur/features/billing/presentation/addons_page.dart';
@@ -190,6 +192,14 @@ abstract final class AppRoutes {
   /// Catégories de badges d'un événement.
   static String badgeCategories(String eventId) =>
       '/evenements/$eventId/badges/categories';
+
+  /// Design des badges d'un événement (B11).
+  static String badgeDesign(String eventId) =>
+      '/evenements/$eventId/badges/design';
+
+  /// Import d'une liste de badges (Excel, CSV).
+  static String badgeImport(String eventId) =>
+      '/evenements/$eventId/badges/importer';
 
   /// Création d'un badge (B3).
   static String newBadge(String eventId) =>
@@ -1128,6 +1138,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _forwardPage(
           state,
           BadgeCategoriesPage(eventId: state.pathParameters['eventId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/evenements/:eventId/badges/design',
+        pageBuilder: (context, state) => _forwardPage(
+          state,
+          BadgeDesignPage(eventId: state.pathParameters['eventId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/evenements/:eventId/badges/importer',
+        pageBuilder: (context, state) => _forwardPage(
+          state,
+          BadgeImportPage(eventId: state.pathParameters['eventId']!),
         ),
       ),
       GoRoute(
