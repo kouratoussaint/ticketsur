@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0065)
+- **Badges sans nom, générés en lot** : bouton « Générer en lot (sans nom) » dans la liste des badges (catégorie, nombre de 1 à 500, validité) ; chaque badge a son numéro et son QR. Le nom devient facultatif partout : on peut l'ajouter plus tard depuis la fiche du badge. Migration 7300.
+
 ### Ajouté (ADR 0064)
 - **Design des badges** : 13 designs au choix pour tout l'événement ou par catégorie, informations affichées sur le badge à activer ou désactiver (nom et QR toujours), aperçu simplifié.
 - **Import d'une liste de badges** (Excel ou CSV) : colonnes reconnues (nom, fonction, société, téléphone, catégorie), catégorie par défaut, lignes en erreur, aperçu, quota du pack vérifié.

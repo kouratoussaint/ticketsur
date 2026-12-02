@@ -122,6 +122,11 @@ void main() {
       );
       expect(accessBadge(company: 'Sono').role, 'Régie · Sono');
       expect(accessBadge(holderName: 'awa  ouédraogo').initials, 'AO');
+      expect(accessBadge(holderName: null).initials, '');
+      expect(
+        const BadgeDraft(categoryId: 'c').toJson().containsKey('holder_name'),
+        isFalse,
+      );
     });
   });
 
@@ -275,6 +280,80 @@ void main() {
       await tester.pumpAndSettle();
       expect(badges.calls, contains('copy b1 e2'));
       expect(find.text('1 badge copié vers Forum Kpz'), findsOneWidget);
+    });
+
+    testWidgets('B1 : générer 25 badges sans nom, en lot', (tester) async {
+      await openBadges(tester);
+      await tester.ensureVisible(find.byKey(const Key('badges-generate')));
+      await tester.tap(find.byKey(const Key('badges-generate')));
+      await tester.pumpAndSettle();
+      // Photo obligatoire : catégorie non proposée.
+      final press = tester.widget<ChoiceChip>(
+        find.byKey(const Key('badge-generate-category-cat-press')),
+      );
+      expect(press.onSelected, isNull);
+      expect(
+        find.byKey(const Key('badge-generate-photo-note')),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const Key('badge-generate-count')),
+        '0',
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('badge-generate-submit')),
+      );
+      await tester.tap(find.byKey(const Key('badge-generate-submit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('badge-generate-error')), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.byKey(const Key('badge-generate-quick-25')),
+      );
+      await tester.tap(find.byKey(const Key('badge-generate-quick-25')));
+      await tester.pumpAndSettle();
+      expect(find.text('Générer 25 badges'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('badge-generate-submit')),
+      );
+      await tester.tap(find.byKey(const Key('badge-generate-submit')));
+      await tester.pumpAndSettle();
+      expect(badges.calls, contains('create e1 25'));
+      expect(badges.created, hasLength(25));
+      expect(
+        badges.created.every(
+          (d) => d.holderName == null && d.categoryId == 'cat-staff',
+        ),
+        isTrue,
+      );
+      expect(find.text('25 badges Staff générés'), findsOneWidget);
+      expect(find.text('Badge n° 4'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('badges-stat-active'))).data,
+        '27',
+      );
+    });
+
+    testWidgets('B7 → B3 : nom ajouté plus tard à un badge sans nom', (
+      tester,
+    ) async {
+      badges.badgeLists['e1']!.add(
+        accessBadge(id: 'b9', number: 9, holderName: null, jobTitle: null),
+      );
+      await pumpApp(tester, route: AppRoutes.badge('e1', 'b9'));
+      expect(find.text('Badge n° 9'), findsWidgets);
+      await tester.ensureVisible(find.byKey(const Key('badge-edit')));
+      await tester.tap(find.byKey(const Key('badge-edit')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('badge-form-name')),
+        'Moussa Traoré',
+      );
+      await tester.ensureVisible(find.byKey(const Key('badge-form-submit')));
+      await tester.tap(find.byKey(const Key('badge-form-submit')));
+      await tester.pumpAndSettle();
+      expect(badges.updates.single.$2, {'holder_name': 'Moussa Traoré'});
+      expect(find.text('Moussa Traoré'), findsOneWidget);
     });
 
     testWidgets('B2 : sans catégorie, en créer une', (tester) async {

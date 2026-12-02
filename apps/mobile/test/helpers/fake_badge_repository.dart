@@ -22,7 +22,7 @@ AccessBadge accessBadge({
   String id = 'b1',
   int number = 1,
   String categoryId = 'cat-staff',
-  String holderName = 'Awa Ouédraogo',
+  String? holderName = 'Awa Ouédraogo',
   String? jobTitle = 'Régie',
   String? company,
   String? phone,

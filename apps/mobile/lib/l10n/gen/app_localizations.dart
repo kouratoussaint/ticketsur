@@ -17209,7 +17209,7 @@ abstract class AppLocalizations {
   /// No description provided for @badgeRevokeTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Révoquer le badge de {name} ?'**
+  /// **'Révoquer « {name} » ?'**
   String badgeRevokeTitle(String name);
 
   /// No description provided for @badgeRevokeBody.
@@ -17245,7 +17245,7 @@ abstract class AppLocalizations {
   /// No description provided for @badgeReissueTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Réémettre le badge de {name} ?'**
+  /// **'Réémettre « {name} » ?'**
   String badgeReissueTitle(String name);
 
   /// No description provided for @badgeReissueBody.
@@ -17763,6 +17763,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count} badges créés, puis arrêt : {reason}'**
   String badgeImportPartial(int count, String reason);
+
+  /// No description provided for @badgeUnnamed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge n° {number}'**
+  String badgeUnnamed(int number);
+
+  /// No description provided for @badgeFormNameOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom et prénom (facultatif)'**
+  String get badgeFormNameOptional;
+
+  /// No description provided for @badgeFormNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide pour un badge sans nom.'**
+  String get badgeFormNameHint;
+
+  /// No description provided for @badgeGenerateEntry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Générer en lot (sans nom)'**
+  String get badgeGenerateEntry;
+
+  /// No description provided for @badgeGenerateTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Générer des badges en lot'**
+  String get badgeGenerateTitle;
+
+  /// No description provided for @badgeGenerateBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des badges sans nom ni photo, numérotés, pour une catégorie. Chacun a son propre QR.'**
+  String get badgeGenerateBody;
+
+  /// No description provided for @badgeGeneratePhotoCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les catégories avec photo obligatoire ne sont pas proposées : un badge sans photo n\'y serait pas imprimable.'**
+  String get badgeGeneratePhotoCategories;
+
+  /// No description provided for @badgeGenerateCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de badges'**
+  String get badgeGenerateCount;
+
+  /// No description provided for @badgeGenerateCountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'De 1 à {max} badges en une fois.'**
+  String badgeGenerateCountHint(int max);
+
+  /// No description provided for @badgeGenerateCountError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nombre de 1 à {max}.'**
+  String badgeGenerateCountError(int max);
+
+  /// No description provided for @badgeGenerateLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, fonction et photo peuvent s\'ajouter plus tard, badge par badge.'**
+  String get badgeGenerateLater;
+
+  /// No description provided for @badgeGenerateSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Générer les badges} =1{Générer 1 badge} other{Générer {count} badges}}'**
+  String badgeGenerateSubmit(int count);
+
+  /// No description provided for @badgeGenerated.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 badge {category} généré} other{{count} badges {category} générés}}'**
+  String badgeGenerated(int count, String category);
 }
 
 class _AppLocalizationsDelegate

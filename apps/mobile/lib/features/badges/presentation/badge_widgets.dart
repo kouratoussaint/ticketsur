@@ -12,6 +12,10 @@ import 'package:ticketsur/features/events/domain/event.dart';
 import 'package:ticketsur/features/events/domain/event_time.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
+/// Nom affiché d'un badge : celui du titulaire, sinon « Badge n° 12 ».
+String badgeTitle(AppLocalizations l10n, AccessBadge badge) =>
+    badge.holderName ?? l10n.badgeUnnamed(badge.number);
+
 /// L'événement accepte encore des badges (création, modification).
 bool badgesWritable(TicketEvent event) => event.status.isActive;
 
@@ -89,6 +93,16 @@ class BadgeAvatar extends StatelessWidget {
         fit: BoxFit.cover,
         errorBuilder: (context, error, stack) =>
             _Initials(text: badge?.initials ?? '', color: color, width: width),
+      );
+    } else if (badge != null && badge!.holderName == null) {
+      // Badge sans nom : pictogramme à la place des initiales.
+      content = ColoredBox(
+        color: color.withValues(alpha: 0.14),
+        child: Icon(
+          Icons.badge_rounded,
+          size: width * 0.5,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       );
     } else {
       content = _Initials(

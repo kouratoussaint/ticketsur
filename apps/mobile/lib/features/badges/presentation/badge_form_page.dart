@@ -235,7 +235,7 @@ class _FormState extends ConsumerState<_Form> {
         final created = await repository.create(event.id, [
           BadgeDraft(
             categoryId: category.id,
-            holderName: _text(_name) ?? '',
+            holderName: _text(_name),
             jobTitle: _text(_job),
             company: _text(_company),
             phone: normalizePhone(_phone.text),
@@ -375,10 +375,10 @@ class _FormState extends ConsumerState<_Form> {
               controller: _name,
               textCapitalization: TextCapitalization.words,
               maxLength: 120,
-              decoration: InputDecoration(labelText: l10n.badgeFormName),
-              validator: (value) => normalizeHolderText(value) == null
-                  ? l10n.badgeErrorNameRequired
-                  : null,
+              decoration: InputDecoration(
+                labelText: l10n.badgeFormNameOptional,
+                helperText: l10n.badgeFormNameHint,
+              ),
             ),
             TextFormField(
               key: const Key('badge-form-job'),

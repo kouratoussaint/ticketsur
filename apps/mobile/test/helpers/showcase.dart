@@ -327,6 +327,8 @@ FakeBadgeRepository _showcaseBadges() => FakeBadgeRepository(
         status: BadgeStatus.revoked,
         revokedReason: 'Badge perdu',
       ),
+      // Badge sans nom, généré en lot (ADR 0065).
+      accessBadge(id: 'b4', number: 4, holderName: null, jobTitle: null),
     ],
   },
   passages: {

@@ -230,10 +230,6 @@ select test.check('Création : aucun badge ne compte dans les tickets',
   (select count(*)::text from public.tickets where event_id = :'ev'), '0');
 set role authenticated;
 select test.login('aaaaaaaa-7200-0000-0000-000000000001');
-select test.expect_error('Création : nom obligatoire',
-  format('select public.create_access_badges(%L, %L)', :'ev',
-         jsonb_build_array(jsonb_build_object('category_id', :'staff', 'holder_name', '  '))),
-  'badge_holder_required', 'nom obligatoire.');
 select test.expect_error('Création : ligne fautive signalée dans un lot',
   format('select public.create_access_badges(%L, %L)', :'ev',
          jsonb_build_array(jsonb_build_object('category_id', :'staff', 'holder_name', 'A B'),
@@ -462,6 +458,40 @@ select test.check('Historique : porte et numéro des passages',
      from public.access_badge_passages(:'b_awa')),
   '1:Entrée artistes,2:Entrée artistes,3:Entrée presse,1:Entrée artistes');
 
+-- Badges sans nom (ADR 0065) : générés par lot, nom ajouté plus tard --------------------
+create temporary table badges_anonymous as
+select badge_id, badge_number
+  from public.create_access_badges(:'ev', (
+    select jsonb_agg(jsonb_build_object('category_id', :'staff'))
+      from generate_series(1, 3)));
+grant all on badges_anonymous to authenticated;
+select test.check('Sans nom : 3 badges générés en lot, numéros suivants',
+  (select string_agg(badge_number::text, ',' order by badge_number) from badges_anonymous),
+  '6,7,8');
+select test.check('Sans nom : nom, fonction et téléphone vides',
+  (select count(*)::text from public.event_access_badges(:'ev')
+    where holder_name is null and job_title is null and holder_phone is null), '3');
+select badge_id as b_anon from badges_anonymous where badge_number = 6 \gset
+select badge_id as b_anon2 from badges_anonymous where badge_number = 7 \gset
+select public.update_access_badge(:'b_anon',
+  jsonb_build_object('holder_name', ' Moussa  Traoré ', 'job_title', 'Bénévole')) \gset ignored_
+select test.check('Sans nom : nom ajouté plus tard',
+  (select holder_name || '|' || job_title from public.event_access_badges(:'ev')
+    where id = :'b_anon'), 'Moussa Traoré|Bénévole');
+select public.update_access_badge(:'b_anon', '{"holder_name": null}') \gset ignored_
+select test.check('Sans nom : nom retiré de nouveau',
+  (select coalesce(holder_name, '-') || '|' || job_title from public.event_access_badges(:'ev')
+    where id = :'b_anon'), '-|Bénévole');
+select qr_token as t_anon from public.export_access_badges(array[:'b_anon2']::uuid[]) \gset
+select test.login('aaaaaaaa-7200-0000-0000-000000000002');
+select public.validate_scan(gen_random_uuid(), :'ev', :'cp', :'t_anon') as anon_scan \gset
+select test.check('Sans nom : accepté au scan, sans nom dans la réponse',
+  (select concat_ws('|', r->>'result', r->'badge'->>'category', r->'badge'->>'number',
+                    (r->'badge' ? 'holder_name')::text)
+     from (select :'anon_scan'::jsonb as r) x),
+  'accepted|Staff|7|false');
+select test.login('aaaaaaaa-7200-0000-0000-000000000001');
+
 -- Copie vers un autre événement de la même structure ---------------------------------
 select (public.create_badge_category(:'ev2', 'Média', '#1F4FB8')).id as media \gset
 select test.check('Copie : 2 badges copiés',
@@ -554,7 +584,7 @@ select test.check('Audit : actions des badges journalisées',
 select test.check('Audit : ni nom, ni téléphone, ni QR, ni motif',
   (select count(*)::text from public.audit_logs
     where organization_id = :'org'
-      and (details::text ~ '(Awa|Ibrahim|Kader|Fatou|2267011|TB1\.|Perdu|Volé)')), '0');
+      and (details::text ~ '(Awa|Ibrahim|Kader|Fatou|Moussa|2267011|TB1\.|Perdu|Volé)')), '0');
 select test.check('Fonctions des badges : aucune colonne de jeton hors export',
   (select count(*)::text from pg_catalog.pg_proc p, unnest(p.proargnames) n
     where p.proname in ('event_access_badges', 'access_badge_passages', 'create_access_badges',

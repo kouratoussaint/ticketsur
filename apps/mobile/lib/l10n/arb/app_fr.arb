@@ -6342,7 +6342,7 @@
     }
   },
   "badgeRevoke": "Révoquer le badge",
-  "badgeRevokeTitle": "Révoquer le badge de {name} ?",
+  "badgeRevokeTitle": "Révoquer « {name} » ?",
   "@badgeRevokeTitle": {
     "placeholders": {
       "name": {
@@ -6355,7 +6355,7 @@
   "badgeRevokedToast": "Badge révoqué",
   "badgeRevokeReissue": "Révoquer et réémettre",
   "badgeReissue": "Réémettre",
-  "badgeReissueTitle": "Réémettre le badge de {name} ?",
+  "badgeReissueTitle": "Réémettre « {name} » ?",
   "@badgeReissueTitle": {
     "placeholders": {
       "name": {
@@ -6504,6 +6504,62 @@
         "format": "decimalPattern"
       },
       "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeUnnamed": "Badge n° {number}",
+  "@badgeUnnamed": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeFormNameOptional": "Nom et prénom (facultatif)",
+  "badgeFormNameHint": "Laissez vide pour un badge sans nom.",
+  "badgeGenerateEntry": "Générer en lot (sans nom)",
+  "badgeGenerateTitle": "Générer des badges en lot",
+  "badgeGenerateBody": "Des badges sans nom ni photo, numérotés, pour une catégorie. Chacun a son propre QR.",
+  "badgeGeneratePhotoCategories": "Les catégories avec photo obligatoire ne sont pas proposées : un badge sans photo n'y serait pas imprimable.",
+  "badgeGenerateCount": "Nombre de badges",
+  "badgeGenerateCountHint": "De 1 à {max} badges en une fois.",
+  "@badgeGenerateCountHint": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeGenerateCountError": "Indiquez un nombre de 1 à {max}.",
+  "@badgeGenerateCountError": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeGenerateLater": "Nom, fonction et photo peuvent s'ajouter plus tard, badge par badge.",
+  "badgeGenerateSubmit": "{count, plural, =0{Générer les badges} =1{Générer 1 badge} other{Générer {count} badges}}",
+  "@badgeGenerateSubmit": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeGenerated": "{count, plural, =1{1 badge {category} généré} other{{count} badges {category} générés}}",
+  "@badgeGenerated": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "category": {
         "type": "String"
       }
     }

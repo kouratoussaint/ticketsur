@@ -187,7 +187,7 @@ final class AccessBadge {
     required this.number,
     required this.reference,
     required this.categoryId,
-    required this.holderName,
+    this.holderName,
     this.jobTitle,
     this.company,
     this.phone,
@@ -216,7 +216,7 @@ final class AccessBadge {
       number: (json['badge_number']! as num).toInt(),
       reference: json['public_reference']! as String,
       categoryId: json['category_id']! as String,
-      holderName: json['holder_name']! as String,
+      holderName: json['holder_name'] as String?,
       jobTitle: json['job_title'] as String?,
       company: json['company'] as String?,
       phone: json['holder_phone'] as String?,
@@ -244,7 +244,9 @@ final class AccessBadge {
   /// `TB-XXXX-XXXX`.
   final String reference;
   final String categoryId;
-  final String holderName;
+
+  /// Nom du titulaire ; `null` : badge sans nom (ADR 0065).
+  final String? holderName;
   final String? jobTitle;
   final String? company;
   final String? phone;
@@ -278,8 +280,8 @@ final class AccessBadge {
     return text.isEmpty ? null : text;
   }
 
-  /// Initiales du titulaire.
-  String get initials => holderName
+  /// Initiales du titulaire (vide pour un badge sans nom).
+  String get initials => (holderName ?? '')
       .trim()
       .split(RegExp(r'\s+'))
       .where((word) => word.isNotEmpty)
@@ -302,7 +304,7 @@ typedef BadgePassage = ({
 final class BadgeDraft {
   const new({
     required this.categoryId,
-    required this.holderName,
+    this.holderName,
     this.jobTitle,
     this.company,
     this.phone,
@@ -312,7 +314,9 @@ final class BadgeDraft {
   });
 
   final String categoryId;
-  final String holderName;
+
+  /// Nom du titulaire ; `null` : badge sans nom.
+  final String? holderName;
   final String? jobTitle;
   final String? company;
   final String? phone;
@@ -322,7 +326,7 @@ final class BadgeDraft {
 
   Map<String, Object?> toJson() => {
     'category_id': categoryId,
-    'holder_name': holderName,
+    'holder_name': ?holderName,
     'job_title': ?jobTitle,
     'company': ?company,
     'phone': ?phone,

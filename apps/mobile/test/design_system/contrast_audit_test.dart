@@ -66,6 +66,7 @@ void main() {
       'badges d’accès': AppRoutes.badges('e2'),
       'fiche d’un badge': AppRoutes.badge('e2', 'b1'),
       'badge révoqué': AppRoutes.badge('e2', 'b3'),
+      'badge sans nom': AppRoutes.badge('e2', 'b4'),
       'catégories de badges': AppRoutes.badgeCategories('e2'),
       'nouveau badge': AppRoutes.newBadge('e2'),
       'design des badges': AppRoutes.badgeDesign('e2'),
