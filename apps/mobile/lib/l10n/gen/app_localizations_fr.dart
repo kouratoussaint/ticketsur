@@ -11416,4 +11416,248 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get badgeErrorUnknown => 'Une erreur est survenue. Réessayez.';
+
+  @override
+  String get badgeDesignTitle => 'Design des badges';
+
+  @override
+  String get badgeDesignIntro =>
+      'Choisissez un design pour tout l\'événement, ou un design propre à une catégorie (Artiste en Premium, Sécurité en Grand code couleur…). La couleur et le nom de la catégorie s\'appliquent d\'eux-mêmes.';
+
+  @override
+  String get badgeDesignScopeEvent => 'Tout l\'événement';
+
+  @override
+  String get badgeDesignInherit => 'Comme l\'événement';
+
+  @override
+  String get badgeDesignInheritHint =>
+      'Désactivez pour choisir un design et des informations propres à cette catégorie.';
+
+  @override
+  String get badgeDesignPreviewHint =>
+      'Aperçu simplifié : le rendu final des designs arrive avec l\'impression des badges.';
+
+  @override
+  String get badgeDesignCustomCurrent =>
+      'Design importé : il reste appliqué tant que vous n\'en choisissez pas un autre.';
+
+  @override
+  String get badgeDesignChoose => '13 designs';
+
+  @override
+  String get badgeDesignCustomSoon =>
+      'Mon design (votre propre image) : bientôt, avec l\'impression des badges.';
+
+  @override
+  String get badgeDesignSave => 'Enregistrer le design';
+
+  @override
+  String get badgeDesignSaved => 'Design enregistré';
+
+  @override
+  String get badgeDesignSampleName => 'Awa Ouédraogo';
+
+  @override
+  String get badgeDesignSampleJob => 'Régie';
+
+  @override
+  String get badgeDesignSampleCompany => 'Sono Plus';
+
+  @override
+  String get badgeDesignSampleCategory => 'Staff';
+
+  @override
+  String get badgeDesignPersonal => 'Strictement personnel';
+
+  @override
+  String get badgeDesign1 => 'Classique Nuit';
+
+  @override
+  String get badgeDesign2 => 'Bandeau latéral';
+
+  @override
+  String get badgeDesign3 => 'Plein cadre couleur';
+
+  @override
+  String get badgeDesign4 => 'Photo en grand';
+
+  @override
+  String get badgeDesign5 => 'Minimal';
+
+  @override
+  String get badgeDesign6 => 'Festival';
+
+  @override
+  String get badgeDesign7 => 'Conférence';
+
+  @override
+  String get badgeDesign8 => 'Gala noir et or';
+
+  @override
+  String get badgeDesign9 => 'Sport';
+
+  @override
+  String get badgeDesign10 => 'Pagne rayé';
+
+  @override
+  String get badgeDesign11 => 'Grand code couleur';
+
+  @override
+  String get badgeDesign12 => 'Premium';
+
+  @override
+  String get badgeDesign13 => 'Éco noir et blanc';
+
+  @override
+  String get badgeFieldsTitle => 'Informations affichées sur le badge';
+
+  @override
+  String get badgeFieldName => 'Nom et prénom';
+
+  @override
+  String get badgeFieldQr => 'QR code';
+
+  @override
+  String get badgeFieldAlways => 'Toujours affiché';
+
+  @override
+  String get badgeFieldPhoto => 'Photo';
+
+  @override
+  String get badgeFieldPhotoHint =>
+      'Masquée sur le badge, elle reste visible au contrôleur au scan.';
+
+  @override
+  String get badgeFieldJob => 'Fonction';
+
+  @override
+  String get badgeFieldCompany => 'Société ou média';
+
+  @override
+  String get badgeFieldCategoryName => 'Nom de la catégorie';
+
+  @override
+  String get badgeFieldCategoryColor => 'Couleur de la catégorie';
+
+  @override
+  String get badgeFieldValidity => 'Validité';
+
+  @override
+  String get badgeFieldNumber => 'Numéro du badge';
+
+  @override
+  String get badgeFieldEvent => 'Événement (titre, dates, ville)';
+
+  @override
+  String get badgeFieldLogo => 'Logo de la structure';
+
+  @override
+  String get badgeFieldPersonal => '« Strictement personnel »';
+
+  @override
+  String get badgeFieldSeal => 'Sceau d\'authenticité';
+
+  @override
+  String get badgeFieldSealHint => 'Pour les designs qui en ont un.';
+
+  @override
+  String get badgeFieldCategoryWarning =>
+      'Sans le nom de la catégorie, les équipes de sécurité repèrent moins vite les accès : à garder si possible.';
+
+  @override
+  String get badgeImportEntry => 'Importer une liste (Excel, CSV)';
+
+  @override
+  String get badgeImportTitle => 'Importer des badges';
+
+  @override
+  String get badgeImportIntro =>
+      'Une ligne par personne. Colonnes reconnues : nom (ou prénom et nom), fonction, société ou média, téléphone et catégorie. Fichier Excel (.xlsx) ou CSV, 1 000 lignes au plus.';
+
+  @override
+  String badgeImportReady(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges prêts',
+      one: '1 badge prêt',
+      zero: 'Aucun badge prêt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgeImportPhotosLater =>
+      'Les photos s\'ajoutent ensuite, badge par badge.';
+
+  @override
+  String badgeImportTooMany(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$maxString lignes au plus par fichier : découpez la liste.';
+  }
+
+  @override
+  String badgeImportOverQuota(int remaining) {
+    final intl.NumberFormat remainingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String remainingString = remainingNumberFormat.format(remaining);
+
+    return 'Votre pack permet encore $remainingString badges pour cet événement.';
+  }
+
+  @override
+  String get badgeImportPreview => 'Aperçu';
+
+  @override
+  String get badgeImportProblemText =>
+      'fonction ou société trop longue (80 caractères au plus)';
+
+  @override
+  String badgeImportSubmit(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Créer $countString badges',
+      one: 'Créer 1 badge',
+      zero: 'Créer les badges',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgeImportDone(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges créés',
+      one: '1 badge créé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgeImportPartial(int count, String reason) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString badges créés, puis arrêt : $reason';
+  }
 }

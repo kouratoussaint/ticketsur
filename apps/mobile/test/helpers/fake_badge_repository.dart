@@ -161,6 +161,8 @@ class FakeBadgeRepository implements BadgeRepository {
             photoRequired: c.photoRequired,
             validFrom: c.validFrom,
             validUntil: c.validUntil,
+            design: c.design,
+            fields: c.fields,
             badges: list
                 .where((b) => b.categoryId == c.id && b.isActive)
                 .length,
@@ -169,6 +171,8 @@ class FakeBadgeRepository implements BadgeRepository {
                 .length,
           ),
       ],
+      design: eventDesign,
+      fields: eventFields,
       quotaLimit: quotaLimit,
       quotaUsed: list.where((b) => b.isActive).length,
     );
@@ -421,5 +425,44 @@ class FakeBadgeRepository implements BadgeRepository {
       copied++;
     }
     return (copied: copied, skipped: skipped);
+  }
+
+  /// Réglages enregistrés : (événement, catégorie, design, informations).
+  final List<(String, String?, Map<String, Object?>?, Map<String, bool>?)>
+  designs = [];
+
+  /// Design et informations de l'événement (absents : par défaut).
+  Map<String, Object?> eventDesign = const {'kind': 'builtin', 'design': 1};
+  Map<String, Object?> eventFields = const {};
+
+  @override
+  Future<BadgeSetup> saveDesign(
+    String eventId, {
+    String? categoryId,
+    Map<String, Object?>? design,
+    Map<String, bool>? fields,
+  }) async {
+    calls.add('saveDesign $eventId ${categoryId ?? 'event'}');
+    _fail();
+    designs.add((eventId, categoryId, design, fields));
+    if (categoryId == null) {
+      eventDesign = design ?? const {'kind': 'builtin', 'design': 1};
+      eventFields = fields ?? const {};
+    } else {
+      final list = categories[eventId]!;
+      final index = list.indexWhere((c) => c.id == categoryId);
+      final c = list[index];
+      list[index] = BadgeCategory(
+        id: c.id,
+        name: c.name,
+        color: c.color,
+        photoRequired: c.photoRequired,
+        validFrom: c.validFrom,
+        validUntil: c.validUntil,
+        design: design,
+        fields: fields,
+      );
+    }
+    return await setup(eventId);
   }
 }

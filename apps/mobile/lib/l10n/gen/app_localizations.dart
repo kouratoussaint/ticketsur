@@ -17409,6 +17409,360 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une erreur est survenue. Réessayez.'**
   String get badgeErrorUnknown;
+
+  /// No description provided for @badgeDesignTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Design des badges'**
+  String get badgeDesignTitle;
+
+  /// No description provided for @badgeDesignIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un design pour tout l\'événement, ou un design propre à une catégorie (Artiste en Premium, Sécurité en Grand code couleur…). La couleur et le nom de la catégorie s\'appliquent d\'eux-mêmes.'**
+  String get badgeDesignIntro;
+
+  /// No description provided for @badgeDesignScopeEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout l\'événement'**
+  String get badgeDesignScopeEvent;
+
+  /// No description provided for @badgeDesignInherit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme l\'événement'**
+  String get badgeDesignInherit;
+
+  /// No description provided for @badgeDesignInheritHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivez pour choisir un design et des informations propres à cette catégorie.'**
+  String get badgeDesignInheritHint;
+
+  /// No description provided for @badgeDesignPreviewHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu simplifié : le rendu final des designs arrive avec l\'impression des badges.'**
+  String get badgeDesignPreviewHint;
+
+  /// No description provided for @badgeDesignCustomCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Design importé : il reste appliqué tant que vous n\'en choisissez pas un autre.'**
+  String get badgeDesignCustomCurrent;
+
+  /// No description provided for @badgeDesignChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'13 designs'**
+  String get badgeDesignChoose;
+
+  /// No description provided for @badgeDesignCustomSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon design (votre propre image) : bientôt, avec l\'impression des badges.'**
+  String get badgeDesignCustomSoon;
+
+  /// No description provided for @badgeDesignSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le design'**
+  String get badgeDesignSave;
+
+  /// No description provided for @badgeDesignSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Design enregistré'**
+  String get badgeDesignSaved;
+
+  /// No description provided for @badgeDesignSampleName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Awa Ouédraogo'**
+  String get badgeDesignSampleName;
+
+  /// No description provided for @badgeDesignSampleJob.
+  ///
+  /// In fr, this message translates to:
+  /// **'Régie'**
+  String get badgeDesignSampleJob;
+
+  /// No description provided for @badgeDesignSampleCompany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sono Plus'**
+  String get badgeDesignSampleCompany;
+
+  /// No description provided for @badgeDesignSampleCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Staff'**
+  String get badgeDesignSampleCategory;
+
+  /// No description provided for @badgeDesignPersonal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Strictement personnel'**
+  String get badgeDesignPersonal;
+
+  /// No description provided for @badgeDesign1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classique Nuit'**
+  String get badgeDesign1;
+
+  /// No description provided for @badgeDesign2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bandeau latéral'**
+  String get badgeDesign2;
+
+  /// No description provided for @badgeDesign3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plein cadre couleur'**
+  String get badgeDesign3;
+
+  /// No description provided for @badgeDesign4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo en grand'**
+  String get badgeDesign4;
+
+  /// No description provided for @badgeDesign5.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minimal'**
+  String get badgeDesign5;
+
+  /// No description provided for @badgeDesign6.
+  ///
+  /// In fr, this message translates to:
+  /// **'Festival'**
+  String get badgeDesign6;
+
+  /// No description provided for @badgeDesign7.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conférence'**
+  String get badgeDesign7;
+
+  /// No description provided for @badgeDesign8.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gala noir et or'**
+  String get badgeDesign8;
+
+  /// No description provided for @badgeDesign9.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sport'**
+  String get badgeDesign9;
+
+  /// No description provided for @badgeDesign10.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pagne rayé'**
+  String get badgeDesign10;
+
+  /// No description provided for @badgeDesign11.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand code couleur'**
+  String get badgeDesign11;
+
+  /// No description provided for @badgeDesign12.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premium'**
+  String get badgeDesign12;
+
+  /// No description provided for @badgeDesign13.
+  ///
+  /// In fr, this message translates to:
+  /// **'Éco noir et blanc'**
+  String get badgeDesign13;
+
+  /// No description provided for @badgeFieldsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations affichées sur le badge'**
+  String get badgeFieldsTitle;
+
+  /// No description provided for @badgeFieldName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom et prénom'**
+  String get badgeFieldName;
+
+  /// No description provided for @badgeFieldQr.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR code'**
+  String get badgeFieldQr;
+
+  /// No description provided for @badgeFieldAlways.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours affiché'**
+  String get badgeFieldAlways;
+
+  /// No description provided for @badgeFieldPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get badgeFieldPhoto;
+
+  /// No description provided for @badgeFieldPhotoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquée sur le badge, elle reste visible au contrôleur au scan.'**
+  String get badgeFieldPhotoHint;
+
+  /// No description provided for @badgeFieldJob.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction'**
+  String get badgeFieldJob;
+
+  /// No description provided for @badgeFieldCompany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Société ou média'**
+  String get badgeFieldCompany;
+
+  /// No description provided for @badgeFieldCategoryName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la catégorie'**
+  String get badgeFieldCategoryName;
+
+  /// No description provided for @badgeFieldCategoryColor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur de la catégorie'**
+  String get badgeFieldCategoryColor;
+
+  /// No description provided for @badgeFieldValidity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validité'**
+  String get badgeFieldValidity;
+
+  /// No description provided for @badgeFieldNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro du badge'**
+  String get badgeFieldNumber;
+
+  /// No description provided for @badgeFieldEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Événement (titre, dates, ville)'**
+  String get badgeFieldEvent;
+
+  /// No description provided for @badgeFieldLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo de la structure'**
+  String get badgeFieldLogo;
+
+  /// No description provided for @badgeFieldPersonal.
+  ///
+  /// In fr, this message translates to:
+  /// **'« Strictement personnel »'**
+  String get badgeFieldPersonal;
+
+  /// No description provided for @badgeFieldSeal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sceau d\'authenticité'**
+  String get badgeFieldSeal;
+
+  /// No description provided for @badgeFieldSealHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour les designs qui en ont un.'**
+  String get badgeFieldSealHint;
+
+  /// No description provided for @badgeFieldCategoryWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans le nom de la catégorie, les équipes de sécurité repèrent moins vite les accès : à garder si possible.'**
+  String get badgeFieldCategoryWarning;
+
+  /// No description provided for @badgeImportEntry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer une liste (Excel, CSV)'**
+  String get badgeImportEntry;
+
+  /// No description provided for @badgeImportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer des badges'**
+  String get badgeImportTitle;
+
+  /// No description provided for @badgeImportIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une ligne par personne. Colonnes reconnues : nom (ou prénom et nom), fonction, société ou média, téléphone et catégorie. Fichier Excel (.xlsx) ou CSV, 1 000 lignes au plus.'**
+  String get badgeImportIntro;
+
+  /// No description provided for @badgeImportReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun badge prêt} =1{1 badge prêt} other{{count} badges prêts}}'**
+  String badgeImportReady(int count);
+
+  /// No description provided for @badgeImportPhotosLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les photos s\'ajoutent ensuite, badge par badge.'**
+  String get badgeImportPhotosLater;
+
+  /// No description provided for @badgeImportTooMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'{max} lignes au plus par fichier : découpez la liste.'**
+  String badgeImportTooMany(int max);
+
+  /// No description provided for @badgeImportOverQuota.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre pack permet encore {remaining} badges pour cet événement.'**
+  String badgeImportOverQuota(int remaining);
+
+  /// No description provided for @badgeImportPreview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu'**
+  String get badgeImportPreview;
+
+  /// No description provided for @badgeImportProblemText.
+  ///
+  /// In fr, this message translates to:
+  /// **'fonction ou société trop longue (80 caractères au plus)'**
+  String get badgeImportProblemText;
+
+  /// No description provided for @badgeImportSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Créer les badges} =1{Créer 1 badge} other{Créer {count} badges}}'**
+  String badgeImportSubmit(int count);
+
+  /// No description provided for @badgeImportDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 badge créé} other{{count} badges créés}}'**
+  String badgeImportDone(int count);
+
+  /// No description provided for @badgeImportPartial.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} badges créés, puis arrêt : {reason}'**
+  String badgeImportPartial(int count, String reason);
 }
 
 class _AppLocalizationsDelegate

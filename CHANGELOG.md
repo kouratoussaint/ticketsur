@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0064)
+- **Design des badges** : 13 designs au choix pour tout l'événement ou par catégorie, informations affichées sur le badge à activer ou désactiver (nom et QR toujours), aperçu simplifié.
+- **Import d'une liste de badges** (Excel ou CSV) : colonnes reconnues (nom, fonction, société, téléphone, catégorie), catégorie par défaut, lignes en erreur, aperçu, quota du pack vérifié.
+
 ### Ajouté (ADR 0063)
 - **Badges d'accès, écrans du promoteur** : ligne « Badges d'accès » sur la fiche d'un événement et raccourci sur l'Accueil ; liste des badges (chiffres, catégories, recherche, révoqués), sélection multiple pour copier vers un autre événement ou révoquer avec un motif ; catégories (couleur, validité, photo obligatoire) ; création et modification d'un badge avec photo prise ou importée et cadrage du visage ; fiche d'un badge (validité, passages, historique par porte, révoquer, révoquer et réémettre).
 

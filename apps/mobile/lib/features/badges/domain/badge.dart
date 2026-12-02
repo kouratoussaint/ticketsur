@@ -465,4 +465,51 @@ abstract interface class BadgeRepository {
     String targetEventId, {
     Map<String, String>? categoryMap,
   });
+
+  /// Design et informations affichées de l'événement ([categoryId] null ;
+  /// null = design 01, informations par défaut) ou d'une catégorie (null =
+  /// ceux de l'événement). Renvoie les réglages à jour.
+  Future<BadgeSetup> saveDesign(
+    String eventId, {
+    String? categoryId,
+    Map<String, Object?>? design,
+    Map<String, bool>? fields,
+  });
 }
+
+/// Informations affichées réglables (section 7 de la spécification), dans
+/// l'ordre de l'écran, avec leur valeur par défaut. Nom et QR : toujours.
+const Map<String, bool> badgeDefaultFields = {
+  'photo': true,
+  'job_title': true,
+  'company': true,
+  'category_name': true,
+  'category_color': true,
+  'validity': true,
+  'number': true,
+  'event': true,
+  'logo': true,
+  'personal_notice': false,
+  'seal': true,
+};
+
+/// Informations d'un réglage enregistré (valeurs par défaut complétées).
+Map<String, bool> badgeFieldsOf(Map<String, Object?>? fields) => {
+  for (final MapEntry(:key, :value) in badgeDefaultFields.entries)
+    key: switch (fields?[key]) {
+      final bool stored => stored,
+      _ => value,
+    },
+};
+
+/// Numéro du design Tikéo (1 à 13), `null` pour un design importé.
+int? badgeDesignNumber(Map<String, Object?>? design) =>
+    design?['kind'] == 'custom'
+    ? null
+    : switch (design?['design']) {
+        final num n when n >= 1 && n <= 13 => n.toInt(),
+        _ => 1,
+      };
+
+/// Designs qui portent le sceau d'authenticité.
+const Set<int> badgeSealDesigns = {1, 2, 3, 4, 6, 9, 11, 12};
