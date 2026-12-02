@@ -12,6 +12,8 @@ import 'package:ticketsur/features/admin_tools/application/admin_tools_providers
 import 'package:ticketsur/features/announcements/application/announcement_providers.dart';
 import 'package:ticketsur/features/audience/application/audience_providers.dart';
 import 'package:ticketsur/features/auth/application/auth_providers.dart';
+import 'package:ticketsur/features/badges/application/badge_providers.dart';
+import 'package:ticketsur/features/badges/domain/badge.dart' show BadgePhoto;
 import 'package:ticketsur/features/billing/application/billing_admin_providers.dart';
 import 'package:ticketsur/features/billing/application/billing_providers.dart';
 import 'package:ticketsur/features/catalog/application/catalog_providers.dart';
@@ -58,6 +60,7 @@ import 'fake_admin_repository.dart';
 import 'fake_admin_tools_repository.dart';
 import 'fake_audience_repository.dart';
 import 'fake_auth_repository.dart';
+import 'fake_badge_repository.dart';
 import 'fake_billing_admin_repository.dart';
 import 'fake_billing_repository.dart';
 import 'fake_catalog_repository.dart';
@@ -132,6 +135,7 @@ Future<List<Override>> appOverrides({
   FakeAdminToolsRepository? adminTools,
   FakePlatformRepository? platform,
   FakeClosedOrgRepository? closedOrgs,
+  FakeBadgeRepository? badges,
   FakeBiometricService? biometric,
   FakePushService? push,
   FakePushRepository? pushDevices,
@@ -308,6 +312,11 @@ Future<List<Override>> appOverrides({
     ),
     closedOrgRepositoryProvider.overrideWithValue(
       closedOrgs ?? FakeClosedOrgRepository(),
+    ),
+    badgeRepositoryProvider.overrideWithValue(badges ?? FakeBadgeRepository()),
+    // Photo des badges : pas d'isolat ni de décodage dans les tests.
+    badgePhotoPreparerProvider.overrideWithValue(
+      (bytes, crop) async => BadgePhoto(bytes: bytes, thumbnail: bytes),
     ),
     // Pas de rendu réel : toImage n'avance pas dans un test de widgets.
     ticketImageRendererProvider.overrideWithValue(

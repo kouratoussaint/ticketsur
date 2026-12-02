@@ -6005,5 +6005,397 @@
   "auditBadgesRevoked": "Badges d'accès révoqués",
   "auditBadgeReissued": "Badge d'accès réémis",
   "auditBadgesCopied": "Badges copiés vers un autre événement",
-  "auditBadgesExported": "QR des badges exportés"
+  "auditBadgesExported": "QR des badges exportés",
+  "badgesTitle": "Badges d'accès",
+  "badgesSubtitle": "Staff, presse, artistes : toutes les portes, entrées illimitées",
+  "eventBadgesHint": "Staff, presse, artistes et prestataires",
+  "homeBadgesBody": "Badges de « {event} »",
+  "@homeBadgesBody": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "badgesChooseEvent": "Choisir un événement",
+  "badgesStatActive": "Badges",
+  "badgesStatToday": "Utilisés aujourd'hui",
+  "badgesStatRevoked": "Révoqués",
+  "badgesQuota": "{used} badges sur {limit} compris dans votre pack",
+  "@badgesQuota": {
+    "placeholders": {
+      "used": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "limit": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgesReadOnly": "Événement terminé : les badges ne se créent ni ne se modifient plus (la révocation reste possible).",
+  "badgesNoCategoryTitle": "Aucune catégorie de badges",
+  "badgesNoCategoryBody": "Créez d'abord une catégorie (Staff, Presse, Artiste…) : elle donne sa couleur aux badges.",
+  "badgesFirstCategory": "Créer une catégorie",
+  "badgesCreate": "Créer un badge",
+  "badgesSearchHint": "Nom, fonction, société ou numéro",
+  "badgesFilterAll": "Tous ({count})",
+  "@badgesFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgesFilterCategory": "{name} ({count})",
+  "@badgesFilterCategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgesFilterRevoked": "Révoqués ({count})",
+  "@badgesFilterRevoked": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgesEmptyTitle": "Aucun badge pour cet événement",
+  "badgesEmptyBody": "Créez les badges de votre équipe : un badge par personne, avec sa photo.",
+  "badgesNoMatch": "Aucun badge ne correspond.",
+  "badgesSelectHint": "Appui long sur un badge pour en choisir plusieurs (copier, révoquer).",
+  "badgesRetry": "Réessayer",
+  "badgesActionCopy": "Copier vers…",
+  "badgesActionRevoke": "Révoquer",
+  "badgesRevokeTitle": "{count, plural, =1{Révoquer ce badge ?} other{Révoquer {count} badges ?}}",
+  "@badgesRevokeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgesRevokeBody": "Le badge est refusé à l'entrée dès maintenant. Indiquez un motif (facultatif) : le contrôleur le verra.",
+  "badgesRevokeConfirm": "{count, plural, =1{Révoquer le badge} other{Révoquer {count} badges}}",
+  "@badgesRevokeConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgesRevoked": "{count, plural, =0{Aucun badge révoqué} =1{1 badge révoqué} other{{count} badges révoqués}}",
+  "@badgesRevoked": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgesCopyTitle": "{count, plural, =1{Copier ce badge vers…} other{Copier {count} badges vers…}}",
+  "@badgesCopyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgesCopyBody": "Nouveaux badges et nouveaux QR, valables pendant l'événement choisi ; catégorie du même nom (créée si besoin).",
+  "badgesCopied": "{count, plural, =0{Aucun badge copié vers {event}} =1{1 badge copié vers {event}} other{{count} badges copiés vers {event}}}",
+  "@badgesCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "badgesCopiedSkipped": "{count} copiés vers {event}, {skipped} déjà copiés",
+  "@badgesCopiedSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "event": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeNoOtherEvent": "Aucun autre événement de la structure.",
+  "badgeCategoryUnknown": "Sans catégorie",
+  "badgeStateActive": "Actif",
+  "badgeStateRevoked": "Révoqué",
+  "badgeValidOn": "Le {day}",
+  "@badgeValidOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeValidRange": "Du {from} au {until}",
+  "@badgeValidRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeFrom": "Du {day}",
+  "@badgeFrom": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeUntil": "Au {day}",
+  "@badgeUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeWholeEvent": "Toute la durée de l'événement",
+  "badgeNumber": "N° {number}",
+  "@badgeNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeNumberReference": "Badge n° {number} · {reference}",
+  "@badgeNumberReference": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "badgePassagesToday": "{count, plural, =1{1 passage aujourd'hui} other{{count} passages aujourd'hui}}",
+  "@badgePassagesToday": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgePassagesCount": "{count, plural, =0{Aucun passage} =1{1 passage} other{{count} passages}}, dont {today} aujourd'hui",
+  "@badgePassagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "today": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeAllDoors": "Toutes les portes · entrées illimitées",
+  "badgeReasonLabel": "Motif (facultatif)",
+  "badgeReasonLost": "Badge perdu",
+  "badgeReasonStolen": "Badge volé",
+  "badgeReasonEnded": "Fin de mission",
+  "badgeCategoriesTitle": "Catégories de badges",
+  "badgeCategoriesRules": "Chaque catégorie donne sa couleur et son nom aux badges. Un badge valable ouvre toutes les portes de l'événement, autant de fois que nécessaire.",
+  "badgeCategoriesEmptyBody": "Staff, Presse, Artiste, Prestataire, Sécurité… : choisissez les vôtres.",
+  "badgeCategoryCount": "{count, plural, =0{Aucun badge} =1{1 badge} other{{count} badges}}",
+  "@badgeCategoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeCategoryPhotoRequired": "photo obligatoire",
+  "badgeCategoryNew": "Nouvelle catégorie",
+  "badgeCategoryEdit": "Modifier la catégorie",
+  "badgeCategoryName": "Nom de la catégorie",
+  "badgeCategoryNameHint": "Staff, Presse, Artiste…",
+  "badgeCategoryColor": "Couleur",
+  "badgeCategoryColorLabel": "Couleur {index}",
+  "@badgeCategoryColorLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeCategoryPhotoSwitch": "Photo obligatoire",
+  "badgeCategoryPhotoHint": "Les badges de cette catégorie ne s'impriment pas sans photo.",
+  "badgeCategoryRulesTitle": "Toutes les portes, entrées illimitées pendant la validité.",
+  "badgeCategoryCreate": "Créer la catégorie",
+  "badgeCategorySave": "Enregistrer",
+  "badgeCategoryDelete": "Supprimer la catégorie",
+  "badgeCategoryDeleteTitle": "Supprimer « {name} » ?",
+  "@badgeCategoryDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeCategoryDeleted": "Catégorie supprimée",
+  "badgeCropTitle": "Cadrer la photo",
+  "badgeCropHelp": "Glissez la photo pour placer le visage dans l'ovale, puis réglez le zoom.",
+  "badgeCropZoom": "Zoom",
+  "badgeCropReset": "Revenir au cadrage d'origine",
+  "badgeCropDone": "Valider",
+  "badgeFormNewTitle": "Créer un badge",
+  "badgeFormEditTitle": "Modifier le badge",
+  "badgeFormCategory": "Catégorie",
+  "badgeFormPhoto": "Photo",
+  "badgeFormPhotoHint": "Le contrôleur compare la photo au visage à l'entrée.",
+  "badgeFormPhotoRequired": "Photo obligatoire pour cette catégorie.",
+  "badgeFormPhotoAdd": "Prendre ou importer",
+  "badgeFormPhotoChange": "Changer la photo",
+  "badgeFormPhotoRemove": "Retirer",
+  "badgeFormName": "Nom et prénom",
+  "badgeFormJob": "Fonction",
+  "badgeFormJobHint": "Régie, photographe, sécurité…",
+  "badgeFormCompany": "Société ou média",
+  "badgeFormPhone": "Téléphone (facultatif)",
+  "badgeFormPhoneHint": "Pour lui envoyer son badge.",
+  "badgeFormDoors": "Le badge ouvre toutes les portes de l'événement pendant sa validité.",
+  "badgeFormCreate": "Créer le badge",
+  "badgeFormSave": "Enregistrer",
+  "badgeCreated": "Badge n° {number} créé",
+  "@badgeCreated": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeSaved": "Badge enregistré",
+  "badgeDetailTitle": "Badge d'accès",
+  "badgeRevokedOn": "Révoqué le {date}",
+  "@badgeRevokedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReplacedBy": "Réémis : badge n° {number}",
+  "@badgeReplacedBy": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeEdit": "Modifier",
+  "badgeHistoryTitle": "Passages",
+  "badgeHistoryEmpty": "Aucun passage pour le moment.",
+  "badgeHistoryError": "Passages indisponibles pour le moment.",
+  "badgeHistoryDoor": "Porte supprimée",
+  "badgeHistoryLine": "{time} · passage n° {number} du jour",
+  "@badgeHistoryLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeRevoke": "Révoquer le badge",
+  "badgeRevokeTitle": "Révoquer le badge de {name} ?",
+  "@badgeRevokeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeRevokeBody": "Le badge est refusé à l'entrée dès maintenant. Indiquez un motif (facultatif) : le contrôleur le verra.",
+  "badgeRevokeConfirm": "Révoquer",
+  "badgeRevokedToast": "Badge révoqué",
+  "badgeRevokeReissue": "Révoquer et réémettre",
+  "badgeReissue": "Réémettre",
+  "badgeReissueTitle": "Réémettre le badge de {name} ?",
+  "@badgeReissueTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeReissueBody": "L'ancien badge est révoqué ; un nouveau badge, avec un nouveau QR, le remplace.",
+  "badgeReissueConfirm": "Révoquer et réémettre",
+  "badgeReissued": "Nouveau badge n° {number} émis",
+  "@badgeReissued": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeErrorCategoryExists": "Une catégorie porte déjà ce nom.",
+  "badgeErrorCategoryName": "Nom de catégorie : 1 à 40 caractères.",
+  "badgeErrorCategoryColor": "Couleur invalide.",
+  "badgeErrorCategoryInUse": "Des badges utilisent cette catégorie.",
+  "badgeErrorCategoriesLimit": "30 catégories de badges par événement au plus.",
+  "badgeErrorCategoryNotFound": "Choisissez une catégorie.",
+  "badgeErrorNameRequired": "Le nom est obligatoire.",
+  "badgeErrorNameTooLong": "Nom de 120 caractères au plus.",
+  "badgeErrorPhone": "Numéro de téléphone invalide.",
+  "badgeErrorTextTooLong": "Fonction et société : 80 caractères au plus.",
+  "badgeErrorPeriod": "La validité doit être comprise dans les dates de l'événement.",
+  "badgeErrorPhoto": "Photo illisible ou introuvable. Réessayez avec une autre photo.",
+  "badgeErrorPhotoTooLarge": "Photo trop lourde (2 Mo au plus).",
+  "badgeErrorPhotoRequired": "Ajoutez la photo : elle est obligatoire pour cette catégorie.",
+  "badgeErrorRevoked": "Badge révoqué : réémettez-le pour le modifier.",
+  "badgeErrorAlreadyReissued": "Ce badge a déjà été réémis.",
+  "badgeErrorCopySameEvent": "Choisissez un autre événement que celui des badges.",
+  "badgeErrorReason": "Motif de 200 caractères au plus.",
+  "badgeErrorNotFound": "Badge introuvable ou droits insuffisants.",
+  "badgeErrorEventLocked": "Événement clôturé, annulé ou archivé.",
+  "badgeErrorBilling": "Votre pack ne permet pas cette action.",
+  "badgeErrorMaintenance": "Tikéo est en maintenance : les modifications reprendront bientôt.",
+  "badgeErrorNetwork": "Pas de connexion. Vérifiez le réseau et réessayez.",
+  "badgeErrorUnknown": "Une erreur est survenue. Réessayez."
 }

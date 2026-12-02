@@ -26,6 +26,8 @@ import 'package:ticketsur/features/audience/application/audience_providers.dart'
 import 'package:ticketsur/features/audience/data/supabase_audience_repository.dart';
 import 'package:ticketsur/features/auth/application/auth_providers.dart';
 import 'package:ticketsur/features/auth/data/supabase_auth_repository.dart';
+import 'package:ticketsur/features/badges/application/badge_providers.dart';
+import 'package:ticketsur/features/badges/data/supabase_badge_repository.dart';
 import 'package:ticketsur/features/billing/application/billing_admin_providers.dart';
 import 'package:ticketsur/features/billing/application/billing_providers.dart';
 import 'package:ticketsur/features/billing/data/supabase_billing_admin_repository.dart';
@@ -147,6 +149,9 @@ Future<void> main() async {
         ),
         closedOrgRepositoryProvider.overrideWithValue(
           SupabaseClosedOrgRepository(client),
+        ),
+        badgeRepositoryProvider.overrideWithValue(
+          SupabaseBadgeRepository(client),
         ),
         reportRepositoryProvider.overrideWithValue(
           SupabaseReportRepository(client),

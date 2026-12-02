@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:ticketsur/features/admin/domain/admin.dart';
 import 'package:ticketsur/features/auth/domain/auth_repository.dart';
+import 'package:ticketsur/features/badges/domain/badge.dart';
 import 'package:ticketsur/features/catalog/domain/catalog.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
 import 'package:ticketsur/features/events/domain/event_setup.dart';
@@ -15,6 +16,7 @@ import 'app_harness.dart';
 import 'fake_admin_repository.dart';
 import 'fake_audience_repository.dart';
 import 'fake_auth_repository.dart';
+import 'fake_badge_repository.dart';
 import 'fake_billing_admin_repository.dart';
 import 'fake_billing_repository.dart';
 import 'fake_catalog_repository.dart';
@@ -64,6 +66,7 @@ Future<List<Override>> showcaseOverrides({
       ),
   ];
   return await appOverrides(
+    badges: _showcaseBadges(),
     // Équipe avec activité (audit seulement : les captures n'en ont pas).
     team: closedOrgs ? _showcaseTeam() : null,
     // Structure fermée (audit seulement : les captures n'en ont pas).
@@ -290,3 +293,52 @@ FakeTeamRepository _showcaseTeam() =>
           ),
         ],
       );
+
+/// Badges d'accès de l'événement en cours (e2).
+FakeBadgeRepository _showcaseBadges() => FakeBadgeRepository(
+  categories: {
+    'e2': [
+      badgeCategory(),
+      badgeCategory(
+        id: 'cat-press',
+        name: 'Presse',
+        color: '#1F4FB8',
+        photoRequired: true,
+      ),
+      badgeCategory(id: 'cat-artist', name: 'Artiste', color: '#5B21B6'),
+    ],
+  },
+  badges: {
+    'e2': [
+      accessBadge(passages: 4, passagesToday: 2),
+      accessBadge(
+        id: 'b2',
+        number: 2,
+        categoryId: 'cat-press',
+        holderName: 'Ibrahim Kaboré',
+        jobTitle: 'Photographe',
+        company: 'Radio Kpz',
+      ),
+      accessBadge(
+        id: 'b3',
+        number: 3,
+        categoryId: 'cat-artist',
+        holderName: 'Fatou Diallo',
+        status: BadgeStatus.revoked,
+        revokedReason: 'Badge perdu',
+      ),
+    ],
+  },
+  passages: {
+    'b1': [
+      (
+        id: 'p1',
+        at: DateTime.utc(2030, 6, 20, 18, 5),
+        day: const BadgeDay(2030, 6, 20),
+        number: 1,
+        checkpoint: 'Entrée artistes',
+      ),
+    ],
+  },
+  quotaLimit: 50,
+);
