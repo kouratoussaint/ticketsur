@@ -135,11 +135,9 @@ Future<InvitationPdfFonts?> loadInvitationPdfFonts() async {
 PdfPageFormat _singlePageFormat(TicketTemplate template) {
   final format = template.format;
   if (format.card) {
-    // Un design importé garde ses proportions, posé dans la carte A6.
-    final size = cardPrintSizeMm(
-      format,
-      TicketGeometry.of(template).size.aspectRatio,
-    );
+    // Un design importé garde ses proportions, posé dans le cadre de sa
+    // taille à l'impression (A6, A5 ou A4).
+    final size = templatePrintSizeMm(template);
     return PdfPageFormat(
       size.width * PdfPageFormat.mm,
       size.height * PdfPageFormat.mm,
@@ -640,13 +638,16 @@ Future<Uint8List> buildTicketsSheetPdf({
     guestLabel: guestLabel,
     fonts: fonts,
   );
-  final byFormat = <TicketFormat, List<TicketSecret>>{};
+  // Un groupe par format et taille à l'impression, dans l'ordre où il
+  // apparaît dans la sélection.
+  final byFormat = <(TicketFormat, CardSize), List<TicketSecret>>{};
   for (final ticket in tickets) {
-    (byFormat[resolved.templateOf(ticket).format] ??= []).add(ticket);
+    final template = resolved.templateOf(ticket);
+    (byFormat[(template.format, template.cardSize)] ??= []).add(ticket);
   }
-  for (final MapEntry(key: format, value: group) in byFormat.entries) {
+  for (final MapEntry(key: (format, size), value: group) in byFormat.entries) {
     if (format.card) {
-      _addCardPages(doc, resolved, group, format);
+      _addCardPages(doc, resolved, group, format, size);
     } else if (perPage != null) {
       _addBandPages(doc, resolved, group, perPage);
     } else {
@@ -762,32 +763,61 @@ void _addStackedPages(
 /// Nombre de cartes d'invitation A6 par feuille A4.
 const int cardsPerSheet = 4;
 
-/// Cartes A6 à taille réelle, 4 par feuille A4 (à l'horizontale pour les
-/// cartes paysage), jointives, avec des repères de coupe au bord de la
-/// feuille. Les cartes gardent une zone de sécurité de 5 mm.
+/// Feuilles A4 nécessaires pour imprimer les cartes de [templates] (un
+/// modèle par carte) : chaque format et chaque taille sur ses pages.
+int cardSheetCount(Iterable<TicketTemplate> templates) {
+  final counts = <(TicketFormat, CardSize), int>{};
+  for (final t in templates) {
+    if (!t.format.card) continue;
+    counts.update((t.format, t.cardSize), (n) => n + 1, ifAbsent: () => 1);
+  }
+  return counts.entries.fold(
+    0,
+    (sum, e) => sum + (e.value / e.key.$2.perSheet).ceil(),
+  );
+}
+
+/// Cartes à taille réelle sur des feuilles A4 (ADR 0073 et 0075) : 4 cartes
+/// A6, 2 cartes A5 ou 1 carte A4 par feuille, dans des cadres jointifs, avec
+/// des repères de coupe au bord de la feuille. Une carte aux proportions
+/// libres est centrée dans son cadre, sans être déformée, et entourée d'un
+/// trait de coupe fin. Les cartes gardent une zone de sécurité de 5 mm.
 void _addCardPages(
   pw.Document doc,
   _Resolved resolved,
   List<TicketSecret> cards,
   TicketFormat format,
+  CardSize size,
 ) {
-  final landscape = format == TicketFormat.cardLandscape;
-  final page = landscape ? PdfPageFormat.a4.landscape : PdfPageFormat.a4;
-  final cardWidth = format.cardWidthMm! * PdfPageFormat.mm;
-  final cardHeight = cardWidth / format.size.aspectRatio;
-  final left = (page.width - 2 * cardWidth) / 2;
-  final top = (page.height - 2 * cardHeight) / 2;
-  const mark = 8 * PdfPageFormat.mm;
+  const mm = PdfPageFormat.mm;
+  final box = cardBoxMm(format, size);
+  final slotWidth = box.width * mm;
+  final slotHeight = box.height * mm;
+  // Orientation de la feuille qui loge le plus de cadres.
+  ({PdfPageFormat page, int columns, int rows}) grid(PdfPageFormat page) => (
+    page: page,
+    columns: ((page.width + mm) / slotWidth).floor(),
+    rows: ((page.height + mm) / slotHeight).floor(),
+  );
+  final portrait = grid(PdfPageFormat.a4);
+  final landscape = grid(PdfPageFormat.a4.landscape);
+  final layout =
+      landscape.columns * landscape.rows > portrait.columns * portrait.rows
+      ? landscape
+      : portrait;
+  final page = layout.page;
+  final perSheet = math.max(1, layout.columns * layout.rows);
+  final left = (page.width - layout.columns * slotWidth) / 2;
+  final top = (page.height - layout.rows * slotHeight) / 2;
+  const mark = 8 * mm;
   final markColor = _pdfColor(0xFF9CA3AF);
   pw.Widget line(double x, double y, double w, double h) => pw.Positioned(
     left: x,
     top: y,
     child: pw.Container(width: w, height: h, color: markColor),
   );
-  for (var i = 0; i < cards.length; i += cardsPerSheet) {
-    final group = cards.sublist(i, math.min(i + cardsPerSheet, cards.length));
-    final cutX = left + cardWidth;
-    final cutY = top + cardHeight;
+  for (var i = 0; i < cards.length; i += perSheet) {
+    final group = cards.sublist(i, math.min(i + perSheet, cards.length));
     doc.addPage(
       pw.Page(
         pageFormat: page,
@@ -796,34 +826,49 @@ void _addCardPages(
           children: [
             pw.SizedBox(width: page.width, height: page.height),
             for (final (index, card) in group.indexed)
-              // Design importé : ses proportions, centré dans sa carte A6.
-              if (cardPrintSizeMm(
-                    format,
-                    TicketGeometry.of(resolved.templateOf(card))
-                        .size
-                        .aspectRatio,
-                  )
-                  case final size)
+              if (templatePrintSizeMm(resolved.templateOf(card))
+                  case final printed) ...[
                 pw.Positioned(
                   left:
                       left +
-                      (index % 2) * cardWidth +
-                      (cardWidth - size.width * PdfPageFormat.mm) / 2,
+                      (index % layout.columns) * slotWidth +
+                      (slotWidth - printed.width * mm) / 2,
                   top:
                       top +
-                      (index ~/ 2) * cardHeight +
-                      (cardHeight - size.height * PdfPageFormat.mm) / 2,
-                  child: _ticketArt(
-                    resolved,
-                    card,
-                    size.width * PdfPageFormat.mm,
-                  ),
+                      (index ~/ layout.columns) * slotHeight +
+                      (slotHeight - printed.height * mm) / 2,
+                  child: _ticketArt(resolved, card, printed.width * mm),
                 ),
-            // Repères de coupe : milieu de la feuille, sur les quatre bords.
-            line(cutX - 0.3, 0, 0.6, mark),
-            line(cutX - 0.3, page.height - mark, 0.6, mark),
-            line(0, cutY - 0.3, mark, 0.6),
-            line(page.width - mark, cutY - 0.3, mark, 0.6),
+                // Carte plus petite que son cadre : trait de coupe autour.
+                if (box.width - printed.width > 1 ||
+                    box.height - printed.height > 1)
+                  pw.Positioned(
+                    left:
+                        left +
+                        (index % layout.columns) * slotWidth +
+                        (slotWidth - printed.width * mm) / 2,
+                    top:
+                        top +
+                        (index ~/ layout.columns) * slotHeight +
+                        (slotHeight - printed.height * mm) / 2,
+                    child: pw.Container(
+                      width: printed.width * mm,
+                      height: printed.height * mm,
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: markColor, width: 0.4),
+                      ),
+                    ),
+                  ),
+              ],
+            // Repères de coupe entre les cadres, sur les bords de la feuille.
+            for (var c = 1; c < layout.columns; c++) ...[
+              line(left + c * slotWidth - 0.3, 0, 0.6, mark),
+              line(left + c * slotWidth - 0.3, page.height - mark, 0.6, mark),
+            ],
+            for (var r = 1; r < layout.rows; r++) ...[
+              line(0, top + r * slotHeight - 0.3, mark, 0.6),
+              line(page.width - mark, top + r * slotHeight - 0.3, mark, 0.6),
+            ],
           ],
         ),
       ),

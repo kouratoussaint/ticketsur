@@ -21,22 +21,37 @@ Future<int?> showPrintSheet(
   required int count,
   TicketSheetShape? shape,
   int cards = 0,
+  int? cardSheets,
 }) => showModalBottomSheet<int>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (context) => PrintSheet(count: count, shape: shape, cards: cards),
+  builder: (context) => PrintSheet(
+    count: count,
+    shape: shape,
+    cards: cards,
+    cardSheets: cardSheets,
+  ),
 );
 
 class PrintSheet extends StatefulWidget {
-  const new({required this.count, this.shape, this.cards = 0, super.key});
+  const new({
+    required this.count,
+    this.shape,
+    this.cards = 0,
+    this.cardSheets,
+    super.key,
+  });
 
   /// Nombre de tickets à imprimer.
   final int count;
 
-  /// Cartes d'invitation A6 parmi eux (4 par feuille, à part).
+  /// Cartes d'invitation parmi eux (à taille réelle, à part).
   final int cards;
+
+  /// Feuilles de ces cartes ([cardSheetCount]) ; par défaut, 4 par feuille.
+  final int? cardSheets;
 
   /// Proportions des modèles (thèmes intégrés par défaut).
   final TicketSheetShape? shape;
@@ -56,7 +71,7 @@ class _PrintSheetState extends State<PrintSheet> {
     final shape = widget.shape ?? builtinSheetShape;
     final cards = widget.cards.clamp(0, widget.count);
     final bands = widget.count - cards;
-    final cardSheets = (cards / cardsPerSheet).ceil();
+    final cardSheets = widget.cardSheets ?? (cards / cardsPerSheet).ceil();
     final layout = sheetLayout(_perPage, aspectRatio: shape.aspectRatio);
     final sheets = (bands / _perPage).ceil() + cardSheets;
     final qrCm = sheetQrCm(_perPage, shape);

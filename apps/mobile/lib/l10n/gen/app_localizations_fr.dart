@@ -12795,10 +12795,10 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp1 = intl.Intl.pluralLogic(
       sheets,
       locale: localeName,
-      other: '$sheetsString feuilles',
-      one: '1 feuille',
+      other: '$sheetsString feuilles A4',
+      one: '1 feuille A4',
     );
-    return '$_temp0 : 4 par feuille A4, à taille réelle (A6), sur $_temp1.';
+    return '$_temp0 à taille réelle, sur $_temp1.';
   }
 
   @override
@@ -12813,7 +12813,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: 'Les $countString cartes d\'invitation sont imprimées',
       one: 'La carte d\'invitation est imprimée',
     );
-    return '$_temp0 sur des feuilles à part, 4 par feuille.';
+    return '$_temp0 à taille réelle, sur des feuilles à part.';
   }
 
   @override
@@ -12825,15 +12825,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get invitationImportHint =>
-      'PNG ou JPG. Carte A6 paysage (1748 × 1240 px conseillé), carte A6 portrait (1240 × 1748 px) ou bande aux proportions d\'un ticket. Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l\'invité et le numéro.';
+      'PNG ou JPG, aux proportions de votre choix (400 px au moins sur le grand côté). Vous choisissez ensuite la taille à l\'impression : A6 (4 par feuille), A5 (2) ou A4 (1). Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l\'invité et le numéro.';
 
   @override
   String get invitationImportFormatError =>
-      'Format non reconnu. Formats acceptés : carte A6 paysage (1748 × 1240 px), carte A6 portrait (1240 × 1748 px), à 6 % près et 600 px au moins sur le grand côté, ou bande aux proportions d\'un ticket.';
+      'Image refusée : il faut au moins 400 px sur le grand côté et des proportions entre 1:4 et 4:1.';
 
   @override
   String invitationImportDetected(String format) {
-    return 'Format détecté : $format. Placez le QR, le nom de l\'invité et le numéro.';
+    return 'Taille proposée : $format. Vous pouvez la changer, puis placez le QR, le nom de l\'invité et le numéro.';
   }
 
   @override
@@ -12847,11 +12847,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String templatesInvitationCustom(String format) {
     return 'Design d\'invitation importé · $format';
-  }
-
-  @override
-  String placementFormat(String format) {
-    return 'Format détecté : $format';
   }
 
   @override
@@ -12893,4 +12888,43 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get placementMinCard =>
       'Taille minimale atteinte : le QR doit mesurer au moins 2,5 cm à l\'impression pour rester lisible à l\'entrée.';
+
+  @override
+  String get placementPrintSection => 'Taille à l\'impression';
+
+  @override
+  String get printSizeA6 => 'A6 · 4 par feuille';
+
+  @override
+  String get printSizeA5 => 'A5 · 2 par feuille';
+
+  @override
+  String get printSizeA4 => 'A4 · 1 par feuille';
+
+  @override
+  String get printSizeBand => 'Bande · comme un ticket';
+
+  @override
+  String get cardOrientationLandscape => 'paysage';
+
+  @override
+  String get cardOrientationPortrait => 'portrait';
+
+  @override
+  String printNameCard(String size, String orientation) {
+    return '$size $orientation';
+  }
+
+  @override
+  String placementPrintedSize(String width, String height) {
+    return 'Carte imprimée à $width × $height cm, sans déformer votre image.';
+  }
+
+  @override
+  String get placementPrintedBand =>
+      'Bande imprimée comme un ticket, de 2 à 8 par feuille.';
+
+  @override
+  String get placementResolutionWarning =>
+      'Image un peu petite pour cette taille : l\'impression peut manquer de netteté. Choisissez une taille plus petite ou une image plus grande.';
 }

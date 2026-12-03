@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Modifié (ADR 0075)
+- **Design d'invitation importé de toute taille** : une image de n'importe quelles proportions (de 1:4 à 4:1, 400 px au moins) est acceptée. Le promoteur choisit la taille à l'impression — A6 (4 par feuille), A5 (2), A4 (1), ou bande comme un ticket pour une image allongée. L'image est imprimée sans être déformée, à la taille affichée. Le QR garde au moins 2,5 cm, et l'app avertit si l'image manque de netteté pour la taille choisie. Migration 8000.
+
 ### Ajouté (ADR 0074)
 - **Design d'invitation importé** : le promoteur importe son propre carton (PNG ou JPG). Le format est reconnu d'après les proportions — carte A6 paysage, carte A6 portrait (à 6 % près, 600 px au moins) ou bande comme un ticket. Il place le QR (au moins 2,5 cm à l'impression sur une carte), le numéro et la référence, et le nom de l'invité, avec une couleur (Auto, Nuit, Blanc, Or) et une police (Simple, Élégante, Manuscrite). La carte s'imprime à taille réelle, 4 par feuille, sans être déformée. Migration 7900.
 
