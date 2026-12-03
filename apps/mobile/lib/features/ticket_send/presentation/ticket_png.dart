@@ -29,6 +29,10 @@ Future<Uint8List> renderTicketPng(
       token: ticket.token,
       holderName: ticket.holderName,
       invitation: ticket.isInvitation,
+      display: art.displayOfTicket(
+        ticket.ticketId,
+        invitation: ticket.isInvitation,
+      ),
     ),
     pixelRatio: pixelRatio,
   );
@@ -42,6 +46,7 @@ Future<Uint8List?> renderTicketBackground(
   required TicketTemplate template,
   required String categoryName,
   bool invitation = false,
+  TicketDisplay? display,
 }) => renderArtworkPng(
   context,
   artwork: TicketArtwork(
@@ -50,6 +55,7 @@ Future<Uint8List?> renderTicketBackground(
     categoryName: categoryName,
     invitation: invitation,
     background: true,
+    display: display,
   ),
   pixelRatio: 1.5,
 );

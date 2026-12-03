@@ -293,6 +293,7 @@ Future<List<Override>> appOverrides({
             required template,
             required categoryName,
             invitation = false,
+            display,
           }) async => null,
     ),
     journalRepositoryProvider.overrideWithValue(

@@ -1,6 +1,10 @@
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ticketsur/design_system/widgets/cached_network_image.dart';
+import 'package:ticketsur/features/catalog/presentation/catalog_copy.dart'
+    show formatFcfa;
+import 'package:ticketsur/features/events/domain/event_setup.dart'
+    show EntryPolicy;
 import 'package:ticketsur/features/events/domain/event_time.dart';
 import 'package:ticketsur/features/events/presentation/event_copy.dart';
 import 'package:ticketsur/features/ticket_templates/domain/ticket_template.dart';
@@ -33,6 +37,7 @@ class TicketArtwork extends StatelessWidget {
     this.holderName,
     this.invitation = false,
     this.background = false,
+    this.display,
     super.key,
   });
 
@@ -49,6 +54,12 @@ class TicketArtwork extends StatelessWidget {
   final String? holderName;
   final bool invitation;
   final bool background;
+
+  /// Informations affichées (ADR 0072) ; valeurs par défaut si absent.
+  final TicketDisplay? display;
+
+  /// Réglage appliqué.
+  TicketDisplay get shown => display ?? TicketDisplay(invitation: invitation);
 
   /// Images à charger avant un rendu hors écran.
   static List<ImageProvider> imagesOf(TicketArt art, TicketTemplate template) =>
@@ -193,11 +204,46 @@ class _MainPart extends StatelessWidget {
     final end = wallTimeIn(event.timezone, event.endsAt);
     final place = [?event.venue, ?event.city].join(', ');
     const contentWidth = 725.0;
+    final shown = widget.shown;
+    final formula = shown.show(TicketField.formula)
+        ? switch (shown.fields.formula) {
+            final text? => text.replaceAll('{structure}', art.organizationName),
+            null => l10n.ticketFormulaDefault(art.organizationName),
+          }.trim()
+        : null;
+    // Lignes sous le titre, sans trou : accroche puis mention libre.
+    final lines = [
+      if (event.tagline case final tagline?
+          when shown.show(TicketField.tagline))
+        (tagline, const Key('artwork-tagline')),
+      if (shown.fields.freeText case final text?
+          when shown.show(TicketField.freeText))
+        (text, const Key('artwork-free-text')),
+    ];
+    final showDates = shown.show(TicketField.datetime);
+    final showPlace = shown.show(TicketField.venue) && place.isNotEmpty;
+    final pills = [
+      if (shown.price case final price? when shown.show(TicketField.price))
+        (formatFcfa(l10n, price), const Key('artwork-price')),
+      if (shown.show(TicketField.entries))
+        (
+          switch (shown.entryPolicy) {
+            EntryPolicy.perDay => l10n.ticketEntriesPerDay,
+            EntryPolicy.limited => l10n.ticketEntriesCount(
+              shown.maxEntries ?? 2,
+            ),
+            EntryPolicy.single => l10n.ticketEntriesCount(1),
+          },
+          const Key('artwork-entries'),
+        ),
+    ];
+    final showOrgLogo = shown.show(TicketField.orgLogo);
+    final showOrgName = shown.show(TicketField.orgName);
     return Stack(
       fit: StackFit.expand,
       children: [
         ColoredBox(color: dark),
-        if (event.coverUrl case final url?)
+        if (event.coverUrl case final url? when shown.show(TicketField.photo))
           ClipRect(
             child: Transform.scale(
               scale: template.coverZoom,
@@ -231,51 +277,97 @@ class _MainPart extends StatelessWidget {
           height: 40,
           child: Row(
             children: [
-              _OrganizationMark(
-                name: art.organizationName,
-                logoUrl: art.organizationLogoUrl,
-                accent: theme.accent,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  art.organizationName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito',
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
-                  ),
+              if (showOrgLogo) ...[
+                _OrganizationMark(
+                  name: art.organizationName,
+                  logoUrl: art.organizationLogoUrl,
+                  accent: theme.accent,
                 ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: showOrgName
+                    ? Text(
+                        art.organizationName,
+                        key: const Key('artwork-org-name'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Nunito',
+                          fontWeight: FontWeight.w800,
+                          fontSize: 17,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
+              if (shown.show(TicketField.personalNotice))
+                _Pill(
+                  key: const Key('artwork-personal'),
+                  text: l10n.ticketPersonalNotice.toUpperCase(),
+                  spaced: true,
+                ),
             ],
           ),
         ),
         Positioned(
           left: 40,
-          top: 92,
+          top: 86,
           width: contentWidth,
-          child: Text(
-            (widget.invitation
-                    ? l10n.ticketInvitation
-                    : eventKindLabel(l10n, event.kind))
-                .toUpperCase(),
-            key: widget.invitation ? const Key('artwork-invitation') : null,
-            maxLines: 1,
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 13,
-              letterSpacing: 3,
-              color: widget.invitation ? _spark : theme.accent,
-            ),
+          height: 26,
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  (widget.invitation &&
+                              shown.show(TicketField.invitationMention)
+                          ? l10n.ticketInvitation
+                          : eventKindLabel(l10n, event.kind))
+                      .toUpperCase(),
+                  key:
+                      widget.invitation &&
+                          shown.show(TicketField.invitationMention)
+                      ? const Key('artwork-invitation')
+                      : null,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    letterSpacing: 3,
+                    color: widget.invitation ? _spark : theme.accent,
+                  ),
+                ),
+              ),
+              for (final (text, key) in pills) ...[
+                const SizedBox(width: 14),
+                _Pill(key: key, text: text),
+              ],
+            ],
           ),
         ),
+        if (formula != null)
+          Positioned(
+            left: 40,
+            top: 116,
+            width: 700,
+            child: Text(
+              formula,
+              key: const Key('artwork-formula'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                fontStyle: FontStyle.italic,
+                fontSize: 17,
+                color: _white.withValues(alpha: 0.9),
+              ),
+            ),
+          ),
         Positioned(
           left: 40,
-          top: 112,
+          top: formula == null ? 112 : 140,
           width: 700,
-          height: 148,
+          height: formula == null ? 148 : 120,
           child: Align(
             alignment: Alignment.centerLeft,
             child: TicketTitle(
@@ -285,13 +377,14 @@ class _MainPart extends StatelessWidget {
             ),
           ),
         ),
-        if (event.tagline case final tagline?)
+        for (final (i, (text, key)) in lines.indexed)
           Positioned(
             left: 40,
-            top: 266,
+            top: 266.0 + i * 23,
             width: 700,
             child: Text(
-              tagline,
+              text,
+              key: key,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -301,7 +394,9 @@ class _MainPart extends StatelessWidget {
               ),
             ),
           ),
-        if (!widget.background && widget.holderName != null)
+        if (!widget.background &&
+            widget.holderName != null &&
+            shown.show(TicketField.holder))
           Positioned.fromRect(
             rect: TicketGeometry.holder,
             child: Text(
@@ -312,51 +407,93 @@ class _MainPart extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
             ),
           ),
-        Positioned(
-          left: 40,
-          top: 352,
-          width: contentWidth,
-          height: 1.5,
-          child: ColoredBox(color: _white.withValues(alpha: 0.22)),
-        ),
-        Positioned(
-          left: 40,
-          top: 372,
-          width: contentWidth,
-          height: 44,
-          child: Row(
-            children: [
-              _Info(
-                icon: Icons.calendar_today_rounded,
-                text: formatEventDay(start),
-                accent: theme.accent,
-              ),
-              const SizedBox(width: 28),
-              _Info(
-                icon: Icons.schedule_rounded,
-                text: '${formatEventTime(start)} – ${formatEventTime(end)}',
-                accent: theme.accent,
-              ),
-              if (place.isNotEmpty) ...[
-                const SizedBox(width: 28),
-                Expanded(
-                  child: _Info(
-                    icon: Icons.place_rounded,
-                    text: place,
+        if (showDates || showPlace) ...[
+          Positioned(
+            left: 40,
+            top: 352,
+            width: contentWidth,
+            height: 1.5,
+            child: ColoredBox(color: _white.withValues(alpha: 0.22)),
+          ),
+          Positioned(
+            left: 40,
+            top: 372,
+            width: contentWidth,
+            height: 44,
+            child: Row(
+              children: [
+                if (showDates) ...[
+                  _Info(
+                    key: const Key('artwork-date'),
+                    icon: Icons.calendar_today_rounded,
+                    text: formatEventDay(start),
                     accent: theme.accent,
                   ),
-                ),
+                  const SizedBox(width: 28),
+                  _Info(
+                    icon: Icons.schedule_rounded,
+                    text: '${formatEventTime(start)} – ${formatEventTime(end)}',
+                    accent: theme.accent,
+                  ),
+                ],
+                if (showPlace) ...[
+                  if (showDates) const SizedBox(width: 28),
+                  Expanded(
+                    child: _Info(
+                      key: const Key('artwork-place'),
+                      icon: Icons.place_rounded,
+                      text: place,
+                      accent: theme.accent,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
 }
 
+/// Pastille sombre sur la photo : prix, nombre d'entrées, « Strictement
+/// personnel ».
+class _Pill extends StatelessWidget {
+  const new({required this.text, this.spaced = false, super.key});
+
+  final String text;
+  final bool spaced;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: const Color(0xB3000000),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: _white.withValues(alpha: 0.35)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      child: Text(
+        text,
+        maxLines: 1,
+        style: TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: spaced ? 11 : 13,
+          letterSpacing: spaced ? 1.5 : 0.3,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    ),
+  );
+}
+
 class _Info extends StatelessWidget {
-  const new({required this.icon, required this.text, required this.accent});
+  const new({
+    required this.icon,
+    required this.text,
+    required this.accent,
+    super.key,
+  });
 
   final IconData icon;
   final String text;
@@ -448,32 +585,35 @@ class _Stub extends StatelessWidget {
     const frame = 208.0;
     final frameLeft = qr.left - TicketGeometry.stubLeft - 4;
     final frameTop = qr.top - 4;
+    final shown = widget.shown;
     return Stack(
       children: [
         const Positioned.fill(child: ColoredBox(color: _white)),
         Positioned.fill(child: CustomPaint(painter: _DashedEdgePainter())),
-        Positioned(
-          left: 0,
-          top: 18,
-          width: width,
-          child: Column(
-            children: [
-              Text(
-                l10n.ticketScanHere,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
+        if (shown.show(TicketField.scanHere))
+          Positioned(
+            left: 0,
+            top: 18,
+            width: width,
+            child: Column(
+              key: const Key('artwork-scan-here'),
+              children: [
+                Text(
+                  l10n.ticketScanHere,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: theme.ink,
+                  ),
+                ),
+                Icon(
+                  Icons.keyboard_double_arrow_down_rounded,
+                  size: 26,
                   color: theme.ink,
                 ),
-              ),
-              Icon(
-                Icons.keyboard_double_arrow_down_rounded,
-                size: 26,
-                color: theme.ink,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         Positioned(
           left: frameLeft,
           top: frameTop,
@@ -493,7 +633,9 @@ class _Stub extends StatelessWidget {
             top: qr.top,
             child: _Qr(token: widget.token!, side: qr.width),
           ),
-        if (!widget.background && widget.number != null)
+        if (!widget.background &&
+            widget.number != null &&
+            shown.show(TicketField.number))
           Positioned(
             left: 0,
             top: TicketGeometry.numberTop,
@@ -510,7 +652,9 @@ class _Stub extends StatelessWidget {
               ),
             ),
           ),
-        if (!widget.background && widget.reference != null)
+        if (!widget.background &&
+            widget.reference != null &&
+            shown.show(TicketField.reference))
           Positioned(
             left: 0,
             top: TicketGeometry.referenceTop,
@@ -527,37 +671,38 @@ class _Stub extends StatelessWidget {
               ),
             ),
           ),
-        Positioned(
-          left: 20,
-          top: 342,
-          width: width - 40,
-          child: Center(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.chip,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
+        if (shown.show(TicketField.categoryName))
+          Positioned(
+            left: 20,
+            top: 342,
+            width: width - 40,
+            child: Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.chip,
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
-                  widget.categoryName.toUpperCase(),
-                  key: const Key('artwork-category'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                    letterSpacing: 1,
-                    color: theme.chipText,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  child: Text(
+                    widget.categoryName.toUpperCase(),
+                    key: const Key('artwork-category'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      letterSpacing: 1,
+                      color: theme.chipText,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
         const Positioned(
           left: (width - 70) / 2,
           top: 398,
@@ -764,6 +909,10 @@ class _CustomTicket extends StatelessWidget {
     };
     final placement = template.placement;
     final size = geometry.size;
+    final shown = widget.shown;
+    final number = shown.show(TicketField.number);
+    final reference = shown.show(TicketField.reference);
+    final holder = shown.show(TicketField.holder);
     return Stack(
       children: [
         const Positioned.fill(child: ColoredBox(color: Color(0xFFE5E7EB))),
@@ -783,7 +932,11 @@ class _CustomTicket extends StatelessWidget {
                 : _Qr(token: widget.token!, side: geometry.qr.width),
           ),
         if (!widget.background &&
-            (widget.number != null || widget.reference != null))
+            ((number && widget.number != null) ||
+                (reference && widget.reference != null) ||
+                (holder &&
+                    !placement.holderPlaced &&
+                    widget.holderName != null)))
           Positioned(
             left:
                 placement.refX * size.width -
@@ -799,6 +952,7 @@ class _CustomTicket extends StatelessWidget {
           ),
         if (!widget.background &&
             placement.holderPlaced &&
+            holder &&
             widget.holderName != null)
           Positioned(
             left:
@@ -826,6 +980,7 @@ class CustomReferenceBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final shown = widget.shown;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: _white,
@@ -836,7 +991,8 @@ class CustomReferenceBlock extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (widget.number case final number?)
+            if (widget.number case final number?
+                when shown.show(TicketField.number))
               Text(
                 l10n.ticketNumber(formatTicketNumber(number)),
                 key: const Key('artwork-number'),
@@ -847,7 +1003,8 @@ class CustomReferenceBlock extends StatelessWidget {
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
-            if (widget.reference case final reference?)
+            if (widget.reference case final reference?
+                when shown.show(TicketField.reference))
               Text(
                 reference,
                 key: const Key('artwork-reference'),
@@ -858,7 +1015,8 @@ class CustomReferenceBlock extends StatelessWidget {
                   color: Color(0xFF4B5563),
                 ),
               ),
-            if (widget.holderName case final name? when showHolder)
+            if (widget.holderName case final name?
+                when showHolder && shown.show(TicketField.holder))
               Text(
                 name,
                 key: const Key('artwork-holder'),

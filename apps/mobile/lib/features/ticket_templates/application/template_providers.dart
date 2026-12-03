@@ -24,6 +24,14 @@ eventTemplatesProvider = FutureProvider.autoDispose
           ref.watch(ticketTemplateRepositoryProvider).forEvent(eventId),
     );
 
+/// Informations affichées de l'événement et de ses catégories.
+final FutureProviderFamily<TicketDisplaySettings, String>
+eventTicketDisplayProvider = FutureProvider.autoDispose
+    .family<TicketDisplaySettings, String>(
+      (ref, eventId) =>
+          ref.watch(ticketTemplateRepositoryProvider).display(eventId),
+    );
+
 /// Prépare le dessin des tickets [ticketIds] de [event] : structure active,
 /// modèles et numéros. Un échec de lecture n'empêche jamais l'envoi : le
 /// modèle proposé est utilisé, sans numéro.
@@ -46,12 +54,20 @@ Future<TicketArt> loadTicketArt(
   } on Object {
     info = const {};
   }
+  TicketDisplaySettings display;
+  try {
+    display = await repository.display(event.id);
+  } on Object {
+    // Valeurs par défaut : le ticket reste complet.
+    display = const TicketDisplaySettings();
+  }
   return TicketArt(
     event: event,
     organizationName: organization?.name ?? '',
     organizationLogoUrl: organization?.logoUrl,
     templates: templates,
     info: info,
+    display: display,
   );
 }
 

@@ -3,7 +3,10 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
+import 'package:ticketsur/features/ticket_templates/domain/ticket_fields.dart';
 import 'package:ticketsur/features/ticket_templates/domain/ticket_theme.dart';
+
+export 'package:ticketsur/features/ticket_templates/domain/ticket_fields.dart';
 
 /// Modèle visuel d'une catégorie de tickets (ADR 0022). Ce n'est qu'un fond :
 /// le QR, son format et la validation à la porte ne changent pas.
@@ -367,6 +370,7 @@ final class TicketArt {
     this.organizationLogoUrl,
     this.templates = const {},
     this.info = const {},
+    this.display = const TicketDisplaySettings(),
   });
 
   final TicketEvent event;
@@ -378,6 +382,17 @@ final class TicketArt {
 
   /// Catégorie et numéro, par ticket.
   final Map<String, TicketArtInfo> info;
+
+  /// Informations affichées (ADR 0072) : événement et catégories.
+  final TicketDisplaySettings display;
+
+  /// Ce qu'affiche le ticket d'une catégorie.
+  TicketDisplay displayFor(String? categoryId, {bool invitation = false}) =>
+      display.displayFor(categoryId, invitation: invitation);
+
+  /// Ce qu'affiche le ticket [ticketId].
+  TicketDisplay displayOfTicket(String ticketId, {bool invitation = false}) =>
+      displayFor(info[ticketId]?.categoryId, invitation: invitation);
 
   /// Modèle d'une catégorie : enregistré, sinon proposé selon le type.
   TicketTemplate templateFor(String? categoryId) =>
@@ -498,6 +513,9 @@ enum TemplateFailure implements Exception {
   /// Placement refusé (`template_invalid`).
   invalid,
 
+  /// Mention libre ou formule trop longue (`ticket_fields_text_too_long`).
+  textTooLong,
+
   /// Réseau.
   network;
 
@@ -506,7 +524,8 @@ enum TemplateFailure implements Exception {
     'template_image_invalid' => imageInvalid,
     'event_locked' => locked,
     'category_not_found' || 'event_not_found' => notFound,
-    'template_invalid' => invalid,
+    'template_invalid' || 'ticket_fields_invalid' => invalid,
+    'ticket_fields_text_too_long' => textTooLong,
     _ => network,
   };
 }
@@ -533,4 +552,17 @@ abstract interface class TicketTemplateRepository {
 
   /// Catégorie et numéro d'ordre des tickets.
   Future<Map<String, TicketArtInfo>> artInfo(List<String> ticketIds);
+
+  /// Informations affichées de l'événement et de ses catégories.
+  Future<TicketDisplaySettings> display(String eventId);
+
+  /// Enregistre les informations affichées : de l'événement ([categoryId]
+  /// null ; tickets ou invitations selon [invitation]) ou d'une catégorie
+  /// ([fields] null : comme l'événement). Lève [TemplateFailure].
+  Future<TicketDisplaySettings> saveFields(
+    String eventId, {
+    required TicketFields? fields,
+    String? categoryId,
+    bool invitation = false,
+  });
 }

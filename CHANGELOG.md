@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0072)
+- **Informations affichées** : dans « Modèles et designs », choisissez ce qui apparaît sur les tickets et sur les invitations (photo, accroche, date, lieu, catégorie, prix, titulaire, logo et nom de la structure, numéro, référence, « Strictement personnel », mention libre ; pour les invitations, formule d'invitation et nombre d'entrées), pour tout l'événement ou pour une catégorie, avec l'aperçu en direct. Le ticket se réorganise sans laisser de trou, dans l'aperçu, l'image envoyée, le PDF et « Mon ticket ». Migration 7700.
+
 ### Modifié (ADR 0071)
 - **Impression A4 : de 2 à 8 tickets par feuille** (au lieu de 1 à 5). La disposition se choisit seule (une ou deux colonnes, feuille en hauteur ou à l'horizontale) pour garder les tickets les plus grands, avec des traits de coupe autour de chaque ticket. Sous 2 cm, la taille du QR est signalée avec des conseils d'impression ; sous 1,2 cm (certains designs importés), la planche est refusée.
 

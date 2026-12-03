@@ -23,6 +23,7 @@ final class WalletTicket {
     this.template,
     this.organizationId,
     this.eventListed = false,
+    this.display,
   });
 
   /// Lit une ligne de `my_tickets` (ou du cache de l'appareil, qui garde
@@ -96,6 +97,12 @@ final class WalletTicket {
     template: template,
     organizationId: json['organization_id'] as String?,
     eventListed: json['event_listed'] == true,
+    display: json['display'] == null
+        ? null
+        : TicketDisplay.fromJson(
+            json['display'],
+            invitation: json['is_invitation'] == true,
+          ),
   );
 
   final String id;
@@ -125,6 +132,13 @@ final class WalletTicket {
 
   /// Événement visible au catalogue : sa fiche publique peut s'ouvrir.
   final bool eventListed;
+
+  /// Informations affichées de la catégorie (ADR 0072) ; `null` : valeurs
+  /// par défaut (avant la migration 7700 ou dans un ancien cache).
+  final TicketDisplay? display;
+
+  /// Réglage appliqué au dessin du ticket.
+  TicketDisplay get shown => display ?? TicketDisplay(invitation: isInvitation);
 
   /// De quoi dessiner le ticket avec son modèle.
   TicketArt get art => TicketArt(
@@ -169,6 +183,7 @@ final class WalletTicket {
     'organization_logo_url': organizationLogoUrl,
     'organization_id': organizationId,
     'event_listed': eventListed,
+    'display': display?.toJson(),
     'template': switch (template) {
       null => null,
       final CustomTemplate custom => {

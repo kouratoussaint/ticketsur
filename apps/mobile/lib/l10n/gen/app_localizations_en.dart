@@ -12411,4 +12411,176 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get printQrTooSmall =>
       'QR code too small for this design: choose fewer tickets per sheet.';
+
+  @override
+  String ticketFormulaDefault(String structure) {
+    return '$structure is pleased to invite you to';
+  }
+
+  @override
+  String get ticketPersonalNotice => 'Strictly personal';
+
+  @override
+  String ticketEntriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: 'Valid for 1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ticketEntriesPerDay => '1 entry per day';
+
+  @override
+  String get ticketFieldsTitle => 'Details shown';
+
+  @override
+  String get ticketFieldsScopeTickets => 'On the event\'s tickets';
+
+  @override
+  String get ticketFieldsScopeInvitations => 'On the event\'s invitations';
+
+  @override
+  String ticketFieldsScopeCategory(String name) {
+    return '“$name” category';
+  }
+
+  @override
+  String get ticketFieldsInherit => 'Same as the event';
+
+  @override
+  String get ticketFieldsInheritHint =>
+      'Turn off to choose the details for this category.';
+
+  @override
+  String get ticketFieldsAlways =>
+      'Always shown: event title, Tikéo logo and QR code.';
+
+  @override
+  String get ticketFieldsCustomHint =>
+      'Imported design: only the name, number and reference are placed on your image.';
+
+  @override
+  String get ticketFieldsInImage => 'Already in your image';
+
+  @override
+  String get ticketFieldsPriceHint =>
+      'The category\'s indicative price, left out if not set.';
+
+  @override
+  String get ticketFieldsFreeTextLabel => 'Note text';
+
+  @override
+  String get ticketFieldsFreeTextHint => 'Dress code, programme, contact…';
+
+  @override
+  String get ticketFieldsFormulaLabel => 'Wording';
+
+  @override
+  String ticketFieldsFormulaHint(String token) {
+    return '$token is replaced by the organisation\'s name.';
+  }
+
+  @override
+  String get ticketFieldsWarnCategory =>
+      'The category name helps at the entrance: we recommend keeping it.';
+
+  @override
+  String get ticketFieldsWarnReference =>
+      'The reference helps find the ticket if the QR code is damaged: we recommend keeping it.';
+
+  @override
+  String get ticketFieldsSave => 'Save';
+
+  @override
+  String get ticketFieldsSaved => 'Details shown saved.';
+
+  @override
+  String get ticketFieldsTextTooLong =>
+      'Text too long: 80 characters at most for the note, 120 for the wording.';
+
+  @override
+  String get ticketFieldsLoadError => 'Couldn\'t load the details shown.';
+
+  @override
+  String get templatesFieldsTitle => 'Details shown';
+
+  @override
+  String get templatesFieldsHint =>
+      'Choose what appears on tickets and invitations. Each category can differ.';
+
+  @override
+  String get templatesFieldsTickets => 'On tickets';
+
+  @override
+  String get templatesFieldsInvitations => 'On invitations';
+
+  @override
+  String get templatesFieldsOwn => 'Details shown specific to this category';
+
+  @override
+  String get templateFields => 'Details shown';
+
+  @override
+  String get ticketFieldPhoto => 'Event photo';
+
+  @override
+  String get invitationFieldPhoto => 'Event poster';
+
+  @override
+  String get ticketFieldTagline => 'Tagline';
+
+  @override
+  String get ticketFieldDatetime => 'Date and time';
+
+  @override
+  String get ticketFieldVenue => 'Venue and city';
+
+  @override
+  String get ticketFieldCategoryName => 'Category name';
+
+  @override
+  String get ticketFieldPrice => 'Price';
+
+  @override
+  String get ticketFieldHolder => 'Holder\'s name';
+
+  @override
+  String get invitationFieldHolder => 'Guest\'s name';
+
+  @override
+  String get ticketFieldOrgLogo => 'Organisation logo';
+
+  @override
+  String get ticketFieldOrgName => 'Organisation name';
+
+  @override
+  String get ticketFieldScanHere => '“Scan here”';
+
+  @override
+  String get ticketFieldNumber => 'Number';
+
+  @override
+  String get ticketFieldReference => 'Reference';
+
+  @override
+  String get ticketFieldPersonalNotice => '“Strictly personal”';
+
+  @override
+  String get ticketFieldFreeText => 'Free note';
+
+  @override
+  String get ticketFieldFormula => 'Invitation wording';
+
+  @override
+  String get ticketFieldEntries => 'Number of entries';
+
+  @override
+  String get ticketFieldInvitationMention => '“INVITATION” label';
+
+  @override
+  String get auditTicketFieldsUpdated => 'Details shown changed';
 }

@@ -40,6 +40,7 @@ typedef TicketBackgroundRenderer = Future<Uint8List?> Function(
   required TicketTemplate template,
   required String categoryName,
   bool invitation,
+  TicketDisplay? display,
 });
 
 /// Rendu hors écran des fonds (remplacé en test).
@@ -76,6 +77,10 @@ Future<Uint8List> buildTicketsPdfFor(
         template: art.templateOfTicket(ticket.ticketId),
         categoryName: ticket.categoryName,
         invitation: ticket.isInvitation,
+        display: art.displayOfTicket(
+          ticket.ticketId,
+          invitation: ticket.isInvitation,
+        ),
       );
       if (png != null) backgrounds[key] = png;
     } on Object {
