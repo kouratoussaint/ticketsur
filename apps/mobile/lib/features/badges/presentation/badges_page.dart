@@ -19,6 +19,8 @@ import 'package:ticketsur/design_system/widgets/toaster.dart';
 import 'package:ticketsur/features/badges/application/badge_providers.dart';
 import 'package:ticketsur/features/badges/domain/badge.dart';
 import 'package:ticketsur/features/badges/presentation/badge_generate_sheet.dart';
+import 'package:ticketsur/features/badges/presentation/badge_print.dart';
+import 'package:ticketsur/features/badges/presentation/badge_print_sheet.dart';
 import 'package:ticketsur/features/badges/presentation/badge_widgets.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
@@ -101,6 +103,25 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
       setup: setup,
     );
     if (created != null && mounted) await _refresh();
+  }
+
+  Future<void> _print(
+    TicketEvent event,
+    BadgeSetup setup,
+    List<AccessBadge> badges,
+  ) => showBadgePrintSheet(
+    context,
+    job: badgePrintJob(ref, event: event, setup: setup, badges: badges),
+  );
+
+  Future<void> _printSelected(TicketEvent event) async {
+    final setup = ref.read(badgeSetupProvider(_eventId)).value;
+    final badges = ref.read(eventBadgesProvider(_eventId)).value;
+    if (setup == null || badges == null) return;
+    await _print(event, setup, [
+      for (final badge in badges)
+        if (_selected.contains(badge.id)) badge,
+    ]);
   }
 
   Future<void> _revokeSelected() async {
@@ -198,6 +219,9 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
         onFilter: (filter) => setState(() => _filter = filter),
         onQuery: (query) => setState(() => _query = query),
         onGenerate: event == null ? null : () => unawaited(_generate(event, s)),
+        onPrint: event == null
+            ? null
+            : () => unawaited(_print(event, s, _visible(b))),
         onChooseEvent: otherEvents.length > 1
             ? () => unawaited(_chooseEvent(otherEvents))
             : null,
@@ -243,6 +267,14 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
             ? SelectionActionBar(
                 busy: _busy,
                 actions: [
+                  SelectionAction(
+                    key: const Key('badges-bulk-print'),
+                    icon: Icons.print_rounded,
+                    label: l10n.badgesActionPrint,
+                    onPressed: _busy || !selectedActive || event == null
+                        ? null
+                        : () => unawaited(_printSelected(event)),
+                  ),
                   SelectionAction(
                     key: const Key('badges-bulk-copy'),
                     icon: Icons.copy_all_rounded,
@@ -335,6 +367,7 @@ class _Content extends StatelessWidget {
     required this.onFilter,
     required this.onQuery,
     required this.onGenerate,
+    required this.onPrint,
     required this.onChooseEvent,
     required this.onOpen,
     required this.onSelect,
@@ -351,6 +384,9 @@ class _Content extends StatelessWidget {
   final ValueChanged<_Filter> onFilter;
   final ValueChanged<String> onQuery;
   final VoidCallback? onGenerate;
+
+  /// Impression ou envoi des badges affichés (B8).
+  final VoidCallback? onPrint;
   final VoidCallback? onChooseEvent;
   final ValueChanged<AccessBadge> onOpen;
   final ValueChanged<AccessBadge> onSelect;
@@ -531,6 +567,19 @@ class _Content extends StatelessWidget {
                     unawaited(context.push(AppRoutes.badgeImport(eventId))),
                 icon: const Icon(Icons.upload_file_rounded),
                 label: Text(l10n.badgeImportEntry),
+              ),
+            ),
+            const SizedBox(height: TikeoSizes.cardGap),
+          ],
+          if (!selecting &&
+              onPrint != null &&
+              visible.any((b) => b.isActive)) ...[
+            padded(
+              OutlinedButton.icon(
+                key: const Key('badges-print'),
+                onPressed: onPrint,
+                icon: const Icon(Icons.print_rounded),
+                label: Text(l10n.badgePrintEntry),
               ),
             ),
             const SizedBox(height: TikeoSizes.cardGap),

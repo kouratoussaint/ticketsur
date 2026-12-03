@@ -11436,7 +11436,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get badgeDesignPreviewHint =>
-      'Aperçu simplifié : le rendu final des designs arrive avec l\'impression des badges.';
+      'Aperçu avec un badge d\'exemple : le PDF et l\'image ont ce rendu.';
 
   @override
   String get badgeDesignCustomCurrent =>
@@ -11826,4 +11826,181 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get historyBadge => 'Badge';
+
+  @override
+  String badgeArtNumber(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'N° $numberString';
+  }
+
+  @override
+  String get badgeArtPersonal => 'Strictement personnel';
+
+  @override
+  String get badgeArtNameLabel => 'NOM';
+
+  @override
+  String get badgeArtAccess => 'ACCÈS';
+
+  @override
+  String get badgeArtValidity => 'VALIDITÉ';
+
+  @override
+  String badgeArtAllAccess(String category) {
+    return '$category · ALL ACCESS';
+  }
+
+  @override
+  String get badgePhoneShow => 'Montrez ce badge à l\'entrée';
+
+  @override
+  String get badgePrintTitle => 'Imprimer ou envoyer';
+
+  @override
+  String get badgePrintEntry => 'Imprimer ou envoyer';
+
+  @override
+  String badgePrintCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges actifs',
+      one: '1 badge actif',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String badgePrintSkipped(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges révoqués ignorés',
+      one: '1 badge révoqué ignoré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get badgePrintFormatA6 => 'Badge A6';
+
+  @override
+  String get badgePrintFormatCr80 => 'Carte CR80';
+
+  @override
+  String get badgePrintFormatImage => 'Image';
+
+  @override
+  String badgePrintA6Info(int sheets) {
+    final intl.NumberFormat sheetsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sheetsString = sheetsNumberFormat.format(sheets);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      sheets,
+      locale: localeName,
+      other: '$sheetsString feuilles',
+      one: '1 feuille',
+    );
+    return '4 badges par feuille A4, à taille réelle (10,5 × 14,8 cm), pour tour de cou · $_temp0 · QR de 3,6 cm';
+  }
+
+  @override
+  String badgePrintCr80Info(int sheets) {
+    final intl.NumberFormat sheetsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sheetsString = sheetsNumberFormat.format(sheets);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      sheets,
+      locale: localeName,
+      other: '$sheetsString feuilles',
+      one: '1 feuille',
+    );
+    return '9 cartes par feuille A4 (5,4 × 8,56 cm), repères de coupe · $_temp0 · QR de 3 cm';
+  }
+
+  @override
+  String get badgePrintImageInfo =>
+      'Une image par badge, à montrer à l\'entrée depuis un téléphone. Envoyez-la par WhatsApp, SMS ou e-mail.';
+
+  @override
+  String get badgePrintGenerate => 'Générer le PDF';
+
+  @override
+  String badgePrintProgress(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Préparation : $doneString sur $totalString';
+  }
+
+  @override
+  String get badgePrintDone => 'PDF prêt : partagez-le ou imprimez-le';
+
+  @override
+  String badgePrintPhotoError(int number) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'La photo du badge n° $numberString n\'a pas pu être chargée. Vérifiez la connexion et réessayez.';
+  }
+
+  @override
+  String get badgePrintPhotoMissing =>
+      'Certains badges n\'ont pas la photo exigée par leur catégorie : ajoutez-la avant d\'imprimer.';
+
+  @override
+  String get badgePrintError =>
+      'Les badges n\'ont pas pu être préparés. Réessayez.';
+
+  @override
+  String get badgePrintNone => 'Aucun badge actif à imprimer.';
+
+  @override
+  String get badgeSendShare => 'Partager';
+
+  @override
+  String get badgeSendWhatsapp => 'WhatsApp';
+
+  @override
+  String get badgeSendSms => 'SMS';
+
+  @override
+  String get badgeSendNoPhone => 'Pas de téléphone : partagez l\'image';
+
+  @override
+  String badgeSendMessage(String category, String event) {
+    return 'Votre badge $category pour $event. Montrez-le à l\'entrée.';
+  }
+
+  @override
+  String get badgeSendAppMissing => 'Application introuvable sur ce téléphone.';
+
+  @override
+  String get badgeSendOpened =>
+      'Message prêt : appuyez sur Envoyer dans l\'application.';
+
+  @override
+  String get badgesActionPrint => 'Imprimer';
+
+  @override
+  String get badgePrintAction => 'Imprimer ou envoyer';
 }

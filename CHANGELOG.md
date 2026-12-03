@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0067)
+- **Badges imprimés et envoyés** : les 13 designs dessinés en vrai (aperçu de « Design des badges » en A6 ou en carte CR80) ; « Imprimer ou envoyer » depuis la liste, la sélection ou la fiche d'un badge : PDF de 4 badges A6 par feuille A4 à taille réelle ou de 9 cartes CR80, QR net en vecteur, traits de coupe ; ou une image par badge à envoyer par WhatsApp, SMS ou à partager.
+
 ### Ajouté (ADR 0066)
 - **Contrôle des badges d'accès** : le scanner lit les QR des badges ; verdict « Accès autorisé » avec la grande photo à comparer, le nom, la fonction, la catégorie et le numéro du passage du jour, ou « Accès refusé » avec la date et le motif de la révocation, la période de validité ou « badge d'un autre événement ». L'historique du contrôleur montre aussi les passages de badges. Migration 7400.
 
