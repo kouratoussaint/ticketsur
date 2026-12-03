@@ -122,4 +122,32 @@ class SupabaseTicketTemplateRepository implements TicketTemplateRepository {
         }
         return result;
       });
+
+  @override
+  Future<TicketDisplaySettings> display(String eventId) => _guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'event_ticket_display',
+      params: {'p_event_id': eventId},
+    );
+    return TicketDisplaySettings.fromJson(json);
+  });
+
+  @override
+  Future<TicketDisplaySettings> saveFields(
+    String eventId, {
+    required TicketFields? fields,
+    String? categoryId,
+    bool invitation = false,
+  }) => _guard(() async {
+    final json = await _client.rpc<Map<String, dynamic>>(
+      'set_ticket_fields',
+      params: {
+        'p_event_id': eventId,
+        'p_category_id': categoryId,
+        'p_invitation': invitation,
+        'p_fields': fields?.toJson(invitation: invitation),
+      },
+    );
+    return TicketDisplaySettings.fromJson(json);
+  });
 }

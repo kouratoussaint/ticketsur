@@ -21,6 +21,7 @@ import 'package:ticketsur/features/ticket_templates/application/template_provide
 import 'package:ticketsur/features/ticket_templates/domain/ticket_template.dart';
 import 'package:ticketsur/features/ticket_templates/domain/ticket_theme.dart';
 import 'package:ticketsur/features/ticket_templates/presentation/ticket_artwork.dart';
+import 'package:ticketsur/features/ticket_templates/presentation/ticket_fields_page.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
 /// Données d'exemple des aperçus (jamais un vrai ticket).
@@ -54,6 +55,7 @@ String templateFailureText(AppLocalizations l10n, TemplateFailure failure) =>
       TemplateFailure.locked => l10n.templateErrorLocked,
       TemplateFailure.notFound => l10n.templateErrorNotFound,
       TemplateFailure.invalid => l10n.templateErrorInvalid,
+      TemplateFailure.textTooLong => l10n.ticketFieldsTextTooLong,
       TemplateFailure.network => l10n.templateErrorNetwork,
     };
 
@@ -69,6 +71,7 @@ TicketArtArtwork _preview(
   template: template,
   categoryName: category.name,
   invitation: category.isInvitation,
+  display: art.displayFor(category.id, invitation: category.isInvitation),
 );
 
 /// [TicketArtwork] avec les données d'exemple.
@@ -79,6 +82,7 @@ class TicketArtArtwork extends StatelessWidget {
     required this.categoryName,
     this.invitation = false,
     this.holderName,
+    this.display,
     super.key,
   });
 
@@ -86,6 +90,9 @@ class TicketArtArtwork extends StatelessWidget {
   final TicketTemplate template;
   final String categoryName;
   final bool invitation;
+
+  /// Informations affichées de la catégorie.
+  final TicketDisplay? display;
 
   /// Titulaire d'exemple (placement du nom sur un design importé).
   final String? holderName;
@@ -100,6 +107,7 @@ class TicketArtArtwork extends StatelessWidget {
     reference: _sampleReference,
     token: _sampleToken,
     holderName: holderName,
+    display: display,
   );
 }
 
@@ -114,6 +122,8 @@ _watchTemplates(WidgetRef ref, String eventId) {
   final event = ref.watch(eventByIdProvider(eventId));
   final categories = ref.watch(categoriesProvider(eventId));
   final templates = ref.watch(eventTemplatesProvider(eventId));
+  // Informations affichées : valeurs par défaut tant qu'elles se chargent.
+  final display = ref.watch(eventTicketDisplayProvider(eventId)).value;
   final organization = ref.watch(activeOrganizationProvider);
   return (
     event: event,
@@ -126,6 +136,7 @@ _watchTemplates(WidgetRef ref, String eventId) {
             organizationName: organization?.name ?? '',
             organizationLogoUrl: organization?.logoUrl,
             templates: templates.value ?? const {},
+            display: display ?? const TicketDisplaySettings(),
           ),
   );
 }
@@ -175,6 +186,54 @@ class TicketTemplatesPage extends ConsumerWidget {
             title: l10n.templatesIntro,
           ),
           const SizedBox(height: TicketSurSpacing.md),
+          TikeoCard(
+            key: const Key('templates-fields'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.templatesFieldsTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.templatesFieldsHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                for (final (invitation, label, icon) in [
+                  (
+                    false,
+                    l10n.templatesFieldsTickets,
+                    Icons.confirmation_number_rounded,
+                  ),
+                  (
+                    true,
+                    l10n.templatesFieldsInvitations,
+                    Icons.card_giftcard_rounded,
+                  ),
+                ])
+                  ListTile(
+                    key: Key(
+                      invitation
+                          ? 'templates-fields-invitations'
+                          : 'templates-fields-tickets',
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(icon),
+                    title: Text(label),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => unawaited(
+                      openTicketFields(
+                        context,
+                        eventId: eventId,
+                        invitation: invitation,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: TicketSurSpacing.md),
           for (final category in categories!)
             Card(
               key: Key('templates-category-${category.id}'),
@@ -209,6 +268,17 @@ class TicketTemplatesPage extends ConsumerWidget {
                                   key: Key('templates-label-${category.id}'),
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
+                                if (art.display.categories[category.id]?.fields
+                                    case _?)
+                                  Text(
+                                    l10n.templatesFieldsOwn,
+                                    key: Key(
+                                      'templates-fields-own-${category.id}',
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
                               ],
                             ),
                           ),
@@ -472,6 +542,21 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
             effective,
             category,
             key: const Key('template-preview'),
+          ),
+          const SizedBox(height: TicketSurSpacing.xs),
+          OutlinedButton.icon(
+            key: const Key('template-fields'),
+            onPressed: _busy
+                ? null
+                : () => unawaited(
+                    openTicketFields(
+                      context,
+                      eventId: widget.eventId,
+                      categoryId: widget.categoryId,
+                    ),
+                  ),
+            icon: const Icon(Icons.checklist_rounded),
+            label: Text(l10n.templateFields),
           ),
           const SizedBox(height: TicketSurSpacing.md),
           Text(l10n.templateBuiltinSection, style: theme.textTheme.titleMedium),

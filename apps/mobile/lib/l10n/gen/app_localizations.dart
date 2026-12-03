@@ -18759,6 +18759,306 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'QR trop petit pour ce design : choisissez moins de tickets par feuille.'**
   String get printQrTooSmall;
+
+  /// No description provided for @ticketFormulaDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'{structure} a le plaisir de vous inviter au'**
+  String ticketFormulaDefault(String structure);
+
+  /// No description provided for @ticketPersonalNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Strictement personnel'**
+  String get ticketPersonalNotice;
+
+  /// No description provided for @ticketEntriesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Valable pour 1 entrée} other{{count} entrées}}'**
+  String ticketEntriesCount(int count);
+
+  /// No description provided for @ticketEntriesPerDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 entrée par jour'**
+  String get ticketEntriesPerDay;
+
+  /// No description provided for @ticketFieldsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations affichées'**
+  String get ticketFieldsTitle;
+
+  /// No description provided for @ticketFieldsScopeTickets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur les tickets de l\'événement'**
+  String get ticketFieldsScopeTickets;
+
+  /// No description provided for @ticketFieldsScopeInvitations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur les invitations de l\'événement'**
+  String get ticketFieldsScopeInvitations;
+
+  /// No description provided for @ticketFieldsScopeCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie « {name} »'**
+  String ticketFieldsScopeCategory(String name);
+
+  /// No description provided for @ticketFieldsInherit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme l\'événement'**
+  String get ticketFieldsInherit;
+
+  /// No description provided for @ticketFieldsInheritHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivez pour choisir les informations de cette catégorie.'**
+  String get ticketFieldsInheritHint;
+
+  /// No description provided for @ticketFieldsAlways.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours affichés : titre de l\'événement, logo Tikéo et QR.'**
+  String get ticketFieldsAlways;
+
+  /// No description provided for @ticketFieldsCustomHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Design importé : seuls le nom, le numéro et la référence sont posés sur votre image.'**
+  String get ticketFieldsCustomHint;
+
+  /// No description provided for @ticketFieldsInImage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà dans votre image'**
+  String get ticketFieldsInImage;
+
+  /// No description provided for @ticketFieldsPriceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix indicatif de la catégorie, absent s\'il n\'est pas renseigné.'**
+  String get ticketFieldsPriceHint;
+
+  /// No description provided for @ticketFieldsFreeTextLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte de la mention'**
+  String get ticketFieldsFreeTextLabel;
+
+  /// No description provided for @ticketFieldsFreeTextHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tenue correcte exigée, programme, contact…'**
+  String get ticketFieldsFreeTextHint;
+
+  /// No description provided for @ticketFieldsFormulaLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Formule'**
+  String get ticketFieldsFormulaLabel;
+
+  /// No description provided for @ticketFieldsFormulaHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'{token} est remplacé par le nom de la structure.'**
+  String ticketFieldsFormulaHint(String token);
+
+  /// No description provided for @ticketFieldsWarnCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom de la catégorie aide le contrôle à l\'entrée : nous vous conseillons de le garder.'**
+  String get ticketFieldsWarnCategory;
+
+  /// No description provided for @ticketFieldsWarnReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'La référence sert à retrouver le ticket si le QR est abîmé : nous vous conseillons de la garder.'**
+  String get ticketFieldsWarnReference;
+
+  /// No description provided for @ticketFieldsSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get ticketFieldsSave;
+
+  /// No description provided for @ticketFieldsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations affichées enregistrées.'**
+  String get ticketFieldsSaved;
+
+  /// No description provided for @ticketFieldsTextTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte trop long : 80 caractères au plus pour la mention, 120 pour la formule.'**
+  String get ticketFieldsTextTooLong;
+
+  /// No description provided for @ticketFieldsLoadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les informations affichées.'**
+  String get ticketFieldsLoadError;
+
+  /// No description provided for @templatesFieldsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations affichées'**
+  String get templatesFieldsTitle;
+
+  /// No description provided for @templatesFieldsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez ce qui apparaît sur les tickets et les invitations. Chaque catégorie peut faire autrement.'**
+  String get templatesFieldsHint;
+
+  /// No description provided for @templatesFieldsTickets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur les tickets'**
+  String get templatesFieldsTickets;
+
+  /// No description provided for @templatesFieldsInvitations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur les invitations'**
+  String get templatesFieldsInvitations;
+
+  /// No description provided for @templatesFieldsOwn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations affichées propres à cette catégorie'**
+  String get templatesFieldsOwn;
+
+  /// No description provided for @templateFields.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations affichées'**
+  String get templateFields;
+
+  /// No description provided for @ticketFieldPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de l\'événement'**
+  String get ticketFieldPhoto;
+
+  /// No description provided for @invitationFieldPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiche de l\'événement'**
+  String get invitationFieldPhoto;
+
+  /// No description provided for @ticketFieldTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accroche'**
+  String get ticketFieldTagline;
+
+  /// No description provided for @ticketFieldDatetime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date et heure'**
+  String get ticketFieldDatetime;
+
+  /// No description provided for @ticketFieldVenue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu et ville'**
+  String get ticketFieldVenue;
+
+  /// No description provided for @ticketFieldCategoryName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la catégorie'**
+  String get ticketFieldCategoryName;
+
+  /// No description provided for @ticketFieldPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix'**
+  String get ticketFieldPrice;
+
+  /// No description provided for @ticketFieldHolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du titulaire'**
+  String get ticketFieldHolder;
+
+  /// No description provided for @invitationFieldHolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'invité'**
+  String get invitationFieldHolder;
+
+  /// No description provided for @ticketFieldOrgLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo de la structure'**
+  String get ticketFieldOrgLogo;
+
+  /// No description provided for @ticketFieldOrgName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la structure'**
+  String get ticketFieldOrgName;
+
+  /// No description provided for @ticketFieldScanHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'« Scannez ici »'**
+  String get ticketFieldScanHere;
+
+  /// No description provided for @ticketFieldNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro'**
+  String get ticketFieldNumber;
+
+  /// No description provided for @ticketFieldReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence'**
+  String get ticketFieldReference;
+
+  /// No description provided for @ticketFieldPersonalNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'« Strictement personnel »'**
+  String get ticketFieldPersonalNotice;
+
+  /// No description provided for @ticketFieldFreeText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mention libre'**
+  String get ticketFieldFreeText;
+
+  /// No description provided for @ticketFieldFormula.
+  ///
+  /// In fr, this message translates to:
+  /// **'Formule d\'invitation'**
+  String get ticketFieldFormula;
+
+  /// No description provided for @ticketFieldEntries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre d\'entrées'**
+  String get ticketFieldEntries;
+
+  /// No description provided for @ticketFieldInvitationMention.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mention « INVITATION »'**
+  String get ticketFieldInvitationMention;
+
+  /// No description provided for @auditTicketFieldsUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations affichées modifiées'**
+  String get auditTicketFieldsUpdated;
 }
 
 class _AppLocalizationsDelegate

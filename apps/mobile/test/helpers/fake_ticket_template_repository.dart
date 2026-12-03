@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:ticketsur/features/events/domain/event.dart';
+import 'package:ticketsur/features/events/domain/event_setup.dart'
+    show EntryPolicy;
 import 'package:ticketsur/features/ticket_templates/domain/ticket_template.dart';
 
 /// Modèles de tickets en mémoire.
@@ -8,11 +10,18 @@ class FakeTicketTemplateRepository implements TicketTemplateRepository {
   new({
     Map<String, TicketTemplate>? templates,
     Map<String, TicketArtInfo>? info,
+    this.settings = const TicketDisplaySettings(),
   }) : templates = templates ?? {},
        info = info ?? {};
 
   final Map<String, TicketTemplate> templates;
   final Map<String, TicketArtInfo> info;
+
+  /// Informations affichées (événement et catégories).
+  TicketDisplaySettings settings;
+
+  /// Réglages enregistrés : (catégorie, invitation, réglage).
+  final List<(String?, bool, TicketFields?)> savedFields = [];
 
   /// Appels : « save `catégorie` `builtin n|custom|default` », « upload ».
   final List<String> calls = [];
@@ -61,4 +70,39 @@ class FakeTicketTemplateRepository implements TicketTemplateRepository {
   Future<Map<String, TicketArtInfo>> artInfo(List<String> ticketIds) async => {
     for (final id in ticketIds) id: ?info[id],
   };
+
+  @override
+  Future<TicketDisplaySettings> display(String eventId) async => settings;
+
+  @override
+  Future<TicketDisplaySettings> saveFields(
+    String eventId, {
+    required TicketFields? fields,
+    String? categoryId,
+    bool invitation = false,
+  }) async {
+    if (nextFailure case final failure?) {
+      nextFailure = null;
+      throw failure;
+    }
+    savedFields.add((categoryId, invitation, fields));
+    final categories = {...settings.categories};
+    if (categoryId != null) {
+      final current = categories[categoryId];
+      categories[categoryId] = (
+        invitation: current?.invitation ?? invitation,
+        fields: fields,
+        price: current?.price,
+        entryPolicy: current?.entryPolicy ?? EntryPolicy.single,
+        maxEntries: current?.maxEntries,
+      );
+    }
+    return settings = TicketDisplaySettings(
+      tickets: categoryId == null && !invitation ? fields : settings.tickets,
+      invitations: categoryId == null && invitation
+          ? fields
+          : settings.invitations,
+      categories: categories,
+    );
+  }
 }

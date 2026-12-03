@@ -104,6 +104,7 @@ String auditActionLabel(
   'tickets.issued' => l10n.auditTicketsIssued,
   'event.duplicated' => l10n.auditEventDuplicated,
   'ticket_template.updated' => l10n.auditTicketTemplateUpdated,
+  'ticket_fields.updated' => l10n.auditTicketFieldsUpdated,
   'badge_category.created' => l10n.auditBadgeCategoryCreated,
   'badge_category.updated' => l10n.auditBadgeCategoryUpdated,
   'badge_category.deleted' => l10n.auditBadgeCategoryDeleted,

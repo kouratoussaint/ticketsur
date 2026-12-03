@@ -6952,5 +6952,83 @@
       }
     }
   },
-  "printQrTooSmall": "QR trop petit pour ce design : choisissez moins de tickets par feuille."
+  "printQrTooSmall": "QR trop petit pour ce design : choisissez moins de tickets par feuille.",
+  "ticketFormulaDefault": "{structure} a le plaisir de vous inviter au",
+  "@ticketFormulaDefault": {
+    "placeholders": {
+      "structure": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketPersonalNotice": "Strictement personnel",
+  "ticketEntriesCount": "{count, plural, =1{Valable pour 1 entrée} other{{count} entrées}}",
+  "@ticketEntriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketEntriesPerDay": "1 entrée par jour",
+  "ticketFieldsTitle": "Informations affichées",
+  "ticketFieldsScopeTickets": "Sur les tickets de l'événement",
+  "ticketFieldsScopeInvitations": "Sur les invitations de l'événement",
+  "ticketFieldsScopeCategory": "Catégorie « {name} »",
+  "@ticketFieldsScopeCategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFieldsInherit": "Comme l'événement",
+  "ticketFieldsInheritHint": "Désactivez pour choisir les informations de cette catégorie.",
+  "ticketFieldsAlways": "Toujours affichés : titre de l'événement, logo Tikéo et QR.",
+  "ticketFieldsCustomHint": "Design importé : seuls le nom, le numéro et la référence sont posés sur votre image.",
+  "ticketFieldsInImage": "Déjà dans votre image",
+  "ticketFieldsPriceHint": "Prix indicatif de la catégorie, absent s'il n'est pas renseigné.",
+  "ticketFieldsFreeTextLabel": "Texte de la mention",
+  "ticketFieldsFreeTextHint": "Tenue correcte exigée, programme, contact…",
+  "ticketFieldsFormulaLabel": "Formule",
+  "ticketFieldsFormulaHint": "{token} est remplacé par le nom de la structure.",
+  "@ticketFieldsFormulaHint": {
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFieldsWarnCategory": "Le nom de la catégorie aide le contrôle à l'entrée : nous vous conseillons de le garder.",
+  "ticketFieldsWarnReference": "La référence sert à retrouver le ticket si le QR est abîmé : nous vous conseillons de la garder.",
+  "ticketFieldsSave": "Enregistrer",
+  "ticketFieldsSaved": "Informations affichées enregistrées.",
+  "ticketFieldsTextTooLong": "Texte trop long : 80 caractères au plus pour la mention, 120 pour la formule.",
+  "ticketFieldsLoadError": "Impossible de charger les informations affichées.",
+  "templatesFieldsTitle": "Informations affichées",
+  "templatesFieldsHint": "Choisissez ce qui apparaît sur les tickets et les invitations. Chaque catégorie peut faire autrement.",
+  "templatesFieldsTickets": "Sur les tickets",
+  "templatesFieldsInvitations": "Sur les invitations",
+  "templatesFieldsOwn": "Informations affichées propres à cette catégorie",
+  "templateFields": "Informations affichées",
+  "ticketFieldPhoto": "Photo de l'événement",
+  "invitationFieldPhoto": "Affiche de l'événement",
+  "ticketFieldTagline": "Accroche",
+  "ticketFieldDatetime": "Date et heure",
+  "ticketFieldVenue": "Lieu et ville",
+  "ticketFieldCategoryName": "Nom de la catégorie",
+  "ticketFieldPrice": "Prix",
+  "ticketFieldHolder": "Nom du titulaire",
+  "invitationFieldHolder": "Nom de l'invité",
+  "ticketFieldOrgLogo": "Logo de la structure",
+  "ticketFieldOrgName": "Nom de la structure",
+  "ticketFieldScanHere": "« Scannez ici »",
+  "ticketFieldNumber": "Numéro",
+  "ticketFieldReference": "Référence",
+  "ticketFieldPersonalNotice": "« Strictement personnel »",
+  "ticketFieldFreeText": "Mention libre",
+  "ticketFieldFormula": "Formule d'invitation",
+  "ticketFieldEntries": "Nombre d'entrées",
+  "ticketFieldInvitationMention": "Mention « INVITATION »",
+  "auditTicketFieldsUpdated": "Informations affichées modifiées"
 }

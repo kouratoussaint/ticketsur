@@ -718,6 +718,7 @@ class WalletTicketPage extends ConsumerWidget {
                       token: t.status == TicketStatus.issued ? t.token : null,
                       holderName: t.holderName,
                       invitation: t.isInvitation,
+                      display: t.shown,
                     ),
                     // … et son QR en grand, à présenter à l'entrée.
                     if (t.status == TicketStatus.issued && t.token != null) ...[

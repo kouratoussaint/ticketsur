@@ -139,6 +139,11 @@ final class _Resolved {
 
   TicketTemplate templateOf(TicketSecret ticket) =>
       art?.templateOfTicket(ticket.ticketId) ?? fallback;
+
+  /// Informations affichées du ticket (ADR 0072).
+  TicketDisplay displayOf(TicketSecret ticket) =>
+      art?.displayOfTicket(ticket.ticketId, invitation: ticket.isInvitation) ??
+      TicketDisplay(invitation: ticket.isInvitation);
 }
 
 /// Un ticket de [width] de large, au format de son modèle.
@@ -154,7 +159,12 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
   final scale = width / TicketGeometry.width;
   final height = geometry.size.height * scale;
   final background = r.images[ticketBackgroundKey(art, ticket)];
-  final number = art?.info[ticket.ticketId]?.number;
+  final shown = r.displayOf(ticket);
+  final number = shown.show(TicketField.number)
+      ? art?.info[ticket.ticketId]?.number
+      : null;
+  final reference = shown.show(TicketField.reference) ? ticket.reference : null;
+  final holder = shown.show(TicketField.holder) ? ticket.holderName : null;
   final qr = geometry.qr;
   return pw.SizedBox(
     width: width,
@@ -179,7 +189,7 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
             scale: scale,
             height: height,
             event: event,
-            dates: dates,
+            dates: shown.show(TicketField.datetime) ? dates : '',
             categoryName: ticket.categoryName,
             mark: mark,
           ),
@@ -199,7 +209,10 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
             backgroundColor: PdfColors.white,
           ),
         ),
-        if (template is CustomTemplate)
+        if (template is CustomTemplate &&
+            (number != null ||
+                reference != null ||
+                (holder != null && !template.placement.holderPlaced)))
           pw.Positioned(
             left:
                 (template.placement.refX * geometry.size.width -
@@ -231,14 +244,15 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
                             fontWeight: pw.FontWeight.bold,
                           ),
                         ),
-                      pw.Text(
-                        ticket.reference,
-                        style: pw.TextStyle(
-                          fontSize: 16 * scale,
-                          color: _pdfColor(0xFF4B5563),
+                      if (reference != null)
+                        pw.Text(
+                          reference,
+                          style: pw.TextStyle(
+                            fontSize: 16 * scale,
+                            color: _pdfColor(0xFF4B5563),
+                          ),
                         ),
-                      ),
-                      if (ticket.holderName case final name?
+                      if (holder case final name?
                           when !template.placement.holderPlaced)
                         pw.Text(
                           pdfSafe(name),
@@ -256,7 +270,7 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
           ),
         if (template is CustomTemplate &&
             template.placement.holderPlaced &&
-            ticket.holderName != null)
+            holder != null)
           pw.Positioned(
             left:
                 (template.placement.holderX! * geometry.size.width -
@@ -278,7 +292,7 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
                     ),
                   ),
                   child: pw.Text(
-                    pdfSafe(ticket.holderName!),
+                    pdfSafe(holder),
                     maxLines: 1,
                     style: pw.TextStyle(
                       fontSize: 18 * scale,
@@ -307,22 +321,23 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
                 ),
               ),
             ),
-          pw.Positioned(
-            left: TicketGeometry.stubLeft * scale,
-            top: TicketGeometry.referenceTop * scale,
-            child: pw.SizedBox(
-              width: TicketGeometry.stubWidth * scale,
-              child: pw.Text(
-                ticket.reference,
-                textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(
-                  fontSize: 12 * scale,
-                  color: _pdfColor(0xFF6B7280),
+          if (reference != null)
+            pw.Positioned(
+              left: TicketGeometry.stubLeft * scale,
+              top: TicketGeometry.referenceTop * scale,
+              child: pw.SizedBox(
+                width: TicketGeometry.stubWidth * scale,
+                child: pw.Text(
+                  reference,
+                  textAlign: pw.TextAlign.center,
+                  style: pw.TextStyle(
+                    fontSize: 12 * scale,
+                    color: _pdfColor(0xFF6B7280),
+                  ),
                 ),
               ),
             ),
-          ),
-          if (ticket.holderName case final name?)
+          if (holder case final name?)
             pw.Positioned(
               left: TicketGeometry.holder.left * scale,
               top: TicketGeometry.holder.top * scale,
