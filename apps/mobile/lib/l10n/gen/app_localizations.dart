@@ -11264,7 +11264,7 @@ abstract class AppLocalizations {
   /// No description provided for @printHint.
   ///
   /// In fr, this message translates to:
-  /// **'Traits de coupe entre les tickets. Imprimez à 100 %, sans ajuster à la page.'**
+  /// **'Traits de coupe autour des tickets. Imprimez à 100 %, sans ajuster à la page.'**
   String get printHint;
 
   /// No description provided for @printGenerate.
@@ -18735,6 +18735,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Image trop petite pour une impression nette.'**
   String get badgeErrorDesignResolution;
+
+  /// No description provided for @printLayoutPortrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'{columns, plural, =1{1 colonne} other{{columns} colonnes}}, feuille en hauteur'**
+  String printLayoutPortrait(int columns);
+
+  /// No description provided for @printLayoutLandscape.
+  ///
+  /// In fr, this message translates to:
+  /// **'{columns, plural, =1{1 colonne} other{{columns} colonnes}}, feuille à l\'horizontale'**
+  String printLayoutLandscape(int columns);
+
+  /// No description provided for @printQrWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR de {size} cm. Il reste lisible au scanner. Imprimez en qualité normale ou supérieure, sans mode économie d\'encre, et vérifiez la netteté du QR sur la première feuille.'**
+  String printQrWarning(double size);
+
+  /// No description provided for @printQrTooSmall.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR trop petit pour ce design : choisissez moins de tickets par feuille.'**
+  String get printQrTooSmall;
 }
 
 class _AppLocalizationsDelegate

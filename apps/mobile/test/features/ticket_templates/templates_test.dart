@@ -307,34 +307,110 @@ void main() {
       }
     });
 
-    test('planche A4 : nombre de tickets par feuille choisi (#4)', () async {
+    test('planche A4 : 2 à 8 tickets par feuille', () async {
       final art = TicketArt(
         event: testEvent(title: 'Gala'),
         organizationName: 'F',
       );
-      Future<int> pages(int perPage) async {
+      Future<List<(double, double)>> pages(int perPage, {int count = 7}) async {
         final bytes = await buildTicketsSheetPdf(
           event: art.event,
           organizationName: 'F',
           art: art,
-          tickets: [for (var i = 1; i <= 7; i++) _secret(i)],
+          tickets: [for (var i = 1; i <= count; i++) _secret(i)],
           perPage: perPage,
         );
-        return RegExp('/MediaBox')
-            .allMatches(latin1.decode(bytes, allowInvalid: true))
-            .length;
+        return [
+          for (final box in RegExp(
+            r'/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)',
+          ).allMatches(latin1.decode(bytes, allowInvalid: true)))
+            (double.parse(box.group(1)!), double.parse(box.group(2)!)),
+        ];
       }
 
-      expect(await pages(1), 7);
-      expect(await pages(2), 4);
-      expect(await pages(5), 2);
-      // Hors bornes : ramené entre 1 et 5.
-      expect(await pages(9), 2);
-      // QR : 3,4 cm en pleine largeur, jamais sous 2 cm à 5 par feuille.
-      expect(sheetTicketWidthMm(1), 186);
-      expect(sheetTicketWidthMm(3), 186);
-      expect(sheetTicketWidthMm(5) * builtinQrRatio, greaterThanOrEqualTo(20));
-      expect(sheetTicketWidthMm(4), lessThan(186));
+      const portrait = (595.28, 841.89);
+      const landscape = (841.89, 595.28);
+      void expectPages(
+        List<(double, double)> boxes,
+        int n,
+        (double, double) size,
+      ) {
+        expect(boxes, hasLength(n));
+        for (final (w, h) in boxes) {
+          expect(w, closeTo(size.$1, 0.1));
+          expect(h, closeTo(size.$2, 0.1));
+        }
+      }
+
+      expectPages(await pages(2), 4, portrait);
+      expectPages(await pages(3), 3, portrait);
+      // 5 et 6 : deux colonnes, feuille à l'horizontale.
+      expectPages(await pages(6), 2, landscape);
+      expectPages(await pages(5, count: 10), 2, landscape);
+      // 7 et 8 : deux colonnes, feuille en hauteur.
+      expectPages(await pages(8), 1, portrait);
+      expectPages(await pages(8, count: 17), 3, portrait);
+      // Hors bornes : ramené entre 2 et 8.
+      expectPages(await pages(1), 4, portrait);
+      expectPages(await pages(12), 1, portrait);
+    });
+
+    test('disposition et QR pour chaque nombre par feuille', () {
+      final expected = {
+        2: (1, false, 186.0, 3.4),
+        3: (1, false, 186.0, 3.4),
+        4: (1, false, 139.8, 2.6),
+        5: (2, true, 123.2, 2.3),
+        6: (2, true, 123.2, 2.3),
+        7: (2, false, 89.0, 1.6),
+        8: (2, false, 89.0, 1.6),
+      };
+      for (final MapEntry(key: n, value: (columns, landscape, width, qr))
+          in expected.entries) {
+        final layout = sheetLayout(n);
+        expect(layout.columns, columns, reason: '$n');
+        expect(layout.landscape, landscape, reason: '$n');
+        expect(layout.rows, (n / columns).ceil(), reason: '$n');
+        expect(layout.widthMm, closeTo(width, 0.1), reason: '$n');
+        expect(sheetQrCm(n), closeTo(qr, 0.05), reason: '$n');
+        expect(sheetTicketWidthMm(n), layout.widthMm);
+      }
+      // Avertissement sous 2 cm (7 et 8), jamais de refus pour les thèmes.
+      expect(sheetQrCm(6), greaterThanOrEqualTo(sheetQrWarningCm));
+      expect(sheetQrCm(8), lessThan(sheetQrWarningCm));
+      expect(sheetQrCm(8), greaterThanOrEqualTo(sheetQrMinimumCm));
+      expect(clampTicketsPerSheet(1), 2);
+      expect(clampTicketsPerSheet(9), 8);
+    });
+
+    test('design importé : ses proportions décident de la planche', () {
+      // Ticket plus haut (1,6:1) : moins large à 4 par feuille.
+      const tall = (aspectRatio: 1.6, qrRatio: 0.12);
+      final four = sheetLayout(4, aspectRatio: tall.aspectRatio);
+      expect(four.widthMm, lessThan(sheetLayout(4).widthMm));
+      // Petit QR : refus à 8 par feuille, avertissement à 4.
+      expect(sheetQrCm(8, tall), lessThan(sheetQrMinimumCm));
+      expect(sheetQrCm(4, tall), greaterThanOrEqualTo(sheetQrMinimumCm));
+      // Proportions d'un mélange de modèles : les plus contraignantes.
+      const custom = CustomTemplate(
+        imagePath: 'p',
+        width: 1500,
+        height: 1000,
+        placement: QrPlacement(
+          qrX: 0.7,
+          qrY: 0.2,
+          qrSize: 0.4,
+          refX: 0.7,
+          refY: 0.8,
+        ),
+      );
+      final own = ticketSheetShape(const [custom]);
+      expect(own.aspectRatio, 1.5);
+      expect(own.qrRatio, closeTo(0.4 / 1.5, 1e-9));
+      final mixed = ticketSheetShape(const [BuiltinTemplate(1), custom]);
+      expect(mixed.aspectRatio, 1.5);
+      expect(mixed.qrRatio, closeTo(builtinQrRatio, 1e-9));
+      expect(ticketSheetShape(const []), builtinSheetShape);
     });
 
     test('un fond par catégorie, quel que soit le nombre de tickets', () async {

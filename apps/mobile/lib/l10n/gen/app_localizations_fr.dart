@@ -6807,7 +6807,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get printHint =>
-      'Traits de coupe entre les tickets. Imprimez à 100 %, sans ajuster à la page.';
+      'Traits de coupe autour des tickets. Imprimez à 100 %, sans ajuster à la page.';
 
   @override
   String get printGenerate => 'Générer le PDF';
@@ -12464,4 +12464,42 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get badgeErrorDesignResolution =>
       'Image trop petite pour une impression nette.';
+
+  @override
+  String printLayoutPortrait(int columns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      columns,
+      locale: localeName,
+      other: '$columns colonnes',
+      one: '1 colonne',
+    );
+    return '$_temp0, feuille en hauteur';
+  }
+
+  @override
+  String printLayoutLandscape(int columns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      columns,
+      locale: localeName,
+      other: '$columns colonnes',
+      one: '1 colonne',
+    );
+    return '$_temp0, feuille à l\'horizontale';
+  }
+
+  @override
+  String printQrWarning(double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return 'QR de $sizeString cm. Il reste lisible au scanner. Imprimez en qualité normale ou supérieure, sans mode économie d\'encre, et vérifiez la netteté du QR sur la première feuille.';
+  }
+
+  @override
+  String get printQrTooSmall =>
+      'QR trop petit pour ce design : choisissez moins de tickets par feuille.';
 }

@@ -6764,7 +6764,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printHint =>
-      'Cut lines between tickets. Print at 100%, without fit to page.';
+      'Cut marks around the tickets. Print at 100%, without fit to page.';
 
   @override
   String get printGenerate => 'Generate the PDF';
@@ -12373,4 +12373,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get badgeErrorDesignResolution =>
       'Image too small for sharp printing.';
+
+  @override
+  String printLayoutPortrait(int columns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      columns,
+      locale: localeName,
+      other: '$columns columns',
+      one: '1 column',
+    );
+    return '$_temp0, portrait sheet';
+  }
+
+  @override
+  String printLayoutLandscape(int columns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      columns,
+      locale: localeName,
+      other: '$columns columns',
+      one: '1 column',
+    );
+    return '$_temp0, landscape sheet';
+  }
+
+  @override
+  String printQrWarning(double size) {
+    final intl.NumberFormat sizeNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString cm QR code. It can still be scanned. Print at normal quality or better, without ink-saving mode, and check that the QR code is sharp on the first sheet.';
+  }
+
+  @override
+  String get printQrTooSmall =>
+      'QR code too small for this design: choose fewer tickets per sheet.';
 }

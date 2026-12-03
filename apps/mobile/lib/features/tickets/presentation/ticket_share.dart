@@ -3,13 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
 import 'package:ticketsur/features/ticket_send/application/send_providers.dart';
 import 'package:ticketsur/features/ticket_templates/application/template_providers.dart';
+import 'package:ticketsur/features/ticket_templates/domain/ticket_template.dart'
+    show TicketArt;
 import 'package:ticketsur/features/tickets/application/ticket_providers.dart';
 import 'package:ticketsur/features/tickets/domain/ticket.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
 /// Partage des tickets en PDF : un par page au format du modèle, ou
 /// planche A4 à imprimer et découper ([sheet], [perPage] tickets par
-/// feuille si précisé).
+/// feuille si précisé). [art] : modèles déjà chargés.
 Future<void> shareTicketsPdf(
   BuildContext context,
   WidgetRef ref, {
@@ -17,6 +19,7 @@ Future<void> shareTicketsPdf(
   required List<TicketSecret> tickets,
   bool sheet = false,
   int? perPage,
+  TicketArt? art,
 }) async {
   final l10n = context.l10n;
   final share = ref.read(shareFilesProvider);
@@ -27,6 +30,7 @@ Future<void> shareTicketsPdf(
     tickets: tickets,
     sheet: sheet,
     perPage: perPage,
+    art: art,
   );
   final invitations = tickets.every((t) => t.isInvitation);
   final name = sheet

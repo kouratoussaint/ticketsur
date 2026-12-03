@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ticketsur/design_system/components/cards.dart';
 import 'package:ticketsur/design_system/ticketsur_colors.dart';
 import 'package:ticketsur/design_system/tikeo_tints.dart';
 import 'package:ticketsur/design_system/tikeo_tokens.dart';
@@ -9,23 +10,31 @@ import 'package:ticketsur/l10n/l10n.dart';
 /// les tickets en pleine largeur pour les thèmes intégrés.
 const defaultTicketsPerSheet = 3;
 
-/// Feuille « Imprimer des tickets » (#4) : 1 à [maxTicketsPerSheet]
-/// tickets par feuille A4, aperçu, nombre de feuilles et taille du QR.
-/// Rend le nombre choisi, ou null si la feuille est fermée.
-Future<int?> showPrintSheet(BuildContext context, {required int count}) =>
-    showModalBottomSheet<int>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => PrintSheet(count: count),
-    );
+/// Feuille « Imprimer des tickets » (#4) : 2 à 8 tickets par feuille A4
+/// (décision du 2/12), disposition retenue (colonnes, orientation), aperçu,
+/// nombre de feuilles et taille du QR ; avertissement sous 2 cm, refus sous
+/// 1,2 cm. [shape] : proportions des modèles des tickets choisis. Rend le
+/// nombre choisi, ou null si la feuille est fermée.
+Future<int?> showPrintSheet(
+  BuildContext context, {
+  required int count,
+  TicketSheetShape? shape,
+}) => showModalBottomSheet<int>(
+  context: context,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (context) => PrintSheet(count: count, shape: shape),
+);
 
 class PrintSheet extends StatefulWidget {
-  const new({required this.count, super.key});
+  const new({required this.count, this.shape, super.key});
 
   /// Nombre de tickets à imprimer.
   final int count;
+
+  /// Proportions des modèles (thèmes intégrés par défaut).
+  final TicketSheetShape? shape;
 
   @override
   State<PrintSheet> createState() => _PrintSheetState();
@@ -38,8 +47,13 @@ class _PrintSheetState extends State<PrintSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final tints = context.tints;
+    final shape = widget.shape ?? builtinSheetShape;
+    final layout = sheetLayout(_perPage, aspectRatio: shape.aspectRatio);
     final sheets = (widget.count / _perPage).ceil();
-    final qrCm = sheetTicketWidthMm(_perPage) * builtinQrRatio / 10;
+    final qrCm = sheetQrCm(_perPage, shape);
+    final small = qrCm < sheetQrWarningCm;
+    final blocked = qrCm < sheetQrMinimumCm;
     return SafeArea(
       child: SingleChildScrollView(
         key: const Key('print-sheet'),
@@ -67,7 +81,7 @@ class _PrintSheetState extends State<PrintSheet> {
               key: const Key('print-per-page'),
               showSelectedIcon: false,
               segments: [
-                for (var n = 1; n <= maxTicketsPerSheet; n++)
+                for (var n = minTicketsPerSheet; n <= maxTicketsPerSheet; n++)
                   ButtonSegment(
                     value: n,
                     label: Text('$n', key: Key('print-per-page-$n')),
@@ -82,8 +96,12 @@ class _PrintSheetState extends State<PrintSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  width: 132,
-                  child: _A4Preview(perPage: _perPage, count: widget.count),
+                  width: layout.landscape ? 150 : 120,
+                  child: _A4Preview(
+                    layout: layout,
+                    shape: shape,
+                    count: widget.count < _perPage ? widget.count : _perPage,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -97,9 +115,20 @@ class _PrintSheetState extends State<PrintSheet> {
                       ),
                       const SizedBox(height: 12),
                       _Fact(
+                        key: const Key('print-layout'),
+                        icon: layout.landscape
+                            ? Icons.crop_landscape_rounded
+                            : Icons.crop_portrait_rounded,
+                        label: layout.landscape
+                            ? l10n.printLayoutLandscape(layout.columns)
+                            : l10n.printLayoutPortrait(layout.columns),
+                      ),
+                      const SizedBox(height: 12),
+                      _Fact(
                         key: const Key('print-qr'),
                         icon: Icons.qr_code_2_rounded,
                         label: l10n.printQrSize(qrCm),
+                        tint: small ? tints.amber : null,
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -113,10 +142,25 @@ class _PrintSheetState extends State<PrintSheet> {
                 ),
               ],
             ),
+            if (small) ...[
+              const SizedBox(height: TikeoSizes.cardGap),
+              TintedBanner(
+                key: Key(blocked ? 'print-qr-too-small' : 'print-qr-warning'),
+                tint: blocked ? tints.red : tints.amber,
+                icon: blocked
+                    ? Icons.block_rounded
+                    : Icons.warning_amber_rounded,
+                title: blocked
+                    ? l10n.printQrTooSmall
+                    : l10n.printQrWarning(qrCm),
+              ),
+            ],
             const SizedBox(height: TikeoSizes.sectionGap),
             FilledButton.icon(
               key: const Key('print-generate'),
-              onPressed: () => Navigator.of(context).pop(_perPage),
+              onPressed: blocked
+                  ? null
+                  : () => Navigator.of(context).pop(_perPage),
               icon: const Icon(Icons.picture_as_pdf_rounded),
               label: Text(l10n.printGenerate),
             ),
@@ -128,31 +172,34 @@ class _PrintSheetState extends State<PrintSheet> {
 }
 
 class _Fact extends StatelessWidget {
-  const new({required this.icon, required this.label, super.key});
+  const new({required this.icon, required this.label, this.tint, super.key});
 
   final IconData icon;
   final String label;
 
+  /// Teinte d'alerte (QR petit) ; bleu sinon.
+  final TikeoTint? tint;
+
   @override
   Widget build(BuildContext context) {
-    final tints = context.tints;
+    final tint = this.tint ?? context.tints.blue;
     return Row(
       children: [
         Container(
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: tints.blue.background,
+            color: tint.background,
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 20, color: tints.blue.icon),
+          child: Icon(icon, size: 20, color: tint.icon),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+                ?.copyWith(fontWeight: FontWeight.w600, color: this.tint?.text),
           ),
         ),
       ],
@@ -160,30 +207,47 @@ class _Fact extends StatelessWidget {
   }
 }
 
-/// Aperçu à l'échelle de la première feuille A4.
+/// Aperçu à l'échelle de la première feuille A4, dans la disposition
+/// retenue (colonnes, orientation).
 class _A4Preview extends StatelessWidget {
-  const new({required this.perPage, required this.count});
+  const new({required this.layout, required this.shape, required this.count});
 
-  final int perPage;
+  final SheetLayout layout;
+  final TicketSheetShape shape;
+
+  /// Tickets sur la première feuille.
   final int count;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final onPage = count < perPage ? count : perPage;
+    final pageWidth = layout.landscape ? 297.0 : 210.0;
+    final pageHeight = layout.landscape ? 210.0 : 297.0;
     return AspectRatio(
-      aspectRatio: 210 / 297,
+      aspectRatio: pageWidth / pageHeight,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final scale = constraints.maxWidth / 210;
-          final width = sheetTicketWidthMm(perPage) * scale;
-          final height = width / builtinTicketAspect;
-          final qr = width * builtinQrRatio;
-          Widget cut() => SizedBox(
-            height: 8 * scale,
-            child: Center(
-              child: Container(height: 0.6, color: const Color(0xFF9CA3AF)),
+          final scale = constraints.maxWidth / pageWidth;
+          final width = layout.widthMm * scale;
+          final height = width / shape.aspectRatio;
+          final qr = width * shape.qrRatio;
+          final gap = 8 * scale;
+          const line = Color(0xFF9CA3AF);
+          Widget ticket() => Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              // Papier blanc dans les deux thèmes : ticket sombre.
+              color: TicketSurColors.navy,
+              borderRadius: BorderRadius.circular(2),
             ),
+            alignment: Alignment.centerRight,
+            padding: EdgeInsets.only(right: width * 0.06),
+            child: Container(width: qr, height: qr, color: Colors.white),
+          );
+          Widget cut() => SizedBox(
+            height: gap,
+            child: Center(child: Container(height: 0.6, color: line)),
           );
           return DecoratedBox(
             key: const Key('print-preview'),
@@ -198,22 +262,25 @@ class _A4Preview extends StatelessWidget {
               child: Column(
                 children: [
                   cut(),
-                  for (var i = 0; i < onPage; i++) ...[
-                    Container(
-                      width: width,
-                      height: height,
-                      decoration: BoxDecoration(
-                        // Papier blanc dans les deux thèmes : ticket sombre.
-                        color: TicketSurColors.navy,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                      alignment: Alignment.centerRight,
-                      padding: EdgeInsets.only(right: width * 0.06),
-                      child: Container(
-                        width: qr,
-                        height: qr,
-                        color: Colors.white,
-                      ),
+                  for (var r = 0; r < count; r += layout.columns) ...[
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ticket(),
+                        if (layout.columns == 2) ...[
+                          SizedBox(
+                            width: gap,
+                            height: height,
+                            child: Center(
+                              child: Container(width: 0.6, color: line),
+                            ),
+                          ),
+                          if (r + 1 < count)
+                            ticket()
+                          else
+                            SizedBox(width: width),
+                        ],
+                      ],
                     ),
                     cut(),
                   ],

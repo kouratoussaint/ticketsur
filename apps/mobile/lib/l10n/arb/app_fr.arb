@@ -3885,7 +3885,7 @@
       }
     }
   },
-  "printHint": "Traits de coupe entre les tickets. Imprimez à 100 %, sans ajuster à la page.",
+  "printHint": "Traits de coupe autour des tickets. Imprimez à 100 %, sans ajuster à la page.",
   "printGenerate": "Générer le PDF",
   "auditInvitationCodeRevealed": "Code d'invitation affiché",
   "profileActiveOrgTitle": "Structure active",
@@ -6923,5 +6923,34 @@
   "badgeElementLogo": "Logo",
   "badgeElementQr": "QR",
   "badgeCustomResizeHandle": "Redimensionner",
-  "badgeErrorDesignResolution": "Image trop petite pour une impression nette."
+  "badgeErrorDesignResolution": "Image trop petite pour une impression nette.",
+  "printLayoutPortrait": "{columns, plural, =1{1 colonne} other{{columns} colonnes}}, feuille en hauteur",
+  "@printLayoutPortrait": {
+    "placeholders": {
+      "columns": {
+        "type": "int"
+      }
+    }
+  },
+  "printLayoutLandscape": "{columns, plural, =1{1 colonne} other{{columns} colonnes}}, feuille à l'horizontale",
+  "@printLayoutLandscape": {
+    "placeholders": {
+      "columns": {
+        "type": "int"
+      }
+    }
+  },
+  "printQrWarning": "QR de {size} cm. Il reste lisible au scanner. Imprimez en qualité normale ou supérieure, sans mode économie d'encre, et vérifiez la netteté du QR sur la première feuille.",
+  "@printQrWarning": {
+    "placeholders": {
+      "size": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "printQrTooSmall": "QR trop petit pour ce design : choisissez moins de tickets par feuille."
 }

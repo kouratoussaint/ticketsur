@@ -1858,7 +1858,7 @@
   "printPerPage": "Tickets per A4 sheet",
   "printSheets": "{count, plural, =1{1 sheet} other{{count} sheets}}",
   "printQrSize": "QR about {size} cm",
-  "printHint": "Cut lines between tickets. Print at 100%, without fit to page.",
+  "printHint": "Cut marks around the tickets. Print at 100%, without fit to page.",
   "printGenerate": "Generate the PDF",
   "auditInvitationCodeRevealed": "Invitation code shown",
   "profileActiveOrgTitle": "Active organization",
@@ -3102,5 +3102,9 @@
   "badgeElementLogo": "Logo",
   "badgeElementQr": "QR code",
   "badgeCustomResizeHandle": "Resize",
-  "badgeErrorDesignResolution": "Image too small for sharp printing."
+  "badgeErrorDesignResolution": "Image too small for sharp printing.",
+  "printLayoutPortrait": "{columns, plural, =1{1 column} other{{columns} columns}}, portrait sheet",
+  "printLayoutLandscape": "{columns, plural, =1{1 column} other{{columns} columns}}, landscape sheet",
+  "printQrWarning": "{size} cm QR code. It can still be scanned. Print at normal quality or better, without ink-saving mode, and check that the QR code is sharp on the first sheet.",
+  "printQrTooSmall": "QR code too small for this design: choose fewer tickets per sheet."
 }
