@@ -251,6 +251,7 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
         shape: ticketSheetShape([
           for (final id in ids) art.templateOfTicket(id),
         ]),
+        cards: ids.where((id) => art!.templateOfTicket(id).format.card).length,
       );
       if (perPage == null || !mounted) return;
     }

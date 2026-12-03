@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0073)
+- **Modèles d'invitation** : une catégorie d'invitations a désormais ses propres cartons — 8 modèles (Élégance, Nuit étoilée, Gala noir et or, Faso Dan Fani, Floral, Moderne, Officiel, Photo), chacun en carte A6 paysage, carte A6 portrait ou bande comme un ticket. Le nom de l'invité s'écrit dans la police du modèle, et les informations affichées sont respectées. Les cartes s'impriment à taille réelle, 4 par feuille A4, avec des repères de coupe ; une sélection qui mêle tickets et cartes donne à chaque format ses pages. Les 12 thèmes de tickets restent disponibles par « Utiliser un thème de ticket ». Migration 7800.
+
 ### Ajouté (ADR 0072)
 - **Informations affichées** : dans « Modèles et designs », choisissez ce qui apparaît sur les tickets et sur les invitations (photo, accroche, date, lieu, catégorie, prix, titulaire, logo et nom de la structure, numéro, référence, « Strictement personnel », mention libre ; pour les invitations, formule d'invitation et nombre d'entrées), pour tout l'événement ou pour une catégorie, avec l'aperçu en direct. Le ticket se réorganise sans laisser de trou, dans l'aperçu, l'image envoyée, le PDF et « Mon ticket ». Migration 7700.
 

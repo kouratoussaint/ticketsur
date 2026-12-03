@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -69,6 +70,80 @@ const double _pageWidth = 180 * PdfPageFormat.mm;
 
 PdfColor _pdfColor(int argb) => PdfColor.fromInt(argb);
 
+/// Polices des modèles d'invitation dans le PDF (ADR 0073) : Playfair
+/// Display, Yellowtail et Bebas Neue, intégrées au document. Nunito et
+/// Inter (polices variables) deviennent Helvetica.
+final class InvitationPdfFonts {
+  const new({
+    required this.serif,
+    required this.serifBold,
+    required this.serifItalic,
+    required this.script,
+    required this.condensed,
+  });
+
+  final pw.Font serif;
+  final pw.Font serifBold;
+  final pw.Font serifItalic;
+  final pw.Font script;
+  final pw.Font condensed;
+
+  pw.Font of(InvitationFont font) => switch (font) {
+    InvitationFont.serif => serif,
+    InvitationFont.serifBold => serifBold,
+    InvitationFont.serifItalic => serifItalic,
+    InvitationFont.script => script,
+    InvitationFont.condensed => condensed,
+    InvitationFont.rounded ||
+    InvitationFont.sansBold => pw.Font.helveticaBold(),
+    InvitationFont.sans => pw.Font.helvetica(),
+  };
+}
+
+/// Police standard qui remplace [font] quand les polices des invitations
+/// ne sont pas chargées.
+pw.Font _standardFont(InvitationFont font) => switch (font) {
+  InvitationFont.serifBold ||
+  InvitationFont.rounded ||
+  InvitationFont.sansBold ||
+  InvitationFont.condensed => pw.Font.helveticaBold(),
+  InvitationFont.serifItalic ||
+  InvitationFont.script => pw.Font.helveticaOblique(),
+  InvitationFont.serif || InvitationFont.sans => pw.Font.helvetica(),
+};
+
+/// Charge les polices des invitations depuis les ressources de l'app ;
+/// `null` si l'une manque (le PDF utilise alors Helvetica).
+Future<InvitationPdfFonts?> loadInvitationPdfFonts() async {
+  Future<pw.Font> ttf(String file) async =>
+      pw.Font.ttf(await rootBundle.load('assets/fonts/$file'));
+  try {
+    return InvitationPdfFonts(
+      serif: await ttf('PlayfairDisplay-Regular.ttf'),
+      serifBold: await ttf('PlayfairDisplay-Bold.ttf'),
+      serifItalic: await ttf('PlayfairDisplay-Italic.ttf'),
+      script: await ttf('Yellowtail-Regular.ttf'),
+      condensed: await ttf('BebasNeue-Regular.ttf'),
+    );
+  } on Object {
+    return null;
+  }
+}
+
+/// Page d'un ticket seul : 18 cm de large pour une bande, taille réelle
+/// pour une carte A6.
+PdfPageFormat _singlePageFormat(TicketTemplate template) {
+  final format = template.format;
+  if (format.cardWidthMm case final widthMm?) {
+    final width = widthMm * PdfPageFormat.mm;
+    return PdfPageFormat(width, width / format.size.aspectRatio);
+  }
+  return PdfPageFormat(
+    _pageWidth,
+    _pageWidth / TicketGeometry.of(template).size.aspectRatio,
+  );
+}
+
 /// Un ticket par page, au format du modèle de sa catégorie (ADR 0022).
 ///
 /// [backgrounds] : fond de chaque catégorie ([ticketBackgroundKey]), rendu
@@ -84,6 +159,8 @@ Future<Uint8List> buildTicketsPdf({
   Map<String, Uint8List> backgrounds = const {},
   String Function(String number) numberText = _frenchNumber,
   String Function(String name) holderText = _frenchHolder,
+  String guestLabel = _frenchGuestLabel,
+  InvitationPdfFonts? fonts,
 }) async {
   final doc = pw.Document(
     title: pdfSafe('Tickets - ${event.title}'),
@@ -101,15 +178,16 @@ Future<Uint8List> buildTicketsPdf({
     },
     numberText: numberText,
     holderText: holderText,
+    guestLabel: guestLabel,
+    fonts: fonts,
   );
   for (final ticket in tickets) {
-    final template = resolved.templateOf(ticket);
-    final height = _pageWidth / TicketGeometry.of(template).size.aspectRatio;
+    final page = _singlePageFormat(resolved.templateOf(ticket));
     doc.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat(_pageWidth, height),
+        pageFormat: page,
         margin: pw.EdgeInsets.zero,
-        build: (context) => _ticketArt(resolved, ticket, _pageWidth),
+        build: (context) => _ticketArt(resolved, ticket, page.width),
       ),
     );
   }
@@ -125,6 +203,8 @@ final class _Resolved {
     required this.images,
     required this.numberText,
     required this.holderText,
+    required this.guestLabel,
+    required this.fonts,
   }) : dates = pdfSafe(pdfEventDates(event)),
        fallback = BuiltinTemplate(defaultThemeFor(event.kind));
 
@@ -134,6 +214,10 @@ final class _Resolved {
   final Map<String, pw.ImageProvider> images;
   final String Function(String number) numberText;
   final String Function(String name) holderText;
+
+  /// « À l'attention de » (invitations).
+  final String guestLabel;
+  final InvitationPdfFonts? fonts;
   final String dates;
   final TicketTemplate fallback;
 
@@ -303,7 +387,17 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
               ),
             ),
           ),
-        if (template is! CustomTemplate) ...[
+        if (template is InvitationTemplate)
+          ..._invitationOverlay(
+            r,
+            InvitationLayout.of(template),
+            template.style,
+            scale: scale,
+            number: number,
+            reference: reference,
+            holder: holder,
+          ),
+        if (template is BuiltinTemplate) ...[
           if (number != null)
             pw.Positioned(
               left: TicketGeometry.stubLeft * scale,
@@ -400,7 +494,11 @@ TicketSheetShape get builtinSheetShape =>
 
 /// Proportions d'une planche de tickets aux modèles [templates].
 TicketSheetShape ticketSheetShape(Iterable<TicketTemplate> templates) {
-  final geometries = [for (final t in templates) TicketGeometry.of(t)];
+  // Les cartes d'invitation A6 sont imprimées à part (4 par feuille).
+  final geometries = [
+    for (final t in templates)
+      if (!t.format.card) TicketGeometry.of(t),
+  ];
   if (geometries.isEmpty) return builtinSheetShape;
   return (
     aspectRatio: geometries.map((g) => g.size.aspectRatio).reduce(math.min),
@@ -471,6 +569,10 @@ double sheetQrCm(int perPage, [TicketSheetShape? shape]) {
 /// [perPage] (ramené entre 2 et 8), ce nombre par feuille selon
 /// [sheetLayout] : une ou deux colonnes, feuille en hauteur ou à
 /// l'horizontale.
+///
+/// Les cartes d'invitation A6 (ADR 0073) sont imprimées à taille réelle,
+/// 4 par feuille, sur leurs propres pages : chaque format a ses pages, dans
+/// l'ordre où il apparaît dans la sélection.
 Future<Uint8List> buildTicketsSheetPdf({
   required TicketEvent event,
   required List<TicketSecret> tickets,
@@ -480,6 +582,8 @@ Future<Uint8List> buildTicketsSheetPdf({
   Map<String, Uint8List> backgrounds = const {},
   String Function(String number) numberText = _frenchNumber,
   String Function(String name) holderText = _frenchHolder,
+  String guestLabel = _frenchGuestLabel,
+  InvitationPdfFonts? fonts,
   int? perPage,
 }) async {
   final doc = pw.Document(
@@ -497,60 +601,91 @@ Future<Uint8List> buildTicketsSheetPdf({
     },
     numberText: numberText,
     holderText: holderText,
+    guestLabel: guestLabel,
+    fonts: fonts,
   );
+  final byFormat = <TicketFormat, List<TicketSecret>>{};
+  for (final ticket in tickets) {
+    (byFormat[resolved.templateOf(ticket).format] ??= []).add(ticket);
+  }
+  for (final MapEntry(key: format, value: group) in byFormat.entries) {
+    if (format.card) {
+      _addCardPages(doc, resolved, group, format);
+    } else if (perPage != null) {
+      _addBandPages(doc, resolved, group, perPage);
+    } else {
+      _addStackedPages(doc, resolved, group);
+    }
+  }
+  return await doc.save();
+}
+
+/// Bandes à [perPage] par feuille (2 à 8), selon [sheetLayout].
+void _addBandPages(
+  pw.Document doc,
+  _Resolved resolved,
+  List<TicketSecret> tickets,
+  int perPage,
+) {
   const margin = _sheetMarginMm * PdfPageFormat.mm;
   const gap = _sheetGapMm * PdfPageFormat.mm;
-  if (perPage != null) {
-    final shape = ticketSheetShape([
-      for (final t in tickets) resolved.templateOf(t),
-    ]);
-    final layout = sheetLayout(perPage, aspectRatio: shape.aspectRatio);
-    final n = clampTicketsPerSheet(perPage);
-    final width = layout.widthMm * PdfPageFormat.mm;
-    double heightOf(TicketSecret t) =>
-        width / TicketGeometry.of(resolved.templateOf(t)).size.aspectRatio;
-    for (var i = 0; i < tickets.length; i += n) {
-      final group = tickets.sublist(i, math.min(i + n, tickets.length));
-      final rows = [
-        for (var r = 0; r < group.length; r += layout.columns)
-          group.sublist(r, math.min(r + layout.columns, group.length)),
-      ];
-      doc.addPage(
-        pw.Page(
-          pageFormat: layout.landscape
-              ? PdfPageFormat.a4.landscape
-              : PdfPageFormat.a4,
-          margin: const pw.EdgeInsets.all(margin),
-          build: (context) => pw.Column(
-            children: [
+  final shape = ticketSheetShape([
+    for (final t in tickets) resolved.templateOf(t),
+  ]);
+  final layout = sheetLayout(perPage, aspectRatio: shape.aspectRatio);
+  final n = clampTicketsPerSheet(perPage);
+  final width = layout.widthMm * PdfPageFormat.mm;
+  double heightOf(TicketSecret t) =>
+      width / TicketGeometry.of(resolved.templateOf(t)).size.aspectRatio;
+  for (var i = 0; i < tickets.length; i += n) {
+    final group = tickets.sublist(i, math.min(i + n, tickets.length));
+    final rows = [
+      for (var r = 0; r < group.length; r += layout.columns)
+        group.sublist(r, math.min(r + layout.columns, group.length)),
+    ];
+    doc.addPage(
+      pw.Page(
+        pageFormat: layout.landscape
+            ? PdfPageFormat.a4.landscape
+            : PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(margin),
+        build: (context) => pw.Column(
+          children: [
+            _cutLine(gap),
+            for (final row in rows) ...[
+              if (layout.columns == 1)
+                _ticketArt(resolved, row.single, width)
+              else
+                pw.Row(
+                  mainAxisSize: pw.MainAxisSize.min,
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    _ticketArt(resolved, row.first, width),
+                    // Trait de coupe entre les deux colonnes.
+                    _verticalCutLine(gap, row.map(heightOf).reduce(math.max)),
+                    if (row.length > 1)
+                      _ticketArt(resolved, row[1], width)
+                    else
+                      pw.SizedBox(width: width),
+                  ],
+                ),
               _cutLine(gap),
-              for (final row in rows) ...[
-                if (layout.columns == 1)
-                  _ticketArt(resolved, row.single, width)
-                else
-                  pw.Row(
-                    mainAxisSize: pw.MainAxisSize.min,
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
-                    children: [
-                      _ticketArt(resolved, row.first, width),
-                      // Trait de coupe entre les deux colonnes.
-                      _verticalCutLine(gap, row.map(heightOf).reduce(math.max)),
-                      if (row.length > 1)
-                        _ticketArt(resolved, row[1], width)
-                      else
-                        pw.SizedBox(width: width),
-                    ],
-                  ),
-                _cutLine(gap),
-              ],
             ],
-          ),
+          ],
         ),
-      );
-    }
-    return await doc.save();
+      ),
+    );
   }
-  const page = PdfPageFormat.a4;
+}
+
+/// Bandes les unes sous les autres, en pleine largeur.
+void _addStackedPages(
+  pw.Document doc,
+  _Resolved resolved,
+  List<TicketSecret> tickets,
+) {
+  const margin = _sheetMarginMm * PdfPageFormat.mm;
+  const gap = _sheetGapMm * PdfPageFormat.mm;
   const usable = (297 - 2 * _sheetMarginMm) * PdfPageFormat.mm;
   const width = _sheetMaxWidthMm * PdfPageFormat.mm;
   // Répartition par page : chaque ticket entre deux traits de coupe.
@@ -572,7 +707,7 @@ Future<Uint8List> buildTicketsSheetPdf({
   for (final group in pages) {
     doc.addPage(
       pw.Page(
-        pageFormat: page,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(margin),
         build: (context) => pw.Column(
           children: [
@@ -586,7 +721,60 @@ Future<Uint8List> buildTicketsSheetPdf({
       ),
     );
   }
-  return await doc.save();
+}
+
+/// Nombre de cartes d'invitation A6 par feuille A4.
+const int cardsPerSheet = 4;
+
+/// Cartes A6 à taille réelle, 4 par feuille A4 (à l'horizontale pour les
+/// cartes paysage), jointives, avec des repères de coupe au bord de la
+/// feuille. Les cartes gardent une zone de sécurité de 5 mm.
+void _addCardPages(
+  pw.Document doc,
+  _Resolved resolved,
+  List<TicketSecret> cards,
+  TicketFormat format,
+) {
+  final landscape = format == TicketFormat.cardLandscape;
+  final page = landscape ? PdfPageFormat.a4.landscape : PdfPageFormat.a4;
+  final cardWidth = format.cardWidthMm! * PdfPageFormat.mm;
+  final cardHeight = cardWidth / format.size.aspectRatio;
+  final left = (page.width - 2 * cardWidth) / 2;
+  final top = (page.height - 2 * cardHeight) / 2;
+  const mark = 8 * PdfPageFormat.mm;
+  final markColor = _pdfColor(0xFF9CA3AF);
+  pw.Widget line(double x, double y, double w, double h) => pw.Positioned(
+    left: x,
+    top: y,
+    child: pw.Container(width: w, height: h, color: markColor),
+  );
+  for (var i = 0; i < cards.length; i += cardsPerSheet) {
+    final group = cards.sublist(i, math.min(i + cardsPerSheet, cards.length));
+    final cutX = left + cardWidth;
+    final cutY = top + cardHeight;
+    doc.addPage(
+      pw.Page(
+        pageFormat: page,
+        margin: pw.EdgeInsets.zero,
+        build: (context) => pw.Stack(
+          children: [
+            pw.SizedBox(width: page.width, height: page.height),
+            for (final (index, card) in group.indexed)
+              pw.Positioned(
+                left: left + (index % 2) * cardWidth,
+                top: top + (index ~/ 2) * cardHeight,
+                child: _ticketArt(resolved, card, cardWidth),
+              ),
+            // Repères de coupe : milieu de la feuille, sur les quatre bords.
+            line(cutX - 0.3, 0, 0.6, mark),
+            line(cutX - 0.3, page.height - mark, 0.6, mark),
+            line(0, cutY - 0.3, mark, 0.6),
+            line(page.width - mark, cutY - 0.3, mark, 0.6),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Trait de coupe vertical en pointillés, entre deux colonnes.
@@ -620,6 +808,122 @@ String _frenchNumber(String number) => 'N° $number';
 
 String _frenchHolder(String name) => 'Titulaire : $name';
 
+const _frenchGuestLabel = "À l'attention de";
+
+/// Texte d'une invitation posé dans son cadre ([InvitationText]), réduit
+/// s'il est trop long, comme à l'écran.
+pw.Widget _invitationText(
+  _Resolved r,
+  InvitationText slot,
+  String text, {
+  required double scale,
+}) {
+  final font = r.fonts?.of(slot.font) ?? _standardFont(slot.font);
+  final alignment = slot.centered
+      ? pw.Alignment.center
+      : pw.Alignment.centerLeft;
+  return pw.Positioned(
+    left: slot.rect.left * scale,
+    top: slot.rect.top * scale,
+    child: pw.SizedBox(
+      width: slot.rect.width * scale,
+      height: slot.rect.height * scale,
+      child: pw.Align(
+        alignment: alignment,
+        child: pw.FittedBox(
+          fit: pw.BoxFit.scaleDown,
+          alignment: alignment,
+          child: pw.Text(
+            pdfSafe(text),
+            maxLines: 1,
+            style: pw.TextStyle(
+              font: font,
+              fontSize: slot.size * scale,
+              color: _pdfColor(slot.color.toARGB32()),
+              letterSpacing: slot.letterSpacing * scale,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Numéro, référence et invité d'une invitation (ADR 0073), aux places
+/// de [InvitationLayout] ; le QR est posé à part.
+List<pw.Widget> _invitationOverlay(
+  _Resolved r,
+  InvitationLayout layout,
+  InvitationDesign design, {
+  required double scale,
+  required int? number,
+  required String? reference,
+  required String? holder,
+}) {
+  final name = holder?.trim();
+  return [
+    if (number != null)
+      _invitationText(
+        r,
+        layout.number,
+        r.numberText(formatTicketNumber(number)),
+        scale: scale,
+      ),
+    if (reference != null)
+      _invitationText(r, layout.reference, reference, scale: scale),
+    if (name != null && name.isNotEmpty) ...[
+      if (layout.guestPanel case final panel?) ...[
+        pw.Positioned(
+          left: panel.left * scale,
+          top: panel.top * scale,
+          child: pw.Opacity(
+            opacity: 0.10,
+            child: pw.Container(
+              width: panel.width * scale,
+              height: panel.height * scale,
+              decoration: pw.BoxDecoration(
+                color: PdfColors.white,
+                borderRadius: pw.BorderRadius.all(
+                  pw.Radius.circular(18 * scale),
+                ),
+              ),
+            ),
+          ),
+        ),
+        pw.Positioned(
+          left: panel.left * scale,
+          top: panel.top * scale,
+          child: pw.Opacity(
+            opacity: 0.22,
+            child: pw.Container(
+              width: panel.width * scale,
+              height: panel.height * scale,
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.white, width: scale),
+                borderRadius: pw.BorderRadius.all(
+                  pw.Radius.circular(18 * scale),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+      _invitationText(r, layout.guestLabel, r.guestLabel, scale: scale),
+      _invitationText(r, layout.guestName, name, scale: scale),
+      if (layout.guestUnderline case final line?)
+        pw.Positioned(
+          left: line.left * scale,
+          top: line.top * scale,
+          child: pw.Container(
+            width: line.width * scale,
+            height: line.height * scale,
+            color: _pdfColor(design.guestUnderline!.toARGB32()),
+          ),
+        ),
+    ],
+  ];
+}
+
 /// Fond simple, sans image : couleurs du thème, titre, dates, talon blanc.
 List<pw.Widget> _fallbackBackground(
   TicketTemplate template, {
@@ -631,6 +935,57 @@ List<pw.Widget> _fallbackBackground(
   required String categoryName,
   required pw.ImageProvider? mark,
 }) {
+  if (template case InvitationTemplate(:final style)) {
+    final ink = _pdfColor(style.ink.toARGB32());
+    final layout = InvitationLayout.of(template);
+    return [
+      pw.Positioned(
+        left: 0,
+        top: 0,
+        child: pw.Container(
+          width: width,
+          height: height,
+          color: _pdfColor(style.background.toARGB32()),
+        ),
+      ),
+      pw.Positioned(
+        left: layout.contentLeft * scale,
+        top: layout.headlineTop * scale,
+        child: pw.SizedBox(
+          width: layout.contentWidth * scale,
+          child: pw.Text(
+            pdfSafe(event.title),
+            maxLines: 3,
+            style: pw.TextStyle(
+              fontSize: 48 * scale,
+              fontWeight: pw.FontWeight.bold,
+              color: _pdfColor(style.titleColor.toARGB32()),
+            ),
+          ),
+        ),
+      ),
+      pw.Positioned(
+        left: layout.contentLeft * scale,
+        top: layout.infoTop * scale,
+        child: pw.SizedBox(
+          width: layout.contentWidth * scale,
+          child: pw.Text(
+            dates,
+            style: pw.TextStyle(fontSize: 18 * scale, color: ink),
+          ),
+        ),
+      ),
+      pw.Positioned(
+        left: layout.qrCard.left * scale,
+        top: layout.qrCard.top * scale,
+        child: pw.Container(
+          width: layout.qrCard.width * scale,
+          height: layout.qrCard.height * scale,
+          color: PdfColors.white,
+        ),
+      ),
+    ];
+  }
   if (template is! BuiltinTemplate) {
     return [
       pw.Positioned(

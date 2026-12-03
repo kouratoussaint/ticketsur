@@ -73,6 +73,7 @@ begin;
 \ir ../sql/99_notification_center.sql
 \ir ../sql/99_access_badges.sql
 \ir ../sql/99_ticket_fields.sql
+\ir ../sql/99_invitation_templates.sql
 \ir ../sql/99_safeupdate.sql
 rollback;
 

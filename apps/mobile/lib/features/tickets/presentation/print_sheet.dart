@@ -13,25 +13,30 @@ const defaultTicketsPerSheet = 3;
 /// Feuille « Imprimer des tickets » (#4) : 2 à 8 tickets par feuille A4
 /// (décision du 2/12), disposition retenue (colonnes, orientation), aperçu,
 /// nombre de feuilles et taille du QR ; avertissement sous 2 cm, refus sous
-/// 1,2 cm. [shape] : proportions des modèles des tickets choisis. Rend le
-/// nombre choisi, ou null si la feuille est fermée.
+/// 1,2 cm. [shape] : proportions des modèles des tickets choisis. [cards] :
+/// cartes d'invitation A6 parmi eux, imprimées à part, 4 par feuille
+/// (ADR 0073). Rend le nombre choisi, ou null si la feuille est fermée.
 Future<int?> showPrintSheet(
   BuildContext context, {
   required int count,
   TicketSheetShape? shape,
+  int cards = 0,
 }) => showModalBottomSheet<int>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (context) => PrintSheet(count: count, shape: shape),
+  builder: (context) => PrintSheet(count: count, shape: shape, cards: cards),
 );
 
 class PrintSheet extends StatefulWidget {
-  const new({required this.count, this.shape, super.key});
+  const new({required this.count, this.shape, this.cards = 0, super.key});
 
   /// Nombre de tickets à imprimer.
   final int count;
+
+  /// Cartes d'invitation A6 parmi eux (4 par feuille, à part).
+  final int cards;
 
   /// Proportions des modèles (thèmes intégrés par défaut).
   final TicketSheetShape? shape;
@@ -49,11 +54,15 @@ class _PrintSheetState extends State<PrintSheet> {
     final theme = Theme.of(context);
     final tints = context.tints;
     final shape = widget.shape ?? builtinSheetShape;
+    final cards = widget.cards.clamp(0, widget.count);
+    final bands = widget.count - cards;
+    final cardSheets = (cards / cardsPerSheet).ceil();
     final layout = sheetLayout(_perPage, aspectRatio: shape.aspectRatio);
-    final sheets = (widget.count / _perPage).ceil();
+    final sheets = (bands / _perPage).ceil() + cardSheets;
     final qrCm = sheetQrCm(_perPage, shape);
-    final small = qrCm < sheetQrWarningCm;
-    final blocked = qrCm < sheetQrMinimumCm;
+    final small = bands > 0 && qrCm < sheetQrWarningCm;
+    final blocked = bands > 0 && qrCm < sheetQrMinimumCm;
+    if (bands == 0) return _cardsOnly(context, cards, cardSheets);
     return SafeArea(
       child: SingleChildScrollView(
         key: const Key('print-sheet'),
@@ -100,7 +109,7 @@ class _PrintSheetState extends State<PrintSheet> {
                   child: _A4Preview(
                     layout: layout,
                     shape: shape,
-                    count: widget.count < _perPage ? widget.count : _perPage,
+                    count: bands < _perPage ? bands : _perPage,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -142,6 +151,15 @@ class _PrintSheetState extends State<PrintSheet> {
                 ),
               ],
             ),
+            if (cards > 0) ...[
+              const SizedBox(height: TikeoSizes.cardGap),
+              TintedBanner(
+                key: const Key('print-cards-apart'),
+                tint: tints.blue,
+                icon: Icons.style_rounded,
+                title: l10n.printCardsApart(cards),
+              ),
+            ],
             if (small) ...[
               const SizedBox(height: TikeoSizes.cardGap),
               TintedBanner(
@@ -161,6 +179,52 @@ class _PrintSheetState extends State<PrintSheet> {
               onPressed: blocked
                   ? null
                   : () => Navigator.of(context).pop(_perPage),
+              icon: const Icon(Icons.picture_as_pdf_rounded),
+              label: Text(l10n.printGenerate),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+extension on _PrintSheetState {
+  /// Seulement des cartes d'invitation A6 : 4 par feuille, sans choix.
+  Widget _cardsOnly(BuildContext context, int cards, int sheets) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        key: const Key('print-sheet'),
+        padding: const EdgeInsets.fromLTRB(
+          TikeoSizes.screenMargin,
+          0,
+          TikeoSizes.screenMargin,
+          TikeoSizes.screenMargin,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.printTitle, style: theme.textTheme.titleLarge),
+            const SizedBox(height: TikeoSizes.cardGap),
+            TintedBanner(
+              key: const Key('print-cards-only'),
+              tint: context.tints.blue,
+              icon: Icons.style_rounded,
+              title: l10n.printCardsOnly(cards, sheets),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.printCardsHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: TikeoSizes.sectionGap),
+            FilledButton.icon(
+              key: const Key('print-generate'),
+              onPressed: () => Navigator.of(context).pop(cardsPerSheet),
               icon: const Icon(Icons.picture_as_pdf_rounded),
               label: Text(l10n.printGenerate),
             ),

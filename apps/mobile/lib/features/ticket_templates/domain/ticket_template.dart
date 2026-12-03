@@ -8,10 +8,75 @@ import 'package:ticketsur/features/ticket_templates/domain/ticket_theme.dart';
 
 export 'package:ticketsur/features/ticket_templates/domain/ticket_fields.dart';
 
+part 'invitation_layout.dart';
+
 /// Modèle visuel d'une catégorie de tickets (ADR 0022). Ce n'est qu'un fond :
 /// le QR, son format et la validation à la porte ne changent pas.
 sealed class TicketTemplate {
   const new();
+
+  /// Format du ticket : bande, sauf pour un modèle d'invitation en carte.
+  TicketFormat get format => TicketFormat.band;
+}
+
+/// Format d'un ticket ou d'une invitation (ADR 0073) : bande (1080 × 450,
+/// comme un ticket) ou carte A6 (148 × 105 mm) à l'horizontale ou en
+/// hauteur, en unités de référence (largeur 1080).
+enum TicketFormat {
+  band('band', 1080, 450),
+  cardLandscape('a6_landscape', 1080, 1080 * 105 / 148),
+  cardPortrait('a6_portrait', 1080, 1080 * 148 / 105);
+
+  new(this.wireName, this.width, this.height);
+
+  /// Valeur côté serveur (`ticket_category_templates.format`).
+  final String wireName;
+  final double width;
+  final double height;
+
+  Size get size => Size(width, height);
+
+  /// Carte A6 imprimée à taille réelle, 4 par feuille A4.
+  bool get card => this != band;
+
+  /// Largeur imprimée d'une carte, en millimètres (`null` pour la bande).
+  double? get cardWidthMm => switch (this) {
+    band => null,
+    cardLandscape => 148,
+    cardPortrait => 105,
+  };
+
+  static TicketFormat fromWire(Object? name) =>
+      values.where((f) => f.wireName == name).firstOrNull ?? band;
+}
+
+/// Un des 8 modèles d'invitation (ADR 0073), dans un des trois formats.
+@immutable
+final class InvitationTemplate extends TicketTemplate {
+  const new(this.design, {this.format = TicketFormat.cardLandscape});
+
+  /// Numéro du modèle, de 1 à [count].
+  final int design;
+
+  @override
+  final TicketFormat format;
+
+  static const int count = 8;
+
+  /// Style du modèle.
+  InvitationDesign get style => invitationDesignById(design);
+
+  InvitationTemplate copyWith({int? design, TicketFormat? format}) =>
+      InvitationTemplate(design ?? this.design, format: format ?? this.format);
+
+  @override
+  bool operator ==(Object other) =>
+      other is InvitationTemplate &&
+      other.design == design &&
+      other.format == format;
+
+  @override
+  int get hashCode => Object.hash(design, format);
 }
 
 /// Un des 12 thèmes intégrés.
@@ -305,6 +370,14 @@ final class TicketGeometry {
       qr: Rect.fromLTWH(stubLeft + 34, 76, 200, 200),
       custom: false,
     ),
+    final InvitationTemplate invitation => () {
+      final layout = InvitationLayout.of(invitation);
+      return TicketGeometry.raw(
+        size: layout.size,
+        qr: layout.qr,
+        custom: false,
+      );
+    }(),
     CustomTemplate(:final placement, :final aspectRatio) => () {
       final height = width / aspectRatio;
       final side = placement.qrSize * height;
@@ -431,6 +504,14 @@ TicketTemplate? templateFromJson(
         ),
       );
     }
+    if (json['kind'] == 'invitation') {
+      final design = (json['invitation_design']! as num).toInt();
+      if (design < 1 || design > InvitationTemplate.count) return null;
+      return InvitationTemplate(
+        design,
+        format: TicketFormat.fromWire(json['format']),
+      );
+    }
     if (json['kind'] == 'builtin') {
       return BuiltinTemplate(
         (json['builtin_theme']! as num).toInt(),
@@ -467,6 +548,11 @@ Map<String, Object?> templateToJson(TicketTemplate template) =>
             'cover_zoom': coverZoom,
           },
         },
+      InvitationTemplate(:final design, :final format) => {
+        'kind': 'invitation',
+        'invitation_design': design,
+        'format': format.wireName,
+      },
       CustomTemplate(
         :final imagePath,
         :final width,

@@ -12678,4 +12678,145 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get auditTicketFieldsUpdated => 'Informations affichées modifiées';
+
+  @override
+  String get invitationGuestLabel => 'À l\'attention de';
+
+  @override
+  String get invitationCardMention => 'CARTON D\'INVITATION';
+
+  @override
+  String invitationFormulaOfficial(String structure) {
+    return '$structure a l\'honneur de vous convier à';
+  }
+
+  @override
+  String get invitationDateLabel => 'Date :';
+
+  @override
+  String get invitationPlaceLabel => 'Lieu :';
+
+  @override
+  String get invitationDesign1 => 'Élégance';
+
+  @override
+  String get invitationDesign2 => 'Nuit étoilée';
+
+  @override
+  String get invitationDesign3 => 'Gala noir et or';
+
+  @override
+  String get invitationDesign4 => 'Faso Dan Fani';
+
+  @override
+  String get invitationDesign5 => 'Floral';
+
+  @override
+  String get invitationDesign6 => 'Moderne';
+
+  @override
+  String get invitationDesign7 => 'Officiel';
+
+  @override
+  String get invitationDesign8 => 'Photo';
+
+  @override
+  String get ticketFormatBand => 'Bande';
+
+  @override
+  String get ticketFormatCardLandscape => 'Carte paysage';
+
+  @override
+  String get ticketFormatCardPortrait => 'Carte portrait';
+
+  @override
+  String get ticketFormatCardHint =>
+      'Carte A6 (148 × 105 mm), 4 par feuille A4';
+
+  @override
+  String get ticketFormatBandHint => 'Comme un ticket, de 2 à 8 par feuille A4';
+
+  @override
+  String invitationTemplatesTitle(String category) {
+    return 'Modèle des invitations · $category';
+  }
+
+  @override
+  String get invitationFormatSection => 'Format';
+
+  @override
+  String get invitationDesignsSection => 'Modèles d\'invitation';
+
+  @override
+  String get invitationDesignsHint =>
+      'Aperçu avec votre événement et un invité d\'exemple.';
+
+  @override
+  String get invitationUseTicketTheme => 'Utiliser un thème de ticket';
+
+  @override
+  String get invitationUseTicketThemeHint =>
+      'Les 12 thèmes des tickets, avec la mention « Invitation ».';
+
+  @override
+  String get invitationBackToDesigns => 'Revenir aux modèles d\'invitation';
+
+  @override
+  String get invitationSampleGuest => 'Awa Ouédraogo';
+
+  @override
+  String templatesInvitationChosen(String name, String format) {
+    return 'Modèle d\'invitation : $name · $format';
+  }
+
+  @override
+  String get templateCopyInvitationsOnly =>
+      'Un modèle d\'invitation ne peut servir qu\'aux catégories d\'invitations.';
+
+  @override
+  String get printCardsPerSheet =>
+      'Cartes d\'invitation : 4 par feuille A4, à taille réelle (A6).';
+
+  @override
+  String printCardsOnly(int count, int sheets) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat sheetsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sheetsString = sheetsNumberFormat.format(sheets);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString cartes d\'invitation',
+      one: '1 carte d\'invitation',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      sheets,
+      locale: localeName,
+      other: '$sheetsString feuilles',
+      one: '1 feuille',
+    );
+    return '$_temp0 : 4 par feuille A4, à taille réelle (A6), sur $_temp1.';
+  }
+
+  @override
+  String printCardsApart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Les $countString cartes d\'invitation sont imprimées',
+      one: 'La carte d\'invitation est imprimée',
+    );
+    return '$_temp0 sur des feuilles à part, 4 par feuille.';
+  }
+
+  @override
+  String get printCardsHint =>
+      'Coupez le long des repères. Imprimez à 100 %, sans ajuster à la page.';
 }
