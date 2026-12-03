@@ -137,6 +137,11 @@ final class BuiltinTemplate extends TicketTemplate {
 }
 
 /// Design importé par le promoteur, QR et référence posés dessus.
+///
+/// Pour une catégorie d'invitations (ADR 0074), le design peut être une
+/// carte A6 ([format]) et porte un [style] : le nom de l'invité et le numéro
+/// sont écrits sur l'image, sans bloc blanc. Sans [style], c'est un design de
+/// ticket (bande, blocs blancs), comme avant.
 final class CustomTemplate extends TicketTemplate {
   const new({
     required this.width,
@@ -145,7 +150,18 @@ final class CustomTemplate extends TicketTemplate {
     this.imagePath,
     this.imageUrl,
     this.localBytes,
+    this.format = TicketFormat.band,
+    this.style,
   });
+
+  @override
+  final TicketFormat format;
+
+  /// Couleurs et police d'un design d'invitation ; `null` pour un ticket.
+  final CustomInvitationStyle? style;
+
+  /// Design d'invitation (texte écrit sur l'image).
+  bool get invitation => style != null;
 
   /// Chemin dans le bucket `event-covers` (`null` avant l'envoi).
   final String? imagePath;
@@ -171,6 +187,19 @@ final class CustomTemplate extends TicketTemplate {
     imagePath: imagePath,
     imageUrl: imageUrl,
     localBytes: localBytes,
+    format: format,
+    style: style,
+  );
+
+  CustomTemplate withStyle(CustomInvitationStyle? next) => CustomTemplate(
+    width: width,
+    height: height,
+    placement: placement,
+    imagePath: imagePath,
+    imageUrl: imageUrl,
+    localBytes: localBytes,
+    format: format,
+    style: next,
   );
 
   CustomTemplate uploaded(String path, String url) => CustomTemplate(
@@ -179,7 +208,133 @@ final class CustomTemplate extends TicketTemplate {
     placement: placement,
     imagePath: path,
     imageUrl: url,
+    format: format,
+    style: style,
   );
+
+  /// Taille minimale du QR (proportion de la hauteur) : 35 % pour une bande,
+  /// 2,5 cm à l'impression pour une carte.
+  double get minQrSize => QrPlacement.minSizeFor(format, aspectRatio);
+}
+
+/// Couleur d'un texte écrit sur un design d'invitation importé (ADR 0074).
+/// « Auto » est gardé avec la couleur retenue d'après l'image sous le texte.
+enum CustomInk {
+  autoNuit('auto_nuit'),
+  autoWhite('auto_white'),
+  nuit('nuit'),
+  white('white'),
+  gold('gold');
+
+  new(this.wireName);
+
+  final String wireName;
+
+  bool get auto => this == autoNuit || this == autoWhite;
+
+  Color get color => switch (this) {
+    autoNuit || nuit => const Color(0xFF022445),
+    autoWhite || white => const Color(0xFFFFFFFF),
+    gold => const Color(0xFFC9A227),
+  };
+
+  /// Couleur « Auto » sur un fond de [luminance] (0 noir, 1 blanc).
+  static CustomInk autoOn(double luminance) =>
+      luminance >= 0.5 ? autoNuit : autoWhite;
+
+  static CustomInk? fromWire(Object? name) =>
+      values.where((i) => i.wireName == name).firstOrNull;
+}
+
+/// Police du nom de l'invité sur un design importé.
+enum CustomFont {
+  /// Inter.
+  simple('simple', InvitationFont.sansBold),
+
+  /// Playfair Display.
+  elegant('elegant', InvitationFont.serif),
+
+  /// Yellowtail.
+  script('script', InvitationFont.script);
+
+  new(this.wireName, this.font);
+
+  final String wireName;
+  final InvitationFont font;
+
+  static CustomFont? fromWire(Object? name) =>
+      values.where((f) => f.wireName == name).firstOrNull;
+}
+
+/// Couleurs et police d'un design d'invitation importé.
+@immutable
+final class CustomInvitationStyle {
+  const new({
+    this.holderInk = CustomInk.autoNuit,
+    this.holderFont = CustomFont.elegant,
+    this.numberInk = CustomInk.autoNuit,
+  });
+
+  final CustomInk holderInk;
+  final CustomFont holderFont;
+  final CustomInk numberInk;
+
+  CustomInvitationStyle copyWith({
+    CustomInk? holderInk,
+    CustomFont? holderFont,
+    CustomInk? numberInk,
+  }) => CustomInvitationStyle(
+    holderInk: holderInk ?? this.holderInk,
+    holderFont: holderFont ?? this.holderFont,
+    numberInk: numberInk ?? this.numberInk,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is CustomInvitationStyle &&
+      other.holderInk == holderInk &&
+      other.holderFont == holderFont &&
+      other.numberInk == numberInk;
+
+  @override
+  int get hashCode => Object.hash(holderInk, holderFont, numberInk);
+}
+
+/// Proportions d'une carte A6 (à 6 % près) ou d'un ticket.
+const double cardRatioTolerance = 0.06;
+
+/// Grand côté minimal d'une carte importée, en pixels.
+const int minCardImageSide = 600;
+
+/// Format d'un design d'invitation importé, d'après les proportions de
+/// l'image : carte A6 paysage ou portrait à 6 % près (600 px au moins sur le
+/// grand côté), sinon bande aux proportions d'un ticket (1,5:1 à 4:1).
+/// `null` : format non reconnu.
+TicketFormat? detectImportFormat(int width, int height) {
+  if (width <= 0 || height <= 0) return null;
+  final aspect = width / height;
+  for (final format in const [
+    TicketFormat.cardLandscape,
+    TicketFormat.cardPortrait,
+  ]) {
+    final ratio = aspect / format.size.aspectRatio;
+    if ((ratio - 1).abs() <= cardRatioTolerance) {
+      return math.max(width, height) >= minCardImageSide ? format : null;
+    }
+  }
+  return aspect >= 1.5 && aspect <= 4 ? TicketFormat.band : null;
+}
+
+/// Taille imprimée d'une carte de proportions [aspect], en millimètres :
+/// posée dans la carte A6 de [format] sans être déformée.
+({double width, double height}) cardPrintSizeMm(
+  TicketFormat format,
+  double aspect,
+) {
+  final cardWidth = format.cardWidthMm!;
+  final cardHeight = cardWidth / format.size.aspectRatio;
+  final height = math.min(cardHeight, cardWidth / aspect);
+  return (width: height * aspect, height: height);
 }
 
 /// Position du QR et de la référence sur un design importé, en proportions :
@@ -198,6 +353,13 @@ final class QrPlacement {
 
   /// Le QR occupe au moins 35 % de la hauteur du ticket (lisibilité).
   static const double minSize = 0.35;
+
+  /// Minimum du QR selon le format : 35 % de la hauteur d'une bande ; sur
+  /// une carte A6, 2,5 cm une fois imprimée à taille réelle (ADR 0074).
+  static double minSizeFor(TicketFormat format, double aspect) {
+    if (!format.card) return minSize;
+    return 25 / cardPrintSizeMm(format, aspect).height;
+  }
 
   final double qrX;
   final double qrY;
@@ -229,10 +391,10 @@ final class QrPlacement {
   /// Taille maximale du QR pour un ticket de proportions [aspect].
   static double maxSize(double aspect) => math.min(1, aspect);
 
-  /// Placement ramené dans le ticket (taille comprise entre le minimum et
-  /// le maximum, QR entièrement visible).
-  QrPlacement clamped(double aspect) {
-    final size = qrSize.clamp(minSize, maxSize(aspect));
+  /// Placement ramené dans le ticket (taille comprise entre le minimum
+  /// [min], 35 % par défaut, et le maximum, QR entièrement visible).
+  QrPlacement clamped(double aspect, {double min = minSize}) {
+    final size = qrSize.clamp(min, maxSize(aspect));
     final widthShare = size / aspect;
     return QrPlacement(
       qrX: qrX.clamp(0, 1 - widthShare),
@@ -488,7 +650,18 @@ TicketTemplate? templateFromJson(
   try {
     if (json['kind'] == 'custom') {
       final path = json['image_path']! as String;
+      final holderInk = CustomInk.fromWire(json['holder_color']);
+      final holderFont = CustomFont.fromWire(json['holder_font']);
+      final numberInk = CustomInk.fromWire(json['number_color']);
       return CustomTemplate(
+        format: TicketFormat.fromWire(json['format']),
+        style: holderInk == null || holderFont == null || numberInk == null
+            ? null
+            : CustomInvitationStyle(
+                holderInk: holderInk,
+                holderFont: holderFont,
+                numberInk: numberInk,
+              ),
         imagePath: path,
         imageUrl: imageUrlOf(path),
         width: (json['image_width']! as num).toInt(),
@@ -558,9 +731,17 @@ Map<String, Object?> templateToJson(TicketTemplate template) =>
         :final width,
         :final height,
         :final placement,
+        :final format,
+        :final style,
       ) =>
         {
           'kind': 'custom',
+          if (format != TicketFormat.band) 'format': format.wireName,
+          if (style != null) ...{
+            'holder_color': style.holderInk.wireName,
+            'holder_font': style.holderFont.wireName,
+            'number_color': style.numberInk.wireName,
+          },
           'image_path': imagePath,
           'image_width': width,
           'image_height': height,

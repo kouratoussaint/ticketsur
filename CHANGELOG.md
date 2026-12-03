@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0074)
+- **Design d'invitation importé** : le promoteur importe son propre carton (PNG ou JPG). Le format est reconnu d'après les proportions — carte A6 paysage, carte A6 portrait (à 6 % près, 600 px au moins) ou bande comme un ticket. Il place le QR (au moins 2,5 cm à l'impression sur une carte), le numéro et la référence, et le nom de l'invité, avec une couleur (Auto, Nuit, Blanc, Or) et une police (Simple, Élégante, Manuscrite). La carte s'imprime à taille réelle, 4 par feuille, sans être déformée. Migration 7900.
+
 ### Ajouté (ADR 0073)
 - **Modèles d'invitation** : une catégorie d'invitations a désormais ses propres cartons — 8 modèles (Élégance, Nuit étoilée, Gala noir et or, Faso Dan Fani, Floral, Moderne, Officiel, Photo), chacun en carte A6 paysage, carte A6 portrait ou bande comme un ticket. Le nom de l'invité s'écrit dans la police du modèle, et les informations affichées sont respectées. Les cartes s'impriment à taille réelle, 4 par feuille A4, avec des repères de coupe ; une sélection qui mêle tickets et cartes donne à chaque format ses pages. Les 12 thèmes de tickets restent disponibles par « Utiliser un thème de ticket ». Migration 7800.
 

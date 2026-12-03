@@ -459,3 +459,206 @@ final class InvitationLayout {
 
   double get contentWidth => contentRight - contentLeft;
 }
+
+/// Largeur du nom de l'invité sur un design importé, en unités de référence.
+const double customGuestWidth = 760;
+
+/// Textes posés sur un design d'invitation importé (ADR 0074) : numéro et
+/// référence (centrés en `refX`, sous `refY`), nom de l'invité (centré en
+/// `holderX`, sous `holderY`), dans les couleurs et la police choisies.
+/// Partagés par le rendu Flutter et le PDF. [showNumber] faux : la
+/// référence prend la place du numéro.
+({InvitationText number, InvitationText reference, InvitationText guest})
+customInvitationTexts(CustomTemplate template, {bool showNumber = true}) {
+  final style = template.style ?? const CustomInvitationStyle();
+  final p = template.placement;
+  const width = TicketGeometry.width;
+  final height = width / template.aspectRatio;
+  final scale = switch (template.format) {
+    TicketFormat.band => 1.0,
+    TicketFormat.cardLandscape => 1.1,
+    TicketFormat.cardPortrait => 1.45,
+  };
+  final numberSize = 22 * scale;
+  final referenceSize = 15 * scale;
+  final blockWidth = TicketGeometry.customBlockWidth * scale;
+  final left = (p.refX * width - blockWidth / 2).clamp(0.0, width - blockWidth);
+  final top = p.refY * height;
+  final numberHeight = numberSize * 1.35;
+  final guestScale = switch (template.format) {
+    TicketFormat.band => 1.0,
+    TicketFormat.cardLandscape => 1.3,
+    TicketFormat.cardPortrait => 1.8,
+  };
+  final guestSize =
+      36 * guestScale * invitationFontScale(style.holderFont.font);
+  final guestLeft = ((p.holderX ?? 0.5) * width - customGuestWidth / 2).clamp(
+    0.0,
+    width - customGuestWidth,
+  );
+  return (
+    number: InvitationText(
+      rect: Rect.fromLTWH(left, top, blockWidth, numberHeight),
+      font: InvitationFont.sansBold,
+      size: numberSize,
+      color: style.numberInk.color,
+      align: TextAlign.center,
+    ),
+    reference: InvitationText(
+      rect: Rect.fromLTWH(
+        left,
+        showNumber ? top + numberHeight : top,
+        blockWidth,
+        referenceSize * 1.4,
+      ),
+      font: InvitationFont.sans,
+      size: referenceSize,
+      color: style.numberInk.color,
+      align: TextAlign.center,
+      letterSpacing: 1,
+    ),
+    guest: InvitationText(
+      rect: Rect.fromLTWH(
+        guestLeft,
+        (p.holderY ?? 0.5) * height,
+        customGuestWidth,
+        guestSize * 1.35,
+      ),
+      font: style.holderFont.font,
+      size: guestSize,
+      color: style.holderInk.color,
+      align: TextAlign.center,
+    ),
+  );
+}
+
+/// Placement proposé pour un design d'invitation importé de [width] ×
+/// [height] pixels au [format] détecté : QR au minimum du format (un peu
+/// plus) dans le plus grand carré clair s'il suffit, sinon en bas à droite ;
+/// numéro et référence sous le QR (au-dessus s'il n'y a pas la place) ; nom
+/// de l'invité au milieu de la carte.
+QrPlacement defaultInvitationPlacement({
+  required int width,
+  required int height,
+  required TicketFormat format,
+  ({int x, int y, int side})? square,
+  int? sampleWidth,
+  int? sampleHeight,
+}) {
+  final aspect = width / height;
+  if (!format.card) {
+    final band = defaultPlacement(
+      width: width,
+      height: height,
+      square: square,
+      sampleWidth: sampleWidth,
+      sampleHeight: sampleHeight,
+    );
+    return band.withHolder(0.38, 0.6);
+  }
+  final min = QrPlacement.minSizeFor(format, aspect);
+  final share = (square != null && sampleHeight != null)
+      ? square.side / sampleHeight
+      : 0.0;
+  double size;
+  double qrX;
+  double qrY;
+  if (square != null &&
+      sampleWidth != null &&
+      sampleHeight != null &&
+      share * 0.94 >= min) {
+    size = math.min(share * 0.94, min * 1.6);
+    final centerX = (square.x + square.side / 2) / sampleWidth;
+    final centerY = (square.y + square.side / 2) / sampleHeight;
+    qrX = centerX - size / aspect / 2;
+    qrY = centerY - size / 2;
+  } else {
+    size = min * 1.12;
+    qrX = 1 - 0.07 - size / aspect;
+    qrY = 1 - 0.07 - size;
+  }
+  final placed = QrPlacement(
+    qrX: qrX,
+    qrY: qrY,
+    qrSize: size,
+    refX: 0,
+    refY: 0,
+  ).clamped(aspect, min: min);
+  final below = placed.qrY + placed.qrSize + 0.015;
+  return QrPlacement(
+    qrX: placed.qrX,
+    qrY: placed.qrY,
+    qrSize: placed.qrSize,
+    refX: placed.qrX + placed.qrSize / aspect / 2,
+    refY: below <= 0.86 ? below : math.max(0, placed.qrY - 0.1),
+    holderX: format == TicketFormat.cardPortrait ? 0.5 : 0.42,
+    holderY: 0.55,
+  ).clamped(aspect, min: min);
+}
+
+/// Luminance (0 à 255) de chaque pixel d'une image réduite.
+typedef ImageLuma = ({Uint8List values, int width, int height});
+
+/// Luminance d'une image réduite en pixels RGBA.
+ImageLuma imageLuma(Uint8List rgba, int width, int height) {
+  final values = Uint8List(width * height);
+  for (var i = 0; i < values.length; i++) {
+    final o = i * 4;
+    values[i] = (0.2126 * rgba[o] + 0.7152 * rgba[o + 1] + 0.0722 * rgba[o + 2])
+        .round()
+        .clamp(0, 255);
+  }
+  return (values: values, width: width, height: height);
+}
+
+/// Luminance moyenne (0 à 1) de la zone [area], en proportions de l'image ;
+/// `null` si la zone est vide.
+double? lumaIn(ImageLuma luma, Rect area) {
+  final left = (area.left * luma.width).floor().clamp(0, luma.width - 1);
+  final right = (area.right * luma.width).ceil().clamp(left + 1, luma.width);
+  final top = (area.top * luma.height).floor().clamp(0, luma.height - 1);
+  final bottom = (area.bottom * luma.height).ceil().clamp(top + 1, luma.height);
+  var sum = 0;
+  var count = 0;
+  for (var y = top; y < bottom; y++) {
+    for (var x = left; x < right; x++) {
+      sum += luma.values[y * luma.width + x];
+      count++;
+    }
+  }
+  return count == 0 ? null : sum / count / 255;
+}
+
+/// Design dont les couleurs « Auto » suivent l'image sous chaque texte :
+/// Nuit sur un fond clair, blanc sur un fond sombre. Sans [luma], les
+/// couleurs restent celles enregistrées.
+CustomTemplate withAutoInks(CustomTemplate template, ImageLuma? luma) {
+  final style = template.style;
+  if (style == null || luma == null) return template;
+  final texts = customInvitationTexts(template);
+  final scale = Size(
+    TicketGeometry.width,
+    TicketGeometry.width / template.aspectRatio,
+  );
+  Rect share(Rect r) => Rect.fromLTRB(
+    r.left / scale.width,
+    r.top / scale.height,
+    r.right / scale.width,
+    r.bottom / scale.height,
+  );
+  CustomInk resolve(CustomInk ink, Rect area) {
+    if (!ink.auto) return ink;
+    final value = lumaIn(luma, share(area));
+    return value == null ? ink : CustomInk.autoOn(value);
+  }
+
+  return template.withStyle(
+    style.copyWith(
+      holderInk: resolve(style.holderInk, texts.guest.rect),
+      numberInk: resolve(
+        style.numberInk,
+        texts.number.rect.expandToInclude(texts.reference.rect),
+      ),
+    ),
+  );
+}

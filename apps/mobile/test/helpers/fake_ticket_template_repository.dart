@@ -24,7 +24,8 @@ class FakeTicketTemplateRepository implements TicketTemplateRepository {
   final List<(String?, bool, TicketFields?)> savedFields = [];
 
   /// Appels : « save `catégorie` `builtin n|invitation n format|custom|
-  /// default` », « upload ».
+  /// custom format|default` » (« custom format » : design d'invitation
+  /// importé), « upload ».
   final List<String> calls = [];
 
   /// Échec simulé du prochain enregistrement.
@@ -46,6 +47,7 @@ class FakeTicketTemplateRepository implements TicketTemplateRepository {
         singleFontTitle ? 'builtin $themeId une-police' : 'builtin $themeId',
       InvitationTemplate(:final design, :final format) =>
         'invitation $design ${format.wireName}',
+      CustomTemplate(:final format, style: _?) => 'custom ${format.wireName}',
       CustomTemplate() => 'custom',
     };
     calls.add('save $categoryId $kind');

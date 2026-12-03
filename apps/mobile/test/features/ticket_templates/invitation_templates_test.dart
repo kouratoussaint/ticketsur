@@ -504,7 +504,12 @@ void main() {
             .data,
         'Carte A6 (148 × 105 mm), 4 par feuille A4',
       );
-      // L'aperçu suit le format choisi.
+      // L'aperçu (en haut de la liste) suit le format choisi.
+      await tester.drag(
+        find.byKey(const Key('template-editor')),
+        const Offset(0, 4000),
+      );
+      await tester.pumpAndSettle();
       final preview = find.byKey(const Key('template-preview'));
       final size = tester.getSize(
         find.descendant(of: preview, matching: find.byType(TicketArtwork)),

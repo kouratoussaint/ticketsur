@@ -134,9 +134,16 @@ Future<InvitationPdfFonts?> loadInvitationPdfFonts() async {
 /// pour une carte A6.
 PdfPageFormat _singlePageFormat(TicketTemplate template) {
   final format = template.format;
-  if (format.cardWidthMm case final widthMm?) {
-    final width = widthMm * PdfPageFormat.mm;
-    return PdfPageFormat(width, width / format.size.aspectRatio);
+  if (format.card) {
+    // Un design importé garde ses proportions, posé dans la carte A6.
+    final size = cardPrintSizeMm(
+      format,
+      TicketGeometry.of(template).size.aspectRatio,
+    );
+    return PdfPageFormat(
+      size.width * PdfPageFormat.mm,
+      size.height * PdfPageFormat.mm,
+    );
   }
   return PdfPageFormat(
     _pageWidth,
@@ -293,7 +300,35 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
             backgroundColor: PdfColors.white,
           ),
         ),
+        // Design d'invitation importé (ADR 0074) : textes sur l'image.
+        if (template case CustomTemplate(invitation: true)) ...[
+          if (number != null)
+            _invitationText(
+              r,
+              customInvitationTexts(template).number,
+              r.numberText(formatTicketNumber(number)),
+              scale: scale,
+            ),
+          if (reference != null)
+            _invitationText(
+              r,
+              customInvitationTexts(
+                template,
+                showNumber: number != null,
+              ).reference,
+              reference,
+              scale: scale,
+            ),
+          if (holder?.trim() case final name? when name.isNotEmpty)
+            _invitationText(
+              r,
+              customInvitationTexts(template).guest,
+              name,
+              scale: scale,
+            ),
+        ],
         if (template is CustomTemplate &&
+            !template.invitation &&
             (number != null ||
                 reference != null ||
                 (holder != null && !template.placement.holderPlaced)))
@@ -353,6 +388,7 @@ pw.Widget _ticketArt(_Resolved r, TicketSecret ticket, double width) {
             ),
           ),
         if (template is CustomTemplate &&
+            !template.invitation &&
             template.placement.holderPlaced &&
             holder != null)
           pw.Positioned(
@@ -760,11 +796,29 @@ void _addCardPages(
           children: [
             pw.SizedBox(width: page.width, height: page.height),
             for (final (index, card) in group.indexed)
-              pw.Positioned(
-                left: left + (index % 2) * cardWidth,
-                top: top + (index ~/ 2) * cardHeight,
-                child: _ticketArt(resolved, card, cardWidth),
-              ),
+              // Design importé : ses proportions, centré dans sa carte A6.
+              if (cardPrintSizeMm(
+                    format,
+                    TicketGeometry.of(resolved.templateOf(card))
+                        .size
+                        .aspectRatio,
+                  )
+                  case final size)
+                pw.Positioned(
+                  left:
+                      left +
+                      (index % 2) * cardWidth +
+                      (cardWidth - size.width * PdfPageFormat.mm) / 2,
+                  top:
+                      top +
+                      (index ~/ 2) * cardHeight +
+                      (cardHeight - size.height * PdfPageFormat.mm) / 2,
+                  child: _ticketArt(
+                    resolved,
+                    card,
+                    size.width * PdfPageFormat.mm,
+                  ),
+                ),
             // Repères de coupe : milieu de la feuille, sur les quatre bords.
             line(cutX - 0.3, 0, 0.6, mark),
             line(cutX - 0.3, page.height - mark, 0.6, mark),
