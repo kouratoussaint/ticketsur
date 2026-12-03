@@ -33,7 +33,6 @@ import 'package:ticketsur/features/auth/presentation/new_password_page.dart';
 import 'package:ticketsur/features/auth/presentation/sign_in_page.dart';
 import 'package:ticketsur/features/auth/presentation/sign_up_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_categories_page.dart';
-import 'package:ticketsur/features/badges/presentation/badge_design_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_detail_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_form_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_import_page.dart';
@@ -92,6 +91,7 @@ import 'package:ticketsur/features/team/presentation/team_tab_page.dart';
 import 'package:ticketsur/features/ticket_import/presentation/ticket_import_page.dart';
 import 'package:ticketsur/features/ticket_send/presentation/ticket_send_page.dart';
 import 'package:ticketsur/features/ticket_templates/presentation/template_pages.dart';
+import 'package:ticketsur/features/ticket_templates/presentation/templates_and_designs_page.dart';
 import 'package:ticketsur/features/tickets/application/ticket_providers.dart';
 import 'package:ticketsur/features/tickets/application/tickets_volet.dart';
 import 'package:ticketsur/features/tickets/domain/ticket.dart';
@@ -1162,7 +1162,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/evenements/:eventId/badges/design',
         pageBuilder: (context, state) => _forwardPage(
           state,
-          BadgeDesignPage(eventId: state.pathParameters['eventId']!),
+          // Onglet « Badges » de « Modèles et designs » (ADR 0069).
+          TemplatesAndDesignsPage(
+            eventId: state.pathParameters['eventId']!,
+            initialIndex: 1,
+          ),
         ),
       ),
       GoRoute(
@@ -1203,7 +1207,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/evenements/:eventId/modeles',
         pageBuilder: (context, state) => _forwardPage(
           state,
-          TicketTemplatesPage(eventId: state.pathParameters['eventId']!),
+          TemplatesAndDesignsPage(eventId: state.pathParameters['eventId']!),
         ),
       ),
       GoRoute(

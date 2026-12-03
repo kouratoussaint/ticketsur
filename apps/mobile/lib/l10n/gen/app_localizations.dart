@@ -18297,6 +18297,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Staff, presse, artistes : toutes les portes, entrées illimitées.'**
   String get issueKindBadgesBody;
+
+  /// No description provided for @ticketingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Billetterie et accès'**
+  String get ticketingTitle;
+
+  /// No description provided for @ticketingNoTickets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune catégorie de tickets.'**
+  String get ticketingNoTickets;
+
+  /// No description provided for @ticketingNoInvitations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune catégorie d\'invitations : ajoutez-en une pour envoyer de vraies invitations.'**
+  String get ticketingNoInvitations;
+
+  /// No description provided for @ticketingNoBadges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune catégorie de badges (Staff, Presse, Artistes…).'**
+  String get ticketingNoBadges;
+
+  /// No description provided for @ticketingSeeBadges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les badges'**
+  String get ticketingSeeBadges;
+
+  /// No description provided for @ticketingPhotoRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'photo obligatoire'**
+  String get ticketingPhotoRequired;
+
+  /// No description provided for @ticketingBadgeCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun badge} =1{1 badge} other{{count} badges}}'**
+  String ticketingBadgeCount(int count);
+
+  /// No description provided for @templatesAndDesignsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèles et designs'**
+  String get templatesAndDesignsTitle;
+
+  /// No description provided for @templatesAndDesignsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tickets, invitations et badges'**
+  String get templatesAndDesignsHint;
+
+  /// No description provided for @templatesAndDesignsTickets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tickets et invitations'**
+  String get templatesAndDesignsTickets;
+
+  /// No description provided for @templatesAndDesignsBadges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges'**
+  String get templatesAndDesignsBadges;
 }
 
 class _AppLocalizationsDelegate

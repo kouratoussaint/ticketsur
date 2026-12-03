@@ -3029,5 +3029,16 @@
   "badgesIssueImportBody": "One row per person: name, job, company, category.",
   "issueKindTicketsBody": "Paid or free categories, in batches or named.",
   "issueKindInvitationsBody": "Categories marked “Invitation”: real invitations.",
-  "issueKindBadgesBody": "Staff, press, artists: every door, unlimited entries."
+  "issueKindBadgesBody": "Staff, press, artists: every door, unlimited entries.",
+  "ticketingTitle": "Ticketing and access",
+  "ticketingNoTickets": "No ticket category.",
+  "ticketingNoInvitations": "No invitation category: add one to send real invitations.",
+  "ticketingNoBadges": "No badge category (Staff, Press, Artists…).",
+  "ticketingSeeBadges": "See the badges",
+  "ticketingPhotoRequired": "photo required",
+  "ticketingBadgeCount": "{count, plural, =0{No badge} =1{1 badge} other{{count} badges}}",
+  "templatesAndDesignsTitle": "Templates and designs",
+  "templatesAndDesignsHint": "Tickets, invitations and badges",
+  "templatesAndDesignsTickets": "Tickets and invitations",
+  "templatesAndDesignsBadges": "Badges"
 }

@@ -205,6 +205,35 @@ void main() {
       expect(setup.calls.last, 'updateCategory cat-1 Invités null invitation');
     });
 
+    testWidgets('« Billetterie et accès » : invitation ajoutée dans son groupe '
+        '(ADR 0069)', (tester) async {
+      await openEvent(tester);
+      expect(find.text('Billetterie et accès'), findsOneWidget);
+      expect(find.byKey(const Key('categories-no-invitation')), findsOneWidget);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('category-add-invitation')),
+      );
+      // Marque « invitation » déjà posée.
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const Key('setup-invitation')))
+            .value,
+        isTrue,
+      );
+      await tester.enterText(find.byKey(const Key('setup-name')), 'Invités');
+      await tapVisible(tester, find.byKey(const Key('setup-submit')));
+      expect(setup.calls, ['createCategory Invités null invitation']);
+      expect(find.byKey(const Key('categories-no-invitation')), findsNothing);
+
+      // Modèles et designs : une page, deux onglets.
+      await tapVisible(tester, find.byKey(const Key('categories-templates')));
+      expect(find.byKey(const Key('designs-tab-tickets')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('designs-tab-badges')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('badge-design')), findsOneWidget);
+    });
+
     testWidgets('pass de 3 entrées, puis pass journalier', (tester) async {
       await openEvent(tester);
       await tapVisible(tester, find.byKey(const Key('category-add')));

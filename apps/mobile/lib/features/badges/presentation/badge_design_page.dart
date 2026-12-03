@@ -55,35 +55,41 @@ String badgeFieldLabel(AppLocalizations l10n, String key) => switch (key) {
 /// et informations affichées (activer / désactiver). Aperçu simplifié : le
 /// rendu final et l'import d'un design arrivent avec l'impression (PR 3).
 class BadgeDesignPage extends ConsumerWidget {
-  const new({required this.eventId, super.key});
+  const new({required this.eventId, this.embedded = false, super.key});
 
   final String eventId;
+
+  /// Dans l'onglet « Badges » de « Modèles et designs » (ADR 0069) : sans
+  /// barre de titre.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final setup = ref.watch(badgeSetupProvider(eventId));
-    return Scaffold(
-      appBar: TikeoAppBar(title: Text(l10n.badgeDesignTitle)),
-      // Rechargement après un enregistrement : l'éditeur reste affiché.
-      body: switch (setup) {
-        AsyncValue(value: final value?) => _Editor(
-          key: ValueKey('badge-design-$eventId'),
-          eventId: eventId,
-          setup: value,
-        ),
-        AsyncError(:final error) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(TicketSurSpacing.md),
-            child: Text(
-              badgeFailureMessage(l10n, error),
-              key: const Key('badge-design-error'),
-              textAlign: TextAlign.center,
-            ),
+    // Rechargement après un enregistrement : l'éditeur reste affiché.
+    final body = switch (setup) {
+      AsyncValue(value: final value?) => _Editor(
+        key: ValueKey('badge-design-$eventId'),
+        eventId: eventId,
+        setup: value,
+      ),
+      AsyncError(:final error) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(TicketSurSpacing.md),
+          child: Text(
+            badgeFailureMessage(l10n, error),
+            key: const Key('badge-design-error'),
+            textAlign: TextAlign.center,
           ),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      ),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+    if (embedded) return body;
+    return Scaffold(
+      appBar: TikeoAppBar(title: Text(l10n.badgeDesignTitle)),
+      body: body,
     );
   }
 }

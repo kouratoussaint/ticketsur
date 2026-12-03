@@ -17,8 +17,14 @@ Les badges d'accès (ADR 0062 à 0068) avaient leur propre page, atteinte par un
 - **Fiche d'un événement** : la ligne « Badges d'accès » ouvre le volet Badges (elle sera retirée avec la section « Billetterie et accès », PR B).
 - **Ancienne adresse** `/evenements/:id/badges` : redirigée par le routeur vers l'onglet Tickets, volet Badges de cet événement (liens déjà partagés). Les autres écrans des badges (fiche, création, catégories, design, import) gardent leurs adresses.
 
+## Décisions (PR B)
+
+- **Fiche d'un événement** : la section « Catégories » devient **« Billetterie et accès »**, en trois groupes avec chacun son « Ajouter » : *Tickets* (`category-add`), *Invitations* (`category-add-invitation`, marque « invitation » déjà posée) et *Badges d'accès* (`category-add-badge`, même feuille que la page des catégories de badges ; couleur, validité, photo obligatoire, nombre de badges ; « Voir les badges » ouvre le volet Badges). La ligne « Badges d'accès » de la carte d'informations disparaît.
+- **« Modèles et designs »** : une seule entrée (`categories-templates`) et une page à deux onglets, *Tickets et invitations* (modèles des tickets) et *Badges* (13 designs, informations affichées). Les anciennes adresses (`…/modeles`, `…/badges/design`) ouvrent l'onglet correspondant.
+- **Import** : chaque volet a déjà le sien (en-tête des tickets et des invitations ; « Émettre » des badges) ; pas de page d'import commune, qui n'ajouterait qu'un choix de plus.
+
 ## Conséquences
 
 - Aucune donnée touchée, aucune fonctionnalité retirée ; un badge reste un objet distinct (règles, journal, facturation, contrôle).
-- PR B à suivre : section « Billetterie et accès » de la fiche d'un événement (catégories des trois sortes), page « Modèles et designs », import unique, mots harmonisés.
+- B12 (« Mon design de badge ») viendra dans l'onglet *Badges* de « Modèles et designs ».
 - Tests : volets (compteurs, filtre du serveur, émission filtrée, invitations sans catégorie, badges, ancienne adresse), Accueil (« Émettre » → volet Badges) ; tests des badges passés par le volet ; captures de référence « accueil » et « tickets » refaites.
