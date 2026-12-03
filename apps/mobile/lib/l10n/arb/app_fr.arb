@@ -6403,7 +6403,7 @@
   "badgeDesignScopeEvent": "Tout l'événement",
   "badgeDesignInherit": "Comme l'événement",
   "badgeDesignInheritHint": "Désactivez pour choisir un design et des informations propres à cette catégorie.",
-  "badgeDesignPreviewHint": "Aperçu simplifié : le rendu final des designs arrive avec l'impression des badges.",
+  "badgeDesignPreviewHint": "Aperçu avec un badge d'exemple : le PDF et l'image ont ce rendu.",
   "badgeDesignCustomCurrent": "Design importé : il reste appliqué tant que vous n'en choisissez pas un autre.",
   "badgeDesignChoose": "13 designs",
   "badgeDesignCustomSoon": "Mon design (votre propre image) : bientôt, avec l'impression des badges.",
@@ -6628,5 +6628,115 @@
       }
     }
   },
-  "historyBadge": "Badge"
+  "historyBadge": "Badge",
+  "badgeArtNumber": "N° {number}",
+  "@badgeArtNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgeArtPersonal": "Strictement personnel",
+  "badgeArtNameLabel": "NOM",
+  "badgeArtAccess": "ACCÈS",
+  "badgeArtValidity": "VALIDITÉ",
+  "badgeArtAllAccess": "{category} · ALL ACCESS",
+  "@badgeArtAllAccess": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "badgePhoneShow": "Montrez ce badge à l'entrée",
+  "badgePrintTitle": "Imprimer ou envoyer",
+  "badgePrintEntry": "Imprimer ou envoyer",
+  "badgePrintCount": "{count, plural, =1{1 badge actif} other{{count} badges actifs}}",
+  "@badgePrintCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgePrintSkipped": "{count, plural, =1{1 badge révoqué ignoré} other{{count} badges révoqués ignorés}}",
+  "@badgePrintSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgePrintFormatA6": "Badge A6",
+  "badgePrintFormatCr80": "Carte CR80",
+  "badgePrintFormatImage": "Image",
+  "badgePrintA6Info": "4 badges par feuille A4, à taille réelle (10,5 × 14,8 cm), pour tour de cou · {sheets, plural, =1{1 feuille} other{{sheets} feuilles}} · QR de 3,6 cm",
+  "@badgePrintA6Info": {
+    "placeholders": {
+      "sheets": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgePrintCr80Info": "9 cartes par feuille A4 (5,4 × 8,56 cm), repères de coupe · {sheets, plural, =1{1 feuille} other{{sheets} feuilles}} · QR de 3 cm",
+  "@badgePrintCr80Info": {
+    "placeholders": {
+      "sheets": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgePrintImageInfo": "Une image par badge, à montrer à l'entrée depuis un téléphone. Envoyez-la par WhatsApp, SMS ou e-mail.",
+  "badgePrintGenerate": "Générer le PDF",
+  "badgePrintProgress": "Préparation : {done} sur {total}",
+  "@badgePrintProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgePrintDone": "PDF prêt : partagez-le ou imprimez-le",
+  "badgePrintPhotoError": "La photo du badge n° {number} n'a pas pu être chargée. Vérifiez la connexion et réessayez.",
+  "@badgePrintPhotoError": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "badgePrintPhotoMissing": "Certains badges n'ont pas la photo exigée par leur catégorie : ajoutez-la avant d'imprimer.",
+  "badgePrintError": "Les badges n'ont pas pu être préparés. Réessayez.",
+  "badgePrintNone": "Aucun badge actif à imprimer.",
+  "badgeSendShare": "Partager",
+  "badgeSendWhatsapp": "WhatsApp",
+  "badgeSendSms": "SMS",
+  "badgeSendNoPhone": "Pas de téléphone : partagez l'image",
+  "badgeSendMessage": "Votre badge {category} pour {event}. Montrez-le à l'entrée.",
+  "@badgeSendMessage": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeSendAppMissing": "Application introuvable sur ce téléphone.",
+  "badgeSendOpened": "Message prêt : appuyez sur Envoyer dans l'application.",
+  "badgesActionPrint": "Imprimer",
+  "badgePrintAction": "Imprimer ou envoyer"
 }

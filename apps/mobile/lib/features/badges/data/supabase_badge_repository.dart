@@ -80,6 +80,18 @@ class SupabaseBadgeRepository implements BadgeRepository {
   });
 
   @override
+  Future<List<BadgeQr>> exportQr(List<String> badgeIds) => _guard(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'export_access_badges',
+      params: {'p_badge_ids': badgeIds},
+    );
+    return [
+      for (final row in rows)
+        BadgeQr.fromJson(Map<String, Object?>.from(row as Map)),
+    ];
+  });
+
+  @override
   Future<List<BadgePassage>> passages(String badgeId) => _guard(() async {
     final rows = await _client.rpc<List<dynamic>>(
       'access_badge_passages',

@@ -17443,7 +17443,7 @@ abstract class AppLocalizations {
   /// No description provided for @badgeDesignPreviewHint.
   ///
   /// In fr, this message translates to:
-  /// **'Aperçu simplifié : le rendu final des designs arrive avec l\'impression des badges.'**
+  /// **'Aperçu avec un badge d\'exemple : le PDF et l\'image ont ce rendu.'**
   String get badgeDesignPreviewHint;
 
   /// No description provided for @badgeDesignCustomCurrent.
@@ -17949,6 +17949,204 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Badge'**
   String get historyBadge;
+
+  /// No description provided for @badgeArtNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {number}'**
+  String badgeArtNumber(int number);
+
+  /// No description provided for @badgeArtPersonal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Strictement personnel'**
+  String get badgeArtPersonal;
+
+  /// No description provided for @badgeArtNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'NOM'**
+  String get badgeArtNameLabel;
+
+  /// No description provided for @badgeArtAccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'ACCÈS'**
+  String get badgeArtAccess;
+
+  /// No description provided for @badgeArtValidity.
+  ///
+  /// In fr, this message translates to:
+  /// **'VALIDITÉ'**
+  String get badgeArtValidity;
+
+  /// No description provided for @badgeArtAllAccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'{category} · ALL ACCESS'**
+  String badgeArtAllAccess(String category);
+
+  /// No description provided for @badgePhoneShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montrez ce badge à l\'entrée'**
+  String get badgePhoneShow;
+
+  /// No description provided for @badgePrintTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer ou envoyer'**
+  String get badgePrintTitle;
+
+  /// No description provided for @badgePrintEntry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer ou envoyer'**
+  String get badgePrintEntry;
+
+  /// No description provided for @badgePrintCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 badge actif} other{{count} badges actifs}}'**
+  String badgePrintCount(int count);
+
+  /// No description provided for @badgePrintSkipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 badge révoqué ignoré} other{{count} badges révoqués ignorés}}'**
+  String badgePrintSkipped(int count);
+
+  /// No description provided for @badgePrintFormatA6.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge A6'**
+  String get badgePrintFormatA6;
+
+  /// No description provided for @badgePrintFormatCr80.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte CR80'**
+  String get badgePrintFormatCr80;
+
+  /// No description provided for @badgePrintFormatImage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image'**
+  String get badgePrintFormatImage;
+
+  /// No description provided for @badgePrintA6Info.
+  ///
+  /// In fr, this message translates to:
+  /// **'4 badges par feuille A4, à taille réelle (10,5 × 14,8 cm), pour tour de cou · {sheets, plural, =1{1 feuille} other{{sheets} feuilles}} · QR de 3,6 cm'**
+  String badgePrintA6Info(int sheets);
+
+  /// No description provided for @badgePrintCr80Info.
+  ///
+  /// In fr, this message translates to:
+  /// **'9 cartes par feuille A4 (5,4 × 8,56 cm), repères de coupe · {sheets, plural, =1{1 feuille} other{{sheets} feuilles}} · QR de 3 cm'**
+  String badgePrintCr80Info(int sheets);
+
+  /// No description provided for @badgePrintImageInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une image par badge, à montrer à l\'entrée depuis un téléphone. Envoyez-la par WhatsApp, SMS ou e-mail.'**
+  String get badgePrintImageInfo;
+
+  /// No description provided for @badgePrintGenerate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Générer le PDF'**
+  String get badgePrintGenerate;
+
+  /// No description provided for @badgePrintProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation : {done} sur {total}'**
+  String badgePrintProgress(int done, int total);
+
+  /// No description provided for @badgePrintDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'PDF prêt : partagez-le ou imprimez-le'**
+  String get badgePrintDone;
+
+  /// No description provided for @badgePrintPhotoError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La photo du badge n° {number} n\'a pas pu être chargée. Vérifiez la connexion et réessayez.'**
+  String badgePrintPhotoError(int number);
+
+  /// No description provided for @badgePrintPhotoMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains badges n\'ont pas la photo exigée par leur catégorie : ajoutez-la avant d\'imprimer.'**
+  String get badgePrintPhotoMissing;
+
+  /// No description provided for @badgePrintError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les badges n\'ont pas pu être préparés. Réessayez.'**
+  String get badgePrintError;
+
+  /// No description provided for @badgePrintNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun badge actif à imprimer.'**
+  String get badgePrintNone;
+
+  /// No description provided for @badgeSendShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get badgeSendShare;
+
+  /// No description provided for @badgeSendWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get badgeSendWhatsapp;
+
+  /// No description provided for @badgeSendSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS'**
+  String get badgeSendSms;
+
+  /// No description provided for @badgeSendNoPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de téléphone : partagez l\'image'**
+  String get badgeSendNoPhone;
+
+  /// No description provided for @badgeSendMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre badge {category} pour {event}. Montrez-le à l\'entrée.'**
+  String badgeSendMessage(String category, String event);
+
+  /// No description provided for @badgeSendAppMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Application introuvable sur ce téléphone.'**
+  String get badgeSendAppMissing;
+
+  /// No description provided for @badgeSendOpened.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message prêt : appuyez sur Envoyer dans l\'application.'**
+  String get badgeSendOpened;
+
+  /// No description provided for @badgesActionPrint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer'**
+  String get badgesActionPrint;
+
+  /// No description provided for @badgePrintAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer ou envoyer'**
+  String get badgePrintAction;
 }
 
 class _AppLocalizationsDelegate

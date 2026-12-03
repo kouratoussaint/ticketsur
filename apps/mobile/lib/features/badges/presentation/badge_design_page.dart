@@ -11,9 +11,12 @@ import 'package:ticketsur/design_system/tikeo_tints.dart';
 import 'package:ticketsur/design_system/widgets/toaster.dart';
 import 'package:ticketsur/features/badges/application/badge_providers.dart';
 import 'package:ticketsur/features/badges/domain/badge.dart';
+import 'package:ticketsur/features/badges/presentation/artwork/badge_artwork.dart';
+import 'package:ticketsur/features/badges/presentation/badge_print.dart';
 import 'package:ticketsur/features/badges/presentation/badge_schematic.dart';
 import 'package:ticketsur/features/badges/presentation/badge_widgets.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
+import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
 /// Nom d'un des 13 designs de badges.
@@ -108,6 +111,7 @@ class _EditorState extends ConsumerState<_Editor> {
   /// Catégorie réglée ; `null` : l'événement.
   String? _scope;
   late _Draft _draft = _draftFor(null);
+  BadgeFormat _format = BadgeFormat.a6;
   bool _busy = false;
 
   _Draft _draftFor(String? categoryId) {
@@ -184,6 +188,7 @@ class _EditorState extends ConsumerState<_Editor> {
     final designNumber = badgeDesignNumber(_draft.design);
     final editable = !_draft.inherit;
     final previewDesign = designNumber ?? 1;
+    final logoUrl = ref.watch(activeOrganizationProvider)?.logoUrl;
 
     // Formulaire de taille raisonnable : tout est construit.
     return SingleChildScrollView(
@@ -234,24 +239,58 @@ class _EditorState extends ConsumerState<_Editor> {
             ),
           const SizedBox(height: TicketSurSpacing.sm),
           Center(
-            child: BadgeSchematic(
-              key: const Key('badge-design-preview'),
-              design: previewDesign,
-              color: badgeColor(category?.color ?? '#006B5B'),
-              fields: _draft.fields,
-              texts: (
-                name: l10n.badgeDesignSampleName,
-                job: l10n.badgeDesignSampleJob,
-                company: l10n.badgeDesignSampleCompany,
-                category: category?.name ?? l10n.badgeDesignSampleCategory,
-                validity: badgeValidityLabel(
-                  l10n,
-                  _setup.eventFrom,
-                  _setup.eventUntil,
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final (format, label) in [
+                  (BadgeFormat.a6, l10n.badgePrintFormatA6),
+                  (BadgeFormat.cr80, l10n.badgePrintFormatCr80),
+                ])
+                  ChoiceChip(
+                    key: Key('badge-design-format-${format.name}'),
+                    label: Text(label),
+                    selected: _format == format,
+                    onSelected: (_) => setState(() => _format = format),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: TicketSurSpacing.sm),
+          Center(
+            child: SizedBox(
+              height: 320,
+              child: ExcludeSemantics(
+                child: FittedBox(
+                  key: const Key('badge-design-preview'),
+                  child: BadgeArtwork(
+                    design: previewDesign,
+                    format: _format,
+                    fields: _draft.fields,
+                    data: BadgeArtData(
+                      name: l10n.badgeDesignSampleName,
+                      job: l10n.badgeDesignSampleJob,
+                      company: l10n.badgeDesignSampleCompany,
+                      category:
+                          category?.name ?? l10n.badgeDesignSampleCategory,
+                      color: badgeColor(category?.color ?? '#006B5B'),
+                      validity: badgeValidityLabel(
+                        l10n,
+                        _setup.eventFrom,
+                        _setup.eventUntil,
+                      ),
+                      number: 12,
+                      eventTitle: event?.title ?? '',
+                      eventLine: event == null
+                          ? null
+                          : badgeEventLine(l10n, _setup, event),
+                      logo: switch (logoUrl) {
+                        final url? => NetworkImage(url),
+                        null => null,
+                      },
+                      photoPlaceholder: true,
+                    ),
+                  ),
                 ),
-                number: l10n.badgeNumber(12),
-                event: event?.title ?? '',
-                personal: l10n.badgeDesignPersonal,
               ),
             ),
           ),

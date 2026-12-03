@@ -18,6 +18,8 @@ import 'package:ticketsur/design_system/widgets/skeleton.dart';
 import 'package:ticketsur/design_system/widgets/toaster.dart';
 import 'package:ticketsur/features/badges/application/badge_providers.dart';
 import 'package:ticketsur/features/badges/domain/badge.dart';
+import 'package:ticketsur/features/badges/presentation/badge_print.dart';
+import 'package:ticketsur/features/badges/presentation/badge_print_sheet.dart';
 import 'package:ticketsur/features/badges/presentation/badge_widgets.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
@@ -362,6 +364,29 @@ class _Detail extends ConsumerWidget {
             ),
           ),
         ),
+        if (badge.isActive && event != null) ...[
+          const SizedBox(height: TikeoSizes.cardGap),
+          padded(
+            TikeoPrimaryButton(
+              key: const Key('badge-print'),
+              label: l10n.badgePrintAction,
+              icon: Icons.print_rounded,
+              onPressed: busy
+                  ? null
+                  : () => unawaited(
+                      showBadgePrintSheet(
+                        context,
+                        job: badgePrintJob(
+                          ref,
+                          event: event!,
+                          setup: setup,
+                          badges: [badge],
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ],
         if (badge.isActive && writable) ...[
           const SizedBox(height: TikeoSizes.cardGap),
           padded(

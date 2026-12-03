@@ -470,6 +470,10 @@ abstract interface class BadgeRepository {
     Map<String, String>? categoryMap,
   });
 
+  /// QR des badges actifs (1 à 200) pour l'impression et l'envoi ; refusé
+  /// si une catégorie exige une photo absente (`photoMissing`).
+  Future<List<BadgeQr>> exportQr(List<String> badgeIds);
+
   /// Design et informations affichées de l'événement ([categoryId] null ;
   /// null = design 01, informations par défaut) ou d'une catégorie (null =
   /// ceux de l'événement). Renvoie les réglages à jour.
@@ -479,6 +483,35 @@ abstract interface class BadgeRepository {
     Map<String, Object?>? design,
     Map<String, bool>? fields,
   });
+}
+
+/// QR d'un badge actif (`export_access_badges`). Le jeton est un secret au
+/// porteur : [toString] le masque.
+@immutable
+final class BadgeQr {
+  const new({
+    required this.badgeId,
+    required this.number,
+    required this.reference,
+    required this.token,
+  });
+
+  factory fromJson(Map<String, Object?> json) => BadgeQr(
+    badgeId: json['badge_id']! as String,
+    number: (json['badge_number']! as num).toInt(),
+    reference: json['public_reference']! as String,
+    token: json['qr_token']! as String,
+  );
+
+  final String badgeId;
+  final int number;
+  final String reference;
+
+  /// « TB1.… », à mettre seulement dans le QR.
+  final String token;
+
+  @override
+  String toString() => 'BadgeQr($reference, TB1.***)';
 }
 
 /// Informations affichées réglables (section 7 de la spécification), dans

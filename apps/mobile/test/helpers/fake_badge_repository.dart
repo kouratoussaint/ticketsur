@@ -437,6 +437,23 @@ class FakeBadgeRepository implements BadgeRepository {
   final List<(String, String?, Map<String, Object?>?, Map<String, bool>?)>
   designs = [];
 
+  @override
+  Future<List<BadgeQr>> exportQr(List<String> badgeIds) async {
+    calls.add('exportQr ${badgeIds.length}');
+    _fail();
+    return [
+      for (final list in badgeLists.values)
+        for (final badge in list)
+          if (badgeIds.contains(badge.id) && badge.isActive)
+            BadgeQr(
+              badgeId: badge.id,
+              number: badge.number,
+              reference: badge.reference,
+              token: 'TB1.${badge.number.toString().padLeft(43, 'B')}',
+            ),
+    ];
+  }
+
   /// Design et informations de l'événement (absents : par défaut).
   Map<String, Object?> eventDesign = const {'kind': 'builtin', 'design': 1};
   Map<String, Object?> eventFields = const {};
