@@ -56,6 +56,7 @@ class _BadgePrintSheetState extends ConsumerState<_BadgePrintSheet> {
     final l10n = context.l10n;
     return switch (error) {
       BadgePhotoUnavailable(:final number) => l10n.badgePrintPhotoError(number),
+      BadgeDesignUnavailable() => l10n.badgePrintDesignError,
       BadgeFailure.photoMissing => l10n.badgePrintPhotoMissing,
       BadgeFailure() => badgeFailureMessage(l10n, error),
       _ => l10n.badgePrintError,
@@ -324,15 +325,24 @@ class _Preview extends StatelessWidget {
       photo: url == null ? null : NetworkImage(url),
       logo: job.logo,
     );
+    final format = output == BadgeOutput.cr80
+        ? BadgeFormat.cr80
+        : BadgeFormat.a6;
+    final custom = switch (look.custom) {
+      final design? => badgeCustomArtOf(design, format),
+      null => null,
+    };
     return switch (output) {
       BadgeOutput.image => BadgePhoneCard(
         design: look.design,
+        custom: custom,
         fields: look.fields,
         data: data,
       ),
       _ => BadgeArtwork(
         design: look.design,
-        format: output == BadgeOutput.cr80 ? BadgeFormat.cr80 : BadgeFormat.a6,
+        custom: custom,
+        format: format,
         fields: look.fields,
         data: data,
       ),

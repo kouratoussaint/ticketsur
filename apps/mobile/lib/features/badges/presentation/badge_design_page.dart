@@ -11,11 +11,14 @@ import 'package:ticketsur/design_system/tikeo_tints.dart';
 import 'package:ticketsur/design_system/widgets/toaster.dart';
 import 'package:ticketsur/features/badges/application/badge_providers.dart';
 import 'package:ticketsur/features/badges/domain/badge.dart';
+import 'package:ticketsur/features/badges/domain/badge_custom_design.dart';
 import 'package:ticketsur/features/badges/presentation/artwork/badge_artwork.dart';
+import 'package:ticketsur/features/badges/presentation/badge_custom_design_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_print.dart';
 import 'package:ticketsur/features/badges/presentation/badge_schematic.dart';
 import 'package:ticketsur/features/badges/presentation/badge_widgets.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
+import 'package:ticketsur/features/events/domain/event.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
@@ -51,9 +54,9 @@ String badgeFieldLabel(AppLocalizations l10n, String key) => switch (key) {
   _ => l10n.badgeFieldSeal,
 };
 
-/// B11 · Design des badges : 13 designs, par événement ou par catégorie,
-/// et informations affichées (activer / désactiver). Aperçu simplifié : le
-/// rendu final et l'import d'un design arrivent avec l'impression (PR 3).
+/// B11 · Design des badges : « Mon design » (image importée, B12) ou l'un
+/// des 13 designs Tikéo, par événement ou par catégorie, et informations
+/// affichées (activer / désactiver), avec l'aperçu réel du badge.
 class BadgeDesignPage extends ConsumerWidget {
   const new({required this.eventId, this.embedded = false, super.key});
 
@@ -182,19 +185,78 @@ class _EditorState extends ConsumerState<_Editor> {
     }
   }
 
+  /// Contenu d'exemple de l'aperçu.
+  BadgeArtData _sample(
+    AppLocalizations l10n,
+    BadgeCategory? category,
+    TicketEvent? event,
+    String? logoUrl,
+  ) => BadgeArtData(
+    name: l10n.badgeDesignSampleName,
+    job: l10n.badgeDesignSampleJob,
+    company: l10n.badgeDesignSampleCompany,
+    category: category?.name ?? l10n.badgeDesignSampleCategory,
+    color: badgeColor(category?.color ?? '#006B5B'),
+    validity: badgeValidityLabel(l10n, _setup.eventFrom, _setup.eventUntil),
+    number: 12,
+    eventTitle: event?.title ?? '',
+    eventLine: event == null ? null : badgeEventLine(l10n, _setup, event),
+    logo: switch (logoUrl) {
+      final url? => NetworkImage(url),
+      null => null,
+    },
+    photoPlaceholder: true,
+  );
+
+  /// B12 : ouvre « Mon design de badge » ; il enregistre lui-même.
+  Future<void> _openCustom(BadgeArtData sample, TicketEvent? event) async {
+    final l10n = context.l10n;
+    final toast = Toaster.of(context);
+    if (!_setup.customDesign) {
+      toast.info(
+        l10n.badgeCustomNotInPack,
+        key: const Key('badge-design-custom-locked'),
+      );
+      return;
+    }
+    final organizationId =
+        event?.organizationId ?? ref.read(activeOrganizationProvider)?.id;
+    if (organizationId == null) return;
+    final setup = await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<BadgeSetup>(
+        builder: (_) => BadgeCustomDesignPage(
+          eventId: widget.eventId,
+          organizationId: organizationId,
+          categoryId: _scope,
+          initial: CustomBadgeDesign.tryParse(_draft.design),
+          fields: _draft.fields,
+          sample: sample,
+        ),
+      ),
+    );
+    if (setup == null || !mounted) return;
+    setState(() {
+      _setup = setup;
+      _draft = _draftFor(_scope);
+    });
+    ref.invalidate(badgeSetupProvider(widget.eventId));
+    toast.success(l10n.badgeDesignSaved, key: const Key('badge-design-saved'));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final tints = context.tints;
     final event = ref.watch(eventByIdProvider(widget.eventId));
     final category = _scope == null
         ? _setup.categories.firstOrNull
         : _setup.category(_scope!);
     final designNumber = badgeDesignNumber(_draft.design);
+    final custom = CustomBadgeDesign.tryParse(_draft.design);
     final editable = !_draft.inherit;
     final previewDesign = designNumber ?? 1;
     final logoUrl = ref.watch(activeOrganizationProvider)?.logoUrl;
+    final sample = _sample(l10n, category, event, logoUrl);
 
     // Formulaire de taille raisonnable : tout est construit.
     return SingleChildScrollView(
@@ -270,31 +332,12 @@ class _EditorState extends ConsumerState<_Editor> {
                   key: const Key('badge-design-preview'),
                   child: BadgeArtwork(
                     design: previewDesign,
+                    custom: custom == null
+                        ? null
+                        : badgeCustomArtOf(custom, _format),
                     format: _format,
                     fields: _draft.fields,
-                    data: BadgeArtData(
-                      name: l10n.badgeDesignSampleName,
-                      job: l10n.badgeDesignSampleJob,
-                      company: l10n.badgeDesignSampleCompany,
-                      category:
-                          category?.name ?? l10n.badgeDesignSampleCategory,
-                      color: badgeColor(category?.color ?? '#006B5B'),
-                      validity: badgeValidityLabel(
-                        l10n,
-                        _setup.eventFrom,
-                        _setup.eventUntil,
-                      ),
-                      number: 12,
-                      eventTitle: event?.title ?? '',
-                      eventLine: event == null
-                          ? null
-                          : badgeEventLine(l10n, _setup, event),
-                      logo: switch (logoUrl) {
-                        final url? => NetworkImage(url),
-                        null => null,
-                      },
-                      photoPlaceholder: true,
-                    ),
+                    data: sample,
                   ),
                 ),
               ),
@@ -302,13 +345,22 @@ class _EditorState extends ConsumerState<_Editor> {
           ),
           const SizedBox(height: 8),
           Text(
-            designNumber == null
+            custom != null
                 ? l10n.badgeDesignCustomCurrent
                 : l10n.badgeDesignPreviewHint,
             key: const Key('badge-design-preview-hint'),
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall,
           ),
+          if (custom != null && editable)
+            Center(
+              child: TextButton.icon(
+                key: const Key('badge-design-custom-edit'),
+                onPressed: () => unawaited(_openCustom(sample, event)),
+                icon: const Icon(Icons.edit_rounded),
+                label: Text(l10n.badgeCustomEdit),
+              ),
+            ),
           const SizedBox(height: TicketSurSpacing.md),
           SectionHeader(
             title: l10n.badgeDesignChoose,
@@ -319,6 +371,16 @@ class _EditorState extends ConsumerState<_Editor> {
             spacing: 10,
             runSpacing: 12,
             children: [
+              _CustomTile(
+                key: const Key('badge-design-custom'),
+                label: l10n.badgeCustomTile,
+                image: custom == null ? null : badgeLayoutImage(custom.a6),
+                selected: custom != null,
+                locked: !_setup.customDesign,
+                onTap: editable
+                    ? () => unawaited(_openCustom(sample, event))
+                    : null,
+              ),
               for (var n = 1; n <= 13; n++)
                 _DesignTile(
                   key: Key('badge-design-$n'),
@@ -331,13 +393,6 @@ class _EditorState extends ConsumerState<_Editor> {
                       : null,
                 ),
             ],
-          ),
-          const SizedBox(height: 8),
-          TintedBanner(
-            key: const Key('badge-design-custom'),
-            tint: tints.blue,
-            icon: Icons.add_photo_alternate_rounded,
-            title: l10n.badgeDesignCustomSoon,
           ),
           const SizedBox(height: TicketSurSpacing.md),
           SectionHeader(title: l10n.badgeFieldsTitle, icon: Icons.tune_rounded),
@@ -375,7 +430,7 @@ class _EditorState extends ConsumerState<_Editor> {
           if (!(_draft.fields['category_name'] ?? true))
             TintedBanner(
               key: const Key('badge-field-warning'),
-              tint: tints.amber,
+              tint: context.tints.amber,
               icon: Icons.warning_rounded,
               title: l10n.badgeFieldCategoryWarning,
             ),
@@ -444,6 +499,91 @@ class _DesignTile extends StatelessWidget {
               ExcludeSemantics(
                 child: Text(
                   '${number.toString().padLeft(2, '0')} · $name',
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Vignette « Mon design » : l'image importée, ou l'invitation à importer.
+class _CustomTile extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.image,
+    required this.selected,
+    required this.locked,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final ImageProvider? image;
+  final bool selected;
+  final bool locked;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final image = this.image;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: 96,
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? scheme.primary : scheme.outlineVariant,
+              width: selected ? 2.5 : 1,
+            ),
+          ),
+          child: Column(
+            children: [
+              ExcludeSemantics(
+                child: Container(
+                  width: 60,
+                  height: 85,
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: image == null
+                      ? Icon(
+                          locked
+                              ? Icons.lock_rounded
+                              : Icons.add_photo_alternate_rounded,
+                          color: scheme.onSurfaceVariant,
+                        )
+                      : Image(
+                          image: ResizeImage(image, width: 180),
+                          fit: BoxFit.fill,
+                          errorBuilder: (context, error, stack) => Icon(
+                            Icons.image_rounded,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              ExcludeSemantics(
+                child: Text(
+                  label,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

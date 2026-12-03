@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ticketsur/features/badges/domain/badge.dart';
 
 /// Catégorie de badges de test.
@@ -174,6 +176,7 @@ class FakeBadgeRepository implements BadgeRepository {
       design: eventDesign,
       fields: eventFields,
       quotaLimit: quotaLimit,
+      customDesign: customDesign,
       quotaUsed: list.where((b) => b.isActive).length,
     );
   }
@@ -266,6 +269,28 @@ class FakeBadgeRepository implements BadgeRepository {
     uploaded.add(photo);
     return '$organizationId/$eventId/photo-${uploaded.length}.jpg';
   }
+
+  /// Design importé compris dans le pack.
+  bool customDesign = true;
+
+  /// Images de design envoyées : (structure, type, taille).
+  final List<(String, String, int)> designUploads = [];
+
+  @override
+  Future<String> uploadDesignImage({
+    required String organizationId,
+    required Uint8List bytes,
+    required String mimeType,
+  }) async {
+    calls.add('uploadDesignImage $organizationId');
+    _fail();
+    designUploads.add((organizationId, mimeType, bytes.length));
+    final extension = mimeType == 'image/png' ? 'png' : 'jpg';
+    return '$organizationId/design${designUploads.length}abcdef.$extension';
+  }
+
+  @override
+  String designImageUrl(String path) => 'https://designs.test/$path';
 
   @override
   Future<String?> photoUrl(String path) async {

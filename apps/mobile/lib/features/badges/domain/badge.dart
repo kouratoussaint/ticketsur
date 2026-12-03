@@ -362,6 +362,11 @@ enum BadgeFailure implements Exception {
   photoInvalid,
   photoTooLarge,
   photoMissing,
+  designInvalid,
+  designImageInvalid,
+  designFormat,
+  designResolution,
+  designQrTooSmall,
   revoked,
   alreadyReissued,
   copySameEvent,
@@ -388,6 +393,11 @@ enum BadgeFailure implements Exception {
     'badge_period_invalid' => periodInvalid,
     'badge_photo_invalid' => photoInvalid,
     'badge_photo_missing' => photoMissing,
+    'badge_design_invalid' => designInvalid,
+    'badge_design_image_invalid' => designImageInvalid,
+    'badge_design_format' => designFormat,
+    'badge_design_resolution' => designResolution,
+    'badge_design_qr_too_small' => designQrTooSmall,
     'badge_revoked' => revoked,
     'badge_already_reissued' => alreadyReissued,
     'badge_copy_same_event' => copySameEvent,
@@ -476,6 +486,17 @@ abstract interface class BadgeRepository {
   /// QR des badges actifs (1 à 200) pour l'impression et l'envoi ; refusé
   /// si une catégorie exige une photo absente (`photoMissing`).
   Future<List<BadgeQr>> exportQr(List<String> badgeIds);
+
+  /// Envoie l'image d'un design importé dans le dossier de la structure
+  /// (`badge-designs`, PNG ou JPEG, 5 Mo au plus) ; renvoie son chemin.
+  Future<String> uploadDesignImage({
+    required String organizationId,
+    required Uint8List bytes,
+    required String mimeType,
+  });
+
+  /// Adresse publique de l'image d'un design importé.
+  String designImageUrl(String path);
 
   /// Design et informations affichées de l'événement ([categoryId] null ;
   /// null = design 01, informations par défaut) ou d'une catégorie (null =

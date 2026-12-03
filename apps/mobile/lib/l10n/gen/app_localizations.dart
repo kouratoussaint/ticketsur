@@ -17449,20 +17449,14 @@ abstract class AppLocalizations {
   /// No description provided for @badgeDesignCustomCurrent.
   ///
   /// In fr, this message translates to:
-  /// **'Design importé : il reste appliqué tant que vous n\'en choisissez pas un autre.'**
+  /// **'Design importé : touchez « Modifier mon design » pour le changer.'**
   String get badgeDesignCustomCurrent;
 
   /// No description provided for @badgeDesignChoose.
   ///
   /// In fr, this message translates to:
-  /// **'13 designs'**
+  /// **'Choisir un design'**
   String get badgeDesignChoose;
-
-  /// No description provided for @badgeDesignCustomSoon.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mon design (votre propre image) : bientôt, avec l\'impression des badges.'**
-  String get badgeDesignCustomSoon;
 
   /// No description provided for @badgeDesignSave.
   ///
@@ -18363,6 +18357,384 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Badges'**
   String get templatesAndDesignsBadges;
+
+  /// No description provided for @badgeCustomTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon design de badge'**
+  String get badgeCustomTitle;
+
+  /// No description provided for @badgeCustomTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon design'**
+  String get badgeCustomTile;
+
+  /// No description provided for @badgeCustomNotInPack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le design importé n\'est pas compris dans votre pack.'**
+  String get badgeCustomNotInPack;
+
+  /// No description provided for @badgeCustomEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon design'**
+  String get badgeCustomEdit;
+
+  /// No description provided for @badgeCustomEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importez votre design'**
+  String get badgeCustomEmptyTitle;
+
+  /// No description provided for @badgeCustomEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une image PNG ou JPG au format A6 vertical (1240 × 1748 pixels conseillés, 300 ppp). Vous placerez ensuite la photo, le nom, le QR et les autres informations dessus.'**
+  String get badgeCustomEmptyBody;
+
+  /// No description provided for @badgeCustomPick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une image'**
+  String get badgeCustomPick;
+
+  /// No description provided for @badgeCustomChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer l\'image'**
+  String get badgeCustomChange;
+
+  /// No description provided for @badgeCustomCr80Auto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas d\'image pour les cartes : mise en page automatique à partir de l\'image A6 (recadrée).'**
+  String get badgeCustomCr80Auto;
+
+  /// No description provided for @badgeCustomPickCr80.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer une image pour les cartes'**
+  String get badgeCustomPickCr80;
+
+  /// No description provided for @badgeCustomCr80Reset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir à la mise en page automatique'**
+  String get badgeCustomCr80Reset;
+
+  /// No description provided for @badgeCustomTips.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites glisser un élément pour le déplacer, et sa poignée pour le redimensionner. Format conseillé : A6 vertical 1240 × 1748 pixels, carte 638 × 1011 pixels.'**
+  String get badgeCustomTips;
+
+  /// No description provided for @badgeCustomElements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Éléments affichés'**
+  String get badgeCustomElements;
+
+  /// No description provided for @badgeCustomSelectHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez un élément du badge pour le régler.'**
+  String get badgeCustomSelectHint;
+
+  /// No description provided for @badgeCustomSettingsOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages : {name}'**
+  String badgeCustomSettingsOf(String name);
+
+  /// No description provided for @badgeCustomColor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur du texte'**
+  String get badgeCustomColor;
+
+  /// No description provided for @badgeCustomColorAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto'**
+  String get badgeCustomColorAuto;
+
+  /// No description provided for @badgeCustomColorNight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuit'**
+  String get badgeCustomColorNight;
+
+  /// No description provided for @badgeCustomColorWhite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Blanc'**
+  String get badgeCustomColorWhite;
+
+  /// No description provided for @badgeCustomColorCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get badgeCustomColorCategory;
+
+  /// No description provided for @badgeCustomColorAutoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto : Nuit ou blanc, selon ce qui se lit le mieux sur votre image.'**
+  String get badgeCustomColorAutoHint;
+
+  /// No description provided for @badgeCustomSizeAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille automatique'**
+  String get badgeCustomSizeAuto;
+
+  /// No description provided for @badgeCustomSizeAutoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le texte remplit son cadre et se réduit s\'il est long.'**
+  String get badgeCustomSizeAutoHint;
+
+  /// No description provided for @badgeCustomSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille du texte'**
+  String get badgeCustomSize;
+
+  /// No description provided for @badgeCustomAlign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alignement'**
+  String get badgeCustomAlign;
+
+  /// No description provided for @badgeCustomAlignStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gauche'**
+  String get badgeCustomAlignStart;
+
+  /// No description provided for @badgeCustomAlignCenter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Centre'**
+  String get badgeCustomAlignCenter;
+
+  /// No description provided for @badgeCustomAlignEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Droite'**
+  String get badgeCustomAlignEnd;
+
+  /// No description provided for @badgeCustomShape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cadre de la photo'**
+  String get badgeCustomShape;
+
+  /// No description provided for @badgeCustomShapeRounded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrondi'**
+  String get badgeCustomShapeRounded;
+
+  /// No description provided for @badgeCustomShapeRound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rond'**
+  String get badgeCustomShapeRound;
+
+  /// No description provided for @badgeCustomQrHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le QR reste carré, sur fond blanc, et mesure au moins 3 cm.'**
+  String get badgeCustomQrHint;
+
+  /// No description provided for @badgeCustomHiddenField.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué par « Informations affichées » : il n\'apparaîtra pas sur les badges.'**
+  String get badgeCustomHiddenField;
+
+  /// No description provided for @badgeCustomBand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bandeau automatique'**
+  String get badgeCustomBand;
+
+  /// No description provided for @badgeCustomBandHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filet de la couleur de la catégorie en haut du badge : on reconnaît la catégorie même si la même image sert à toutes.'**
+  String get badgeCustomBandHint;
+
+  /// No description provided for @badgeCustomSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer mon design'**
+  String get badgeCustomSave;
+
+  /// No description provided for @badgeCustomPlacedQr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image importée : le QR est placé dans la plus grande zone claire. Ajustez les éléments si besoin.'**
+  String get badgeCustomPlacedQr;
+
+  /// No description provided for @badgeCustomPlaced.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image importée : les éléments sont à leur place type. Ajustez-les sur votre image.'**
+  String get badgeCustomPlaced;
+
+  /// No description provided for @badgeCustomErrorFormatA6.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette image n\'est pas au format A6 vertical (105 × 148 mm). Recadrez-la, par exemple en 1240 × 1748 pixels.'**
+  String get badgeCustomErrorFormatA6;
+
+  /// No description provided for @badgeCustomErrorFormatCr80.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette image n\'est pas au format d\'une carte verticale (54 × 85,6 mm). Recadrez-la, par exemple en 638 × 1011 pixels.'**
+  String get badgeCustomErrorFormatCr80;
+
+  /// No description provided for @badgeCustomErrorResolution.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image trop petite : {minWidth} pixels de large au moins pour une impression nette.'**
+  String badgeCustomErrorResolution(int minWidth);
+
+  /// No description provided for @badgeCustomErrorTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image trop lourde : 5 Mo au plus.'**
+  String get badgeCustomErrorTooLarge;
+
+  /// No description provided for @badgeCustomErrorUnreadable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette image ne peut pas être lue. Choisissez un fichier PNG ou JPG.'**
+  String get badgeCustomErrorUnreadable;
+
+  /// No description provided for @badgeCustomErrorFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le format de l\'image ne correspond pas au badge (A6 ou carte verticale).'**
+  String get badgeCustomErrorFormat;
+
+  /// No description provided for @badgeErrorDesignInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Design invalide : le nom et le QR doivent figurer sur le badge, dans l\'image.'**
+  String get badgeErrorDesignInvalid;
+
+  /// No description provided for @badgeErrorDesignImage.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'image du design est introuvable ou n\'a pas pu être envoyée.'**
+  String get badgeErrorDesignImage;
+
+  /// No description provided for @badgeErrorDesignQr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le QR doit mesurer au moins 3 cm.'**
+  String get badgeErrorDesignQr;
+
+  /// No description provided for @badgePrintDesignError.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'image de votre design n\'a pas pu être chargée. Vérifiez la connexion et réessayez.'**
+  String get badgePrintDesignError;
+
+  /// No description provided for @badgeCustomLeaveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter sans enregistrer ?'**
+  String get badgeCustomLeaveTitle;
+
+  /// No description provided for @badgeCustomLeaveBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les changements de votre design seront perdus.'**
+  String get badgeCustomLeaveBody;
+
+  /// No description provided for @badgeCustomLeave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter'**
+  String get badgeCustomLeave;
+
+  /// No description provided for @badgeElementPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get badgeElementPhoto;
+
+  /// No description provided for @badgeElementName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get badgeElementName;
+
+  /// No description provided for @badgeElementJob.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction'**
+  String get badgeElementJob;
+
+  /// No description provided for @badgeElementCompany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Société'**
+  String get badgeElementCompany;
+
+  /// No description provided for @badgeElementCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get badgeElementCategory;
+
+  /// No description provided for @badgeElementValidity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validité'**
+  String get badgeElementValidity;
+
+  /// No description provided for @badgeElementNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'N°'**
+  String get badgeElementNumber;
+
+  /// No description provided for @badgeElementEvent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Événement'**
+  String get badgeElementEvent;
+
+  /// No description provided for @badgeElementLogo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Logo'**
+  String get badgeElementLogo;
+
+  /// No description provided for @badgeElementQr.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR'**
+  String get badgeElementQr;
+
+  /// No description provided for @badgeCustomResizeHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Redimensionner'**
+  String get badgeCustomResizeHandle;
+
+  /// No description provided for @badgeErrorDesignResolution.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image trop petite pour une impression nette.'**
+  String get badgeErrorDesignResolution;
 }
 
 class _AppLocalizationsDelegate
