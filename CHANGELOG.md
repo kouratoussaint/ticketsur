@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Modifié (ADR 0069, suite)
+- **Fiche d'un événement** : la section « Catégories » devient « Billetterie et accès », avec trois groupes — tickets, invitations, badges — chacun avec son bouton « Ajouter ». « Modèles et designs » réunit les modèles des tickets et des invitations et les designs des badges sur une page à deux onglets.
+
 ### Modifié (ADR 0069)
 - **Une seule billetterie** : l'onglet « Tickets » réunit trois volets sous le choix de l'événement — Tickets, Invitations, Badges — avec leur nombre. Les invitations ont leur propre liste ; les badges d'accès quittent leur page à part et prennent le même en-tête, la même liste et le même bouton « Émettre » (badge nominatif, lot sans nom ou liste Excel). Sur l'Accueil, « Émettre » propose les trois. Migration 7600.
 

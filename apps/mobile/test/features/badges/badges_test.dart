@@ -182,14 +182,29 @@ void main() {
     Future<void> openBadges(
       WidgetTester tester, {
       List<Override> extra = const [],
-    }) async {
-      await pumpApp(tester, route: AppRoutes.eventDetail('e1'), extra: extra);
+    }) => pumpApp(tester, route: AppRoutes.badges('e1'), extra: extra);
+
+    testWidgets('fiche : « Billetterie et accès » avec les badges (ADR 0069)', (
+      tester,
+    ) async {
+      await pumpApp(tester, route: AppRoutes.eventDetail('e1'));
+      final section = find.byKey(const Key('categories-section'));
+      await tester.scrollUntilVisible(section, 200);
+      await tester.pumpAndSettle();
+      expect(find.text('Billetterie et accès'), findsOneWidget);
+      final staff = find.byKey(const Key('event-badge-category-cat-staff'));
+      await tester.scrollUntilVisible(staff, 200);
+      await tester.pumpAndSettle();
+      expect(find.text('2 badges'), findsOneWidget);
+      expect(find.textContaining('photo obligatoire'), findsOneWidget);
       final entry = find.byKey(const Key('event-badges'));
-      await tester.scrollUntilVisible(entry, 200);
+      await tester.ensureVisible(entry);
       await tester.pumpAndSettle();
       await tester.tap(entry);
       await tester.pumpAndSettle();
-    }
+      expect(find.byKey(const Key('badges-list')), findsOneWidget);
+      expect(find.byKey(const Key('tickets-volets')), findsOneWidget);
+    });
 
     testWidgets('accueil : « Émettre » → volet Badges de l’onglet Tickets', (
       tester,

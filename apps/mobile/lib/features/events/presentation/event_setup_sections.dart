@@ -14,9 +14,16 @@ import 'package:ticketsur/design_system/tikeo_tints.dart';
 import 'package:ticketsur/design_system/widgets/animated_count.dart';
 import 'package:ticketsur/design_system/widgets/motion_size.dart';
 import 'package:ticketsur/design_system/widgets/toaster.dart';
+import 'package:ticketsur/features/badges/application/badge_providers.dart';
+import 'package:ticketsur/features/badges/domain/badge.dart';
+import 'package:ticketsur/features/badges/presentation/badge_categories_page.dart'
+    show showBadgeCategorySheet;
+import 'package:ticketsur/features/badges/presentation/badge_widgets.dart'
+    show badgeValidityLabel, badgesWritable;
 import 'package:ticketsur/features/events/application/event_setup_providers.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
 import 'package:ticketsur/features/events/domain/event_setup.dart';
+import 'package:ticketsur/features/tickets/application/tickets_volet.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
 part 'setup_categories_section.dart';

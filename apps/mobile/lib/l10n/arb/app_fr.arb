@@ -6827,5 +6827,24 @@
   "badgesIssueImportBody": "Une ligne par personne : nom, fonction, société, catégorie.",
   "issueKindTicketsBody": "Catégories payantes ou gratuites, par lot ou nominatifs.",
   "issueKindInvitationsBody": "Catégories marquées « Invitation » : de vraies invitations.",
-  "issueKindBadgesBody": "Staff, presse, artistes : toutes les portes, entrées illimitées."
+  "issueKindBadgesBody": "Staff, presse, artistes : toutes les portes, entrées illimitées.",
+  "ticketingTitle": "Billetterie et accès",
+  "ticketingNoTickets": "Aucune catégorie de tickets.",
+  "ticketingNoInvitations": "Aucune catégorie d'invitations : ajoutez-en une pour envoyer de vraies invitations.",
+  "ticketingNoBadges": "Aucune catégorie de badges (Staff, Presse, Artistes…).",
+  "ticketingSeeBadges": "Voir les badges",
+  "ticketingPhotoRequired": "photo obligatoire",
+  "ticketingBadgeCount": "{count, plural, =0{Aucun badge} =1{1 badge} other{{count} badges}}",
+  "@ticketingBadgeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "templatesAndDesignsTitle": "Modèles et designs",
+  "templatesAndDesignsHint": "Tickets, invitations et badges",
+  "templatesAndDesignsTickets": "Tickets et invitations",
+  "templatesAndDesignsBadges": "Badges"
 }

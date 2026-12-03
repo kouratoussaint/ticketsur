@@ -12113,4 +12113,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get issueKindBadgesBody =>
       'Staff, press, artists: every door, unlimited entries.';
+
+  @override
+  String get ticketingTitle => 'Ticketing and access';
+
+  @override
+  String get ticketingNoTickets => 'No ticket category.';
+
+  @override
+  String get ticketingNoInvitations =>
+      'No invitation category: add one to send real invitations.';
+
+  @override
+  String get ticketingNoBadges => 'No badge category (Staff, Press, Artists…).';
+
+  @override
+  String get ticketingSeeBadges => 'See the badges';
+
+  @override
+  String get ticketingPhotoRequired => 'photo required';
+
+  @override
+  String ticketingBadgeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges',
+      one: '1 badge',
+      zero: 'No badge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templatesAndDesignsTitle => 'Templates and designs';
+
+  @override
+  String get templatesAndDesignsHint => 'Tickets, invitations and badges';
+
+  @override
+  String get templatesAndDesignsTickets => 'Tickets and invitations';
+
+  @override
+  String get templatesAndDesignsBadges => 'Badges';
 }

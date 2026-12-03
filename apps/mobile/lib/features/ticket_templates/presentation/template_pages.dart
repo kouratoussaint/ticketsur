@@ -132,9 +132,13 @@ _watchTemplates(WidgetRef ref, String eventId) {
 
 /// Modèles des tickets d'un événement : un par catégorie.
 class TicketTemplatesPage extends ConsumerWidget {
-  const new({required this.eventId, super.key});
+  const new({required this.eventId, this.embedded = false, super.key});
 
   final String eventId;
+
+  /// Dans l'onglet « Tickets et invitations » de « Modèles et designs »
+  /// (ADR 0069) : sans barre de titre.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -147,86 +151,82 @@ class TicketTemplatesPage extends ConsumerWidget {
         categories == null ||
         (data.templates.isLoading && !data.templates.hasValue);
     final failed = data.templates.hasError || data.categories.hasError;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.templatesTitle)),
-      body: switch ((loading, failed)) {
-        (_, true) => EmptyState(
-          icon: Icons.cloud_off_rounded,
-          title: l10n.templatesLoadError,
-          actionLabel: l10n.orgRetry,
-          actionKey: const Key('templates-retry'),
-          onAction: () {
-            ref
-              ..invalidate(eventTemplatesProvider(eventId))
-              ..invalidate(categoriesProvider(eventId));
-          },
-        ),
-        (true, _) => const Center(child: CircularProgressIndicator()),
-        _ => ListView(
-          key: const Key('templates-list'),
-          padding: const EdgeInsets.all(TicketSurSpacing.md),
-          children: [
-            TintedBanner(
-              key: const Key('templates-intro'),
-              tint: context.tints.blue,
-              icon: Icons.info_rounded,
-              title: l10n.templatesIntro,
-            ),
-            const SizedBox(height: TicketSurSpacing.md),
-            for (final category in categories!)
-              Card(
-                key: Key('templates-category-${category.id}'),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => unawaited(
-                    context.push(
-                      AppRoutes.ticketTemplate(eventId, category.id),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(TicketSurSpacing.sm),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _preview(art!, art.templateFor(category.id), category),
-                        const SizedBox(height: TicketSurSpacing.xs),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    category.name,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall,
+    final body = switch ((loading, failed)) {
+      (_, true) => EmptyState(
+        icon: Icons.cloud_off_rounded,
+        title: l10n.templatesLoadError,
+        actionLabel: l10n.orgRetry,
+        actionKey: const Key('templates-retry'),
+        onAction: () {
+          ref
+            ..invalidate(eventTemplatesProvider(eventId))
+            ..invalidate(categoriesProvider(eventId));
+        },
+      ),
+      (true, _) => const Center(child: CircularProgressIndicator()),
+      _ => ListView(
+        key: const Key('templates-list'),
+        padding: const EdgeInsets.all(TicketSurSpacing.md),
+        children: [
+          TintedBanner(
+            key: const Key('templates-intro'),
+            tint: context.tints.blue,
+            icon: Icons.info_rounded,
+            title: l10n.templatesIntro,
+          ),
+          const SizedBox(height: TicketSurSpacing.md),
+          for (final category in categories!)
+            Card(
+              key: Key('templates-category-${category.id}'),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => unawaited(
+                  context.push(AppRoutes.ticketTemplate(eventId, category.id)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(TicketSurSpacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _preview(art!, art.templateFor(category.id), category),
+                      const SizedBox(height: TicketSurSpacing.xs),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  category.name,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                Text(
+                                  _templateLabel(
+                                    l10n,
+                                    art.templates[category.id],
+                                    art.templateFor(category.id),
                                   ),
-                                  Text(
-                                    _templateLabel(
-                                      l10n,
-                                      art.templates[category.id],
-                                      art.templateFor(category.id),
-                                    ),
-                                    key: Key('templates-label-${category.id}'),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall,
-                                  ),
-                                ],
-                              ),
+                                  key: Key('templates-label-${category.id}'),
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
                             ),
-                            const Icon(Icons.chevron_right_rounded),
-                          ],
-                        ),
-                      ],
-                    ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
-          ],
-        ),
-      },
+            ),
+        ],
+      ),
+    };
+    if (embedded) return body;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.templatesTitle)),
+      body: body,
     );
   }
 
