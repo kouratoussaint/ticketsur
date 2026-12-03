@@ -11915,4 +11915,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgePrintAction => 'Print or send';
+
+  @override
+  String get dashboardBadgesTitle => 'Access badges';
+
+  @override
+  String dashboardBadgesToday(int passages, int people) {
+    final intl.NumberFormat passagesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String passagesString = passagesNumberFormat.format(passages);
+    final intl.NumberFormat peopleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String peopleString = peopleNumberFormat.format(people);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      passages,
+      locale: localeName,
+      other: '$passagesString entries today',
+      one: '1 entry today',
+      zero: 'No entry today',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$peopleString people',
+      one: '1 person',
+      zero: 'no one',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String dashboardBadgesRefused(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges refused today',
+      one: '1 badge refused today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardBadgesTotal(int passages, int badges) {
+    final intl.NumberFormat passagesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String passagesString = passagesNumberFormat.format(passages);
+    final intl.NumberFormat badgesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String badgesString = badgesNumberFormat.format(badges);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      passages,
+      locale: localeName,
+      other: '$passagesString entries since the start',
+      one: '1 entry since the start',
+      zero: 'No entry since the start',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      badges,
+      locale: localeName,
+      other: '$badgesString active badges',
+      one: '1 active badge',
+      zero: 'no active badge',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get dashboardBadgesByCategory => 'By category (today)';
+
+  @override
+  String get dashboardBadgesByDoor => 'By door (today)';
+
+  @override
+  String dashboardBadgesCategoryLine(int people, int total) {
+    final intl.NumberFormat peopleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String peopleString = peopleNumberFormat.format(people);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$peopleString people today',
+      one: '1 person today',
+      zero: 'No one today',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString entries in total',
+      one: '1 entry in total',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String dashboardBadgesDoorLine(int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString entries in total',
+      one: '1 entry in total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardBadgesNote =>
+      'Kept apart from public entries: badges count neither in attendance nor in billing.';
 }

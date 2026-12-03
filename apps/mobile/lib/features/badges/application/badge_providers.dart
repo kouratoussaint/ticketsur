@@ -34,6 +34,13 @@ final FutureProviderFamily<List<BadgePassage>, String> badgePassagesProvider =
       retry: (retryCount, error) => null,
     );
 
+/// Passages des badges d'un événement pour le tableau de bord (ADR 0068).
+final FutureProviderFamily<BadgeStats, String> eventBadgeStatsProvider =
+    FutureProvider.autoDispose.family<BadgeStats, String>(
+      (ref, eventId) => ref.read(badgeRepositoryProvider).stats(eventId),
+      retry: (retryCount, error) => null,
+    );
+
 /// Relit les réglages et les badges d'un événement après une modification.
 void refreshBadges(WidgetRef ref, String eventId) {
   ref

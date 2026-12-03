@@ -12003,4 +12003,124 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get badgePrintAction => 'Imprimer ou envoyer';
+
+  @override
+  String get dashboardBadgesTitle => 'Badges d\'accès';
+
+  @override
+  String dashboardBadgesToday(int passages, int people) {
+    final intl.NumberFormat passagesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String passagesString = passagesNumberFormat.format(passages);
+    final intl.NumberFormat peopleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String peopleString = peopleNumberFormat.format(people);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      passages,
+      locale: localeName,
+      other: '$passagesString passages aujourd\'hui',
+      one: '1 passage aujourd\'hui',
+      zero: 'Aucun passage aujourd\'hui',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$peopleString personnes',
+      one: '1 personne',
+      zero: 'aucune personne',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String dashboardBadgesRefused(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString badges refusés aujourd\'hui',
+      one: '1 badge refusé aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardBadgesTotal(int passages, int badges) {
+    final intl.NumberFormat passagesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String passagesString = passagesNumberFormat.format(passages);
+    final intl.NumberFormat badgesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String badgesString = badgesNumberFormat.format(badges);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      passages,
+      locale: localeName,
+      other: '$passagesString passages depuis le début',
+      one: '1 passage depuis le début',
+      zero: 'Aucun passage depuis le début',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      badges,
+      locale: localeName,
+      other: '$badgesString badges actifs',
+      one: '1 badge actif',
+      zero: 'aucun badge actif',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get dashboardBadgesByCategory => 'Par catégorie (aujourd\'hui)';
+
+  @override
+  String get dashboardBadgesByDoor => 'Par porte (aujourd\'hui)';
+
+  @override
+  String dashboardBadgesCategoryLine(int people, int total) {
+    final intl.NumberFormat peopleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String peopleString = peopleNumberFormat.format(people);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$peopleString personnes aujourd\'hui',
+      one: '1 personne aujourd\'hui',
+      zero: 'Personne aujourd\'hui',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString passages au total',
+      one: '1 passage au total',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String dashboardBadgesDoorLine(int total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$totalString passages au total',
+      one: '1 passage au total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardBadgesNote =>
+      'Séparés des entrées du public : les badges ne comptent ni dans la présence ni dans la facturation.';
 }

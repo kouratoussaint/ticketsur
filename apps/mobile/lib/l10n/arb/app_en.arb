@@ -3004,5 +3004,14 @@
   "badgeSendAppMissing": "App not found on this phone.",
   "badgeSendOpened": "Message ready: tap Send in the app.",
   "badgesActionPrint": "Print",
-  "badgePrintAction": "Print or send"
+  "badgePrintAction": "Print or send",
+  "dashboardBadgesTitle": "Access badges",
+  "dashboardBadgesToday": "{passages, plural, =0{No entry today} =1{1 entry today} other{{passages} entries today}} · {people, plural, =0{no one} =1{1 person} other{{people} people}}",
+  "dashboardBadgesRefused": "{count, plural, =1{1 badge refused today} other{{count} badges refused today}}",
+  "dashboardBadgesTotal": "{passages, plural, =0{No entry since the start} =1{1 entry since the start} other{{passages} entries since the start}} · {badges, plural, =0{no active badge} =1{1 active badge} other{{badges} active badges}}",
+  "dashboardBadgesByCategory": "By category (today)",
+  "dashboardBadgesByDoor": "By door (today)",
+  "dashboardBadgesCategoryLine": "{people, plural, =0{No one today} =1{1 person today} other{{people} people today}} · {total, plural, =1{1 entry in total} other{{total} entries in total}}",
+  "dashboardBadgesDoorLine": "{total, plural, =1{1 entry in total} other{{total} entries in total}}",
+  "dashboardBadgesNote": "Kept apart from public entries: badges count neither in attendance nor in billing."
 }

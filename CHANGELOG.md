@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0068)
+- **Badges au tableau de bord** : carte « Badges d'accès » avec les passages et les personnes du jour, les refus, le total, et le détail par catégorie et par porte, séparés des entrées du public. Migration 7500.
+
 ### Ajouté (ADR 0067)
 - **Badges imprimés et envoyés** : les 13 designs dessinés en vrai (aperçu de « Design des badges » en A6 ou en carte CR80) ; « Imprimer ou envoyer » depuis la liste, la sélection ou la fiche d'un badge : PDF de 4 badges A6 par feuille A4 à taille réelle ou de 9 cartes CR80, QR net en vecteur, traits de coupe ; ou une image par badge à envoyer par WhatsApp, SMS ou à partager.
 

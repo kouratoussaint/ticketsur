@@ -470,6 +470,9 @@ abstract interface class BadgeRepository {
     Map<String, String>? categoryMap,
   });
 
+  /// Passages des badges pour le tableau de bord (`event_badge_stats`).
+  Future<BadgeStats> stats(String eventId);
+
   /// QR des badges actifs (1 à 200) pour l'impression et l'envoi ; refusé
   /// si une catégorie exige une photo absente (`photoMissing`).
   Future<List<BadgeQr>> exportQr(List<String> badgeIds);
@@ -483,6 +486,86 @@ abstract interface class BadgeRepository {
     Map<String, Object?>? design,
     Map<String, bool>? fields,
   });
+}
+
+/// Compteurs de passages (acceptés, personnes distinctes, refus).
+typedef BadgeCounts = ({int passages, int people, int refused});
+
+/// Ligne d'un tableau de passages : catégorie ou porte.
+typedef BadgeStatsRow = ({
+  String id,
+  String name,
+  String? color,
+  int badges,
+  int passagesToday,
+  int peopleToday,
+  int passages,
+});
+
+/// Passages des badges d'un événement (tableau de bord, ADR 0068) : séparés
+/// des entrées du public ; jamais de nom ni de QR.
+@immutable
+final class BadgeStats {
+  const new({
+    this.badges = 0,
+    this.revoked = 0,
+    this.today = (passages: 0, people: 0, refused: 0),
+    this.total = (passages: 0, people: 0, refused: 0),
+    this.lastPassageAt,
+    this.categories = const [],
+    this.doors = const [],
+  });
+
+  factory fromJson(Map<String, Object?> json) {
+    int n(Object? value) => value is num ? value.toInt() : 0;
+    BadgeCounts counts(Object? value) {
+      final map = value is Map ? value : const <Object?, Object?>{};
+      return (
+        passages: n(map['passages']),
+        people: n(map['people']),
+        refused: n(map['refused']),
+      );
+    }
+
+    List<BadgeStatsRow> rows(Object? value) => [
+      for (final row in value is List ? value : const [])
+        if (row is Map)
+          (
+            id: '${row['id']}',
+            name: '${row['name'] ?? ''}',
+            color: row['color'] as String?,
+            badges: n(row['badges']),
+            passagesToday: n(row['passages_today']),
+            peopleToday: n(row['people_today']),
+            passages: n(row['passages']),
+          ),
+    ];
+
+    return BadgeStats(
+      badges: n(json['badges']),
+      revoked: n(json['revoked']),
+      today: counts(json['today']),
+      total: counts(json['total']),
+      lastPassageAt: switch (json['last_passage_at']) {
+        final String value => DateTime.tryParse(value)?.toUtc(),
+        _ => null,
+      },
+      categories: rows(json['categories']),
+      doors: rows(json['doors']),
+    );
+  }
+
+  /// Badges actifs et révoqués.
+  final int badges;
+  final int revoked;
+  final BadgeCounts today;
+  final BadgeCounts total;
+  final DateTime? lastPassageAt;
+  final List<BadgeStatsRow> categories;
+  final List<BadgeStatsRow> doors;
+
+  /// Rien à montrer : aucun badge ni aucun passage.
+  bool get isEmpty => badges == 0 && total.passages == 0;
 }
 
 /// QR d'un badge actif (`export_access_badges`). Le jeton est un secret au
