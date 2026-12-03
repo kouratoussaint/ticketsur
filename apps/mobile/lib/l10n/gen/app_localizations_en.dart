@@ -12583,4 +12583,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditTicketFieldsUpdated => 'Details shown changed';
+
+  @override
+  String get invitationGuestLabel => 'Addressed to';
+
+  @override
+  String get invitationCardMention => 'INVITATION CARD';
+
+  @override
+  String invitationFormulaOfficial(String structure) {
+    return '$structure is honoured to invite you to';
+  }
+
+  @override
+  String get invitationDateLabel => 'Date:';
+
+  @override
+  String get invitationPlaceLabel => 'Venue:';
+
+  @override
+  String get invitationDesign1 => 'Elegance';
+
+  @override
+  String get invitationDesign2 => 'Starry night';
+
+  @override
+  String get invitationDesign3 => 'Black and gold gala';
+
+  @override
+  String get invitationDesign4 => 'Faso Dan Fani';
+
+  @override
+  String get invitationDesign5 => 'Floral';
+
+  @override
+  String get invitationDesign6 => 'Modern';
+
+  @override
+  String get invitationDesign7 => 'Official';
+
+  @override
+  String get invitationDesign8 => 'Photo';
+
+  @override
+  String get ticketFormatBand => 'Strip';
+
+  @override
+  String get ticketFormatCardLandscape => 'Landscape card';
+
+  @override
+  String get ticketFormatCardPortrait => 'Portrait card';
+
+  @override
+  String get ticketFormatCardHint => 'A6 card (148 × 105 mm), 4 per A4 sheet';
+
+  @override
+  String get ticketFormatBandHint => 'Like a ticket, 2 to 8 per A4 sheet';
+
+  @override
+  String invitationTemplatesTitle(String category) {
+    return 'Invitation design · $category';
+  }
+
+  @override
+  String get invitationFormatSection => 'Format';
+
+  @override
+  String get invitationDesignsSection => 'Invitation designs';
+
+  @override
+  String get invitationDesignsHint =>
+      'Preview with your event and a sample guest.';
+
+  @override
+  String get invitationUseTicketTheme => 'Use a ticket theme';
+
+  @override
+  String get invitationUseTicketThemeHint =>
+      'The 12 ticket themes, with the word “Invitation”.';
+
+  @override
+  String get invitationBackToDesigns => 'Back to invitation designs';
+
+  @override
+  String get invitationSampleGuest => 'Awa Ouédraogo';
+
+  @override
+  String templatesInvitationChosen(String name, String format) {
+    return 'Invitation design: $name · $format';
+  }
+
+  @override
+  String get templateCopyInvitationsOnly =>
+      'An invitation design can only be used by invitation categories.';
+
+  @override
+  String get printCardsPerSheet =>
+      'Invitation cards: 4 per A4 sheet, actual size (A6).';
+
+  @override
+  String printCardsOnly(int count, int sheets) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat sheetsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String sheetsString = sheetsNumberFormat.format(sheets);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString invitation cards',
+      one: '1 invitation card',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      sheets,
+      locale: localeName,
+      other: '$sheetsString sheets',
+      one: '1 sheet',
+    );
+    return '$_temp0: 4 per A4 sheet, actual size (A6), on $_temp1.';
+  }
+
+  @override
+  String printCardsApart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $countString invitation cards are printed',
+      one: 'The invitation card is printed',
+    );
+    return '$_temp0 on separate sheets, 4 per sheet.';
+  }
+
+  @override
+  String get printCardsHint =>
+      'Cut along the marks. Print at 100%, without fitting to the page.';
 }

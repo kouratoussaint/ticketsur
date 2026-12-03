@@ -19059,6 +19059,198 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Informations affichées modifiées'**
   String get auditTicketFieldsUpdated;
+
+  /// No description provided for @invitationGuestLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l\'attention de'**
+  String get invitationGuestLabel;
+
+  /// No description provided for @invitationCardMention.
+  ///
+  /// In fr, this message translates to:
+  /// **'CARTON D\'INVITATION'**
+  String get invitationCardMention;
+
+  /// No description provided for @invitationFormulaOfficial.
+  ///
+  /// In fr, this message translates to:
+  /// **'{structure} a l\'honneur de vous convier à'**
+  String invitationFormulaOfficial(String structure);
+
+  /// No description provided for @invitationDateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date :'**
+  String get invitationDateLabel;
+
+  /// No description provided for @invitationPlaceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu :'**
+  String get invitationPlaceLabel;
+
+  /// No description provided for @invitationDesign1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élégance'**
+  String get invitationDesign1;
+
+  /// No description provided for @invitationDesign2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuit étoilée'**
+  String get invitationDesign2;
+
+  /// No description provided for @invitationDesign3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gala noir et or'**
+  String get invitationDesign3;
+
+  /// No description provided for @invitationDesign4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faso Dan Fani'**
+  String get invitationDesign4;
+
+  /// No description provided for @invitationDesign5.
+  ///
+  /// In fr, this message translates to:
+  /// **'Floral'**
+  String get invitationDesign5;
+
+  /// No description provided for @invitationDesign6.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moderne'**
+  String get invitationDesign6;
+
+  /// No description provided for @invitationDesign7.
+  ///
+  /// In fr, this message translates to:
+  /// **'Officiel'**
+  String get invitationDesign7;
+
+  /// No description provided for @invitationDesign8.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get invitationDesign8;
+
+  /// No description provided for @ticketFormatBand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bande'**
+  String get ticketFormatBand;
+
+  /// No description provided for @ticketFormatCardLandscape.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte paysage'**
+  String get ticketFormatCardLandscape;
+
+  /// No description provided for @ticketFormatCardPortrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte portrait'**
+  String get ticketFormatCardPortrait;
+
+  /// No description provided for @ticketFormatCardHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte A6 (148 × 105 mm), 4 par feuille A4'**
+  String get ticketFormatCardHint;
+
+  /// No description provided for @ticketFormatBandHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme un ticket, de 2 à 8 par feuille A4'**
+  String get ticketFormatBandHint;
+
+  /// No description provided for @invitationTemplatesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèle des invitations · {category}'**
+  String invitationTemplatesTitle(String category);
+
+  /// No description provided for @invitationFormatSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format'**
+  String get invitationFormatSection;
+
+  /// No description provided for @invitationDesignsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèles d\'invitation'**
+  String get invitationDesignsSection;
+
+  /// No description provided for @invitationDesignsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu avec votre événement et un invité d\'exemple.'**
+  String get invitationDesignsHint;
+
+  /// No description provided for @invitationUseTicketTheme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser un thème de ticket'**
+  String get invitationUseTicketTheme;
+
+  /// No description provided for @invitationUseTicketThemeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les 12 thèmes des tickets, avec la mention « Invitation ».'**
+  String get invitationUseTicketThemeHint;
+
+  /// No description provided for @invitationBackToDesigns.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir aux modèles d\'invitation'**
+  String get invitationBackToDesigns;
+
+  /// No description provided for @invitationSampleGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Awa Ouédraogo'**
+  String get invitationSampleGuest;
+
+  /// No description provided for @templatesInvitationChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèle d\'invitation : {name} · {format}'**
+  String templatesInvitationChosen(String name, String format);
+
+  /// No description provided for @templateCopyInvitationsOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un modèle d\'invitation ne peut servir qu\'aux catégories d\'invitations.'**
+  String get templateCopyInvitationsOnly;
+
+  /// No description provided for @printCardsPerSheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cartes d\'invitation : 4 par feuille A4, à taille réelle (A6).'**
+  String get printCardsPerSheet;
+
+  /// No description provided for @printCardsOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 carte d\'invitation} other{{count} cartes d\'invitation}} : 4 par feuille A4, à taille réelle (A6), sur {sheets, plural, =1{1 feuille} other{{sheets} feuilles}}.'**
+  String printCardsOnly(int count, int sheets);
+
+  /// No description provided for @printCardsApart.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{La carte d\'invitation est imprimée} other{Les {count} cartes d\'invitation sont imprimées}} sur des feuilles à part, 4 par feuille.'**
+  String printCardsApart(int count);
+
+  /// No description provided for @printCardsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coupez le long des repères. Imprimez à 100 %, sans ajuster à la page.'**
+  String get printCardsHint;
 }
 
 class _AppLocalizationsDelegate

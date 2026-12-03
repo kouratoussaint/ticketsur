@@ -7030,5 +7030,81 @@
   "ticketFieldFormula": "Formule d'invitation",
   "ticketFieldEntries": "Nombre d'entrées",
   "ticketFieldInvitationMention": "Mention « INVITATION »",
-  "auditTicketFieldsUpdated": "Informations affichées modifiées"
+  "auditTicketFieldsUpdated": "Informations affichées modifiées",
+  "invitationGuestLabel": "À l'attention de",
+  "invitationCardMention": "CARTON D'INVITATION",
+  "invitationFormulaOfficial": "{structure} a l'honneur de vous convier à",
+  "@invitationFormulaOfficial": {
+    "placeholders": {
+      "structure": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationDateLabel": "Date :",
+  "invitationPlaceLabel": "Lieu :",
+  "invitationDesign1": "Élégance",
+  "invitationDesign2": "Nuit étoilée",
+  "invitationDesign3": "Gala noir et or",
+  "invitationDesign4": "Faso Dan Fani",
+  "invitationDesign5": "Floral",
+  "invitationDesign6": "Moderne",
+  "invitationDesign7": "Officiel",
+  "invitationDesign8": "Photo",
+  "ticketFormatBand": "Bande",
+  "ticketFormatCardLandscape": "Carte paysage",
+  "ticketFormatCardPortrait": "Carte portrait",
+  "ticketFormatCardHint": "Carte A6 (148 × 105 mm), 4 par feuille A4",
+  "ticketFormatBandHint": "Comme un ticket, de 2 à 8 par feuille A4",
+  "invitationTemplatesTitle": "Modèle des invitations · {category}",
+  "@invitationTemplatesTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationFormatSection": "Format",
+  "invitationDesignsSection": "Modèles d'invitation",
+  "invitationDesignsHint": "Aperçu avec votre événement et un invité d'exemple.",
+  "invitationUseTicketTheme": "Utiliser un thème de ticket",
+  "invitationUseTicketThemeHint": "Les 12 thèmes des tickets, avec la mention « Invitation ».",
+  "invitationBackToDesigns": "Revenir aux modèles d'invitation",
+  "invitationSampleGuest": "Awa Ouédraogo",
+  "templatesInvitationChosen": "Modèle d'invitation : {name} · {format}",
+  "@templatesInvitationChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "templateCopyInvitationsOnly": "Un modèle d'invitation ne peut servir qu'aux catégories d'invitations.",
+  "printCardsPerSheet": "Cartes d'invitation : 4 par feuille A4, à taille réelle (A6).",
+  "printCardsOnly": "{count, plural, =1{1 carte d'invitation} other{{count} cartes d'invitation}} : 4 par feuille A4, à taille réelle (A6), sur {sheets, plural, =1{1 feuille} other{{sheets} feuilles}}.",
+  "@printCardsOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "sheets": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "printCardsApart": "{count, plural, =1{La carte d'invitation est imprimée} other{Les {count} cartes d'invitation sont imprimées}} sur des feuilles à part, 4 par feuille.",
+  "@printCardsApart": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "printCardsHint": "Coupez le long des repères. Imprimez à 100 %, sans ajuster à la page."
 }

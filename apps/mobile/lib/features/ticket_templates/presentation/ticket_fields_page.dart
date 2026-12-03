@@ -271,17 +271,26 @@ class _TicketFieldsPageState extends ConsumerState<TicketFieldsPage> {
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: TicketSurSpacing.xs),
-                TicketArtwork(
-                  key: const Key('ticket-fields-preview'),
-                  art: art,
-                  template: template,
-                  categoryName: sample?.name ?? l10n.ticketFieldCategoryName,
-                  invitation: invitation,
-                  number: 123,
-                  reference: 'TS-7K2M-9QXA',
-                  token: 'TS1.${'A' * 43}',
-                  holderName: 'Awa Ouédraogo',
-                  display: preview,
+                // Une carte d'invitation reste à une hauteur raisonnable.
+                Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: template.format.card ? 240 : double.infinity,
+                    ),
+                    child: TicketArtwork(
+                      key: const Key('ticket-fields-preview'),
+                      art: art,
+                      template: template,
+                      categoryName:
+                          sample?.name ?? l10n.ticketFieldCategoryName,
+                      invitation: invitation,
+                      number: 123,
+                      reference: 'TS-7K2M-9QXA',
+                      token: 'TS1.${'A' * 43}',
+                      holderName: 'Awa Ouédraogo',
+                      display: preview,
+                    ),
+                  ),
                 ),
               ],
             ),

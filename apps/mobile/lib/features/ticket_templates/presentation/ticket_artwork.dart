@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ticketsur/design_system/widgets/cached_network_image.dart';
@@ -10,6 +12,8 @@ import 'package:ticketsur/features/events/presentation/event_copy.dart';
 import 'package:ticketsur/features/ticket_templates/domain/ticket_template.dart';
 import 'package:ticketsur/features/ticket_templates/domain/ticket_theme.dart';
 import 'package:ticketsur/l10n/l10n.dart';
+
+part 'invitation_art.dart';
 
 /// Logo Tikéo du talon (réduit au décodage : il est dessiné en 70 × 28).
 const ImageProvider ticketStubLogo = ResizeImage(
@@ -64,9 +68,12 @@ class TicketArtwork extends StatelessWidget {
   /// Images à charger avant un rendu hors écran.
   static List<ImageProvider> imagesOf(TicketArt art, TicketTemplate template) =>
       [
-        if (template is BuiltinTemplate) ...[
+        if (template is BuiltinTemplate || template is InvitationTemplate) ...[
           ticketStubLogo,
-          if (art.event.coverUrl case final url?) networkImage(url),
+          if (art.event.coverUrl case final url?
+              when template is BuiltinTemplate ||
+                  (template is InvitationTemplate && template.design == 8))
+            networkImage(url),
           if (art.organizationLogoUrl case final url?) networkImage(url),
         ],
         if (template case CustomTemplate(:final localBytes?))
@@ -84,6 +91,10 @@ class TicketArtwork extends StatelessWidget {
         final BuiltinTemplate builtin => _BuiltinTicket(
           widget: this,
           template: builtin,
+        ),
+        final InvitationTemplate invitation => _InvitationTicket(
+          widget: this,
+          template: invitation,
         ),
         final CustomTemplate custom => _CustomTicket(
           widget: this,
@@ -523,7 +534,12 @@ class _Info extends StatelessWidget {
 
 /// Logo de la structure dans un rond, ou ses initiales sur l'accent.
 class _OrganizationMark extends StatelessWidget {
-  const new({required this.name, required this.logoUrl, required this.accent});
+  const new({
+    required this.name,
+    required this.logoUrl,
+    required this.accent,
+    super.key,
+  });
 
   final String name;
   final String? logoUrl;

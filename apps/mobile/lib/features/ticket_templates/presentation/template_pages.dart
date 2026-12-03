@@ -45,6 +45,26 @@ String themeName(AppLocalizations l10n, int id) => switch (id) {
   _ => l10n.ticketTheme12,
 };
 
+/// Nom d'un modèle d'invitation (ADR 0073).
+String invitationDesignName(AppLocalizations l10n, int id) => switch (id) {
+  1 => l10n.invitationDesign1,
+  2 => l10n.invitationDesign2,
+  3 => l10n.invitationDesign3,
+  4 => l10n.invitationDesign4,
+  5 => l10n.invitationDesign5,
+  6 => l10n.invitationDesign6,
+  7 => l10n.invitationDesign7,
+  _ => l10n.invitationDesign8,
+};
+
+/// Nom d'un format (bande, carte paysage, carte portrait).
+String ticketFormatName(AppLocalizations l10n, TicketFormat format) =>
+    switch (format) {
+      TicketFormat.band => l10n.ticketFormatBand,
+      TicketFormat.cardLandscape => l10n.ticketFormatCardLandscape,
+      TicketFormat.cardPortrait => l10n.ticketFormatCardPortrait,
+    };
+
 /// Message d'un échec d'enregistrement ou d'import.
 String templateFailureText(AppLocalizations l10n, TemplateFailure failure) =>
     switch (failure) {
@@ -59,20 +79,36 @@ String templateFailureText(AppLocalizations l10n, TemplateFailure failure) =>
       TemplateFailure.network => l10n.templateErrorNetwork,
     };
 
-/// Aperçu dessiné avec des données d'exemple et l'événement réel.
-TicketArtArtwork _preview(
+/// Aperçu dessiné avec des données d'exemple et l'événement réel ; un
+/// invité d'exemple sur les modèles d'invitation.
+Widget _preview(
+  BuildContext context,
   TicketArt art,
   TicketTemplate template,
   TicketCategory category, {
   Key? key,
-}) => TicketArtArtwork(
-  key: key,
-  art: art,
-  template: template,
-  categoryName: category.name,
-  invitation: category.isInvitation,
-  display: art.displayFor(category.id, invitation: category.isInvitation),
-);
+  double maxHeight = 360,
+}) {
+  final artwork = TicketArtArtwork(
+    key: key,
+    art: art,
+    template: template,
+    categoryName: category.name,
+    invitation: category.isInvitation,
+    holderName: template is InvitationTemplate
+        ? context.l10n.invitationSampleGuest
+        : null,
+    display: art.displayFor(category.id, invitation: category.isInvitation),
+  );
+  // Une carte portrait ne prend pas tout l'écran.
+  if (template.format != TicketFormat.cardPortrait) return artwork;
+  return Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: artwork,
+    ),
+  );
+}
 
 /// [TicketArtwork] avec les données d'exemple.
 class TicketArtArtwork extends StatelessWidget {
@@ -247,7 +283,12 @@ class TicketTemplatesPage extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _preview(art!, art.templateFor(category.id), category),
+                      _preview(
+                        context,
+                        art!,
+                        art.templateFor(category.id),
+                        category,
+                      ),
                       const SizedBox(height: TicketSurSpacing.xs),
                       Row(
                         children: [
@@ -311,6 +352,11 @@ class TicketTemplatesPage extends ConsumerWidget {
     (BuiltinTemplate(:final themeId), _) => l10n.templatesChosen(
       themeName(l10n, themeId),
     ),
+    (InvitationTemplate(:final design, :final format), _) =>
+      l10n.templatesInvitationChosen(
+        invitationDesignName(l10n, design),
+        ticketFormatName(l10n, format),
+      ),
     _ => l10n.templatesCustom,
   };
 }
@@ -329,17 +375,35 @@ class TemplateEditorPage extends ConsumerStatefulWidget {
 class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
   TicketTemplate? _selected;
   bool _singleFont = false;
+
+  /// Catégorie d'invitations : modèles d'invitation (sinon thèmes de
+  /// tickets et design importé, comme aujourd'hui).
+  bool _invitationDesigns = false;
+
+  /// Format des modèles d'invitation proposés.
+  TicketFormat _format = TicketFormat.cardLandscape;
   String _mimeType = 'image/jpeg';
   bool _busy = false;
   bool _initialized = false;
 
-  void _init(TicketArt art) {
+  void _init(TicketArt art, TicketCategory category) {
     if (_initialized) return;
     _initialized = true;
     final current = art.templateFor(widget.categoryId);
     _selected = current;
     if (current is BuiltinTemplate) _singleFont = current.singleFontTitle;
+    final saved = art.templates[widget.categoryId];
+    _invitationDesigns =
+        category.isInvitation && (saved == null || saved is InvitationTemplate);
+    if (current is InvitationTemplate) _format = current.format;
   }
+
+  void _chooseFormat(TicketFormat format) => setState(() {
+    _format = format;
+    if (_selected case final InvitationTemplate invitation) {
+      _selected = invitation.copyWith(format: format);
+    }
+  });
 
   TicketTemplate _effective() => switch (_selected) {
     final BuiltinTemplate builtin => builtin.copyWith(
@@ -466,7 +530,12 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _CopySheet(categories: others),
+      builder: (_) => _CopySheet(
+        categories: others,
+        note: _effective() is InvitationTemplate
+            ? context.l10n.templateCopyInvitationsOnly
+            : null,
+      ),
     );
     if (chosen == null || chosen.isEmpty || !mounted) return;
     await _save(event, others: chosen);
@@ -509,6 +578,94 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
     }
   }
 
+  /// Format, puis les 8 modèles d'invitation et le lien vers les thèmes
+  /// de tickets (maquette I3).
+  List<Widget> _invitationSection(TicketArt art, TicketCategory category) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final selected = _selected;
+    return [
+      Text(l10n.invitationFormatSection, style: theme.textTheme.titleMedium),
+      const SizedBox(height: TicketSurSpacing.xs),
+      Wrap(
+        spacing: TicketSurSpacing.xs,
+        runSpacing: TicketSurSpacing.xs,
+        children: [
+          for (final format in const [
+            TicketFormat.cardLandscape,
+            TicketFormat.cardPortrait,
+            TicketFormat.band,
+          ])
+            ChoiceChip(
+              key: Key('invitation-format-${format.wireName}'),
+              label: Text(ticketFormatName(l10n, format)),
+              selected: _format == format,
+              onSelected: _busy ? null : (_) => _chooseFormat(format),
+            ),
+        ],
+      ),
+      const SizedBox(height: TicketSurSpacing.xxs),
+      Text(
+        _format.card ? l10n.ticketFormatCardHint : l10n.ticketFormatBandHint,
+        key: const Key('invitation-format-hint'),
+        style: theme.textTheme.bodySmall,
+      ),
+      const SizedBox(height: TicketSurSpacing.md),
+      Text(l10n.invitationDesignsSection, style: theme.textTheme.titleMedium),
+      const SizedBox(height: TicketSurSpacing.xxs),
+      Text(l10n.invitationDesignsHint, style: theme.textTheme.bodySmall),
+      const SizedBox(height: TicketSurSpacing.xs),
+      for (var row = 1; row <= InvitationTemplate.count; row += 2)
+        Padding(
+          padding: const EdgeInsets.only(bottom: TicketSurSpacing.sm),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final id in [row, row + 1]) ...[
+                if (id > row) const SizedBox(width: TicketSurSpacing.sm),
+                Expanded(
+                  child: _DesignChoice(
+                    key: Key('template-invitation-$id'),
+                    label: invitationDesignName(l10n, id),
+                    selected:
+                        selected is InvitationTemplate && selected.design == id,
+                    onTap: _busy
+                        ? null
+                        : () => setState(
+                            () => _selected = InvitationTemplate(
+                              id,
+                              format: _format,
+                            ),
+                          ),
+                    preview: _preview(
+                      context,
+                      art,
+                      InvitationTemplate(id, format: _format),
+                      category,
+                      maxHeight: 260,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          key: const Key('invitation-use-ticket-theme'),
+          leading: const Icon(Icons.confirmation_number_rounded),
+          title: Text(l10n.invitationUseTicketTheme),
+          subtitle: Text(l10n.invitationUseTicketThemeHint),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: _busy
+              ? null
+              : () => setState(() => _invitationDesigns = false),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -523,21 +680,31 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
         body: const Center(child: CircularProgressIndicator()),
       );
     }
-    _init(art);
+    _init(art, category);
     final effective = _effective();
+    // Un modèle d'invitation ne sert qu'aux catégories d'invitations.
     final others = [
       for (final c in data.categories.value ?? const <TicketCategory>[])
-        if (c.id != widget.categoryId) c,
+        if (c.id != widget.categoryId &&
+            (effective is! InvitationTemplate || c.isInvitation))
+          c,
     ];
     final saved = art.templates[widget.categoryId];
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.templateEditorTitle(category.name))),
+      appBar: AppBar(
+        title: Text(
+          category.isInvitation
+              ? l10n.invitationTemplatesTitle(category.name)
+              : l10n.templateEditorTitle(category.name),
+        ),
+      ),
       body: ListView(
         key: const Key('template-editor'),
         padding: const EdgeInsets.all(TicketSurSpacing.md),
         children: [
           _preview(
+            context,
             art,
             effective,
             category,
@@ -559,81 +726,104 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
             label: Text(l10n.templateFields),
           ),
           const SizedBox(height: TicketSurSpacing.md),
-          Text(l10n.templateBuiltinSection, style: theme.textTheme.titleMedium),
-          const SizedBox(height: TicketSurSpacing.xs),
-          for (var row = 0; row < ticketThemes.length; row += 2)
-            Padding(
-              padding: const EdgeInsets.only(bottom: TicketSurSpacing.sm),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, ticketTheme)
-                      in ticketThemes.skip(row).take(2).indexed) ...[
-                    if (i > 0) const SizedBox(width: TicketSurSpacing.sm),
-                    Expanded(
-                      child: _ThemeChoice(
-                        art: art,
-                        category: category,
-                        themeId: ticketTheme.id,
-                        singleFont: _singleFont,
-                        selected:
-                            _selected is BuiltinTemplate &&
-                            (_selected! as BuiltinTemplate).themeId ==
-                                ticketTheme.id,
-                        onTap: _busy
-                            ? null
-                            : () => setState(
-                                () =>
-                                    _selected = BuiltinTemplate(ticketTheme.id),
-                              ),
-                      ),
-                    ),
-                  ],
-                ],
+          if (_invitationDesigns)
+            ..._invitationSection(art, category)
+          else ...[
+            if (category.isInvitation)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('invitation-back-to-designs'),
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() => _invitationDesigns = true),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: Text(l10n.invitationBackToDesigns),
+                ),
               ),
+            Text(
+              l10n.templateBuiltinSection,
+              style: theme.textTheme.titleMedium,
             ),
-          if (effective is BuiltinTemplate)
-            SwitchListTile(
-              key: const Key('template-single-font'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.templateSingleFont),
-              subtitle: Text(l10n.templateSingleFontHint),
-              value: _singleFont,
-              onChanged: _busy
-                  ? null
-                  : (value) => setState(() => _singleFont = value),
+            const SizedBox(height: TicketSurSpacing.xs),
+            for (var row = 0; row < ticketThemes.length; row += 2)
+              Padding(
+                padding: const EdgeInsets.only(bottom: TicketSurSpacing.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (i, ticketTheme)
+                        in ticketThemes.skip(row).take(2).indexed) ...[
+                      if (i > 0) const SizedBox(width: TicketSurSpacing.sm),
+                      Expanded(
+                        child: _ThemeChoice(
+                          art: art,
+                          category: category,
+                          themeId: ticketTheme.id,
+                          singleFont: _singleFont,
+                          selected:
+                              _selected is BuiltinTemplate &&
+                              (_selected! as BuiltinTemplate).themeId ==
+                                  ticketTheme.id,
+                          onTap: _busy
+                              ? null
+                              : () => setState(
+                                  () => _selected = BuiltinTemplate(
+                                    ticketTheme.id,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            if (effective is BuiltinTemplate)
+              SwitchListTile(
+                key: const Key('template-single-font'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.templateSingleFont),
+                subtitle: Text(l10n.templateSingleFontHint),
+                value: _singleFont,
+                onChanged: _busy
+                    ? null
+                    : (value) => setState(() => _singleFont = value),
+              ),
+            if (effective case final BuiltinTemplate builtin
+                when art.event.coverUrl != null)
+              OutlinedButton.icon(
+                key: const Key('template-crop'),
+                onPressed: _busy
+                    ? null
+                    : () => unawaited(_crop(art, category, builtin)),
+                icon: const Icon(Icons.crop_rounded),
+                label: Text(l10n.templateCrop),
+              ),
+            const SizedBox(height: TicketSurSpacing.sm),
+            Text(
+              l10n.templateCustomSection,
+              style: theme.textTheme.titleMedium,
             ),
-          if (effective case final BuiltinTemplate builtin
-              when art.event.coverUrl != null)
-            OutlinedButton.icon(
-              key: const Key('template-crop'),
-              onPressed: _busy
-                  ? null
-                  : () => unawaited(_crop(art, category, builtin)),
-              icon: const Icon(Icons.crop_rounded),
-              label: Text(l10n.templateCrop),
-            ),
-          const SizedBox(height: TicketSurSpacing.sm),
-          Text(l10n.templateCustomSection, style: theme.textTheme.titleMedium),
-          const SizedBox(height: TicketSurSpacing.xxs),
-          Text(l10n.templateImportHint, style: theme.textTheme.bodySmall),
-          const SizedBox(height: TicketSurSpacing.xs),
-          OutlinedButton.icon(
-            key: const Key('template-import'),
-            onPressed: _busy ? null : () => unawaited(_import(art, category)),
-            icon: const Icon(Icons.upload_file_rounded),
-            label: Text(l10n.templateImport),
-          ),
-          if (effective case final CustomTemplate custom) ...[
+            const SizedBox(height: TicketSurSpacing.xxs),
+            Text(l10n.templateImportHint, style: theme.textTheme.bodySmall),
             const SizedBox(height: TicketSurSpacing.xs),
             OutlinedButton.icon(
-              key: const Key('template-adjust'),
-              onPressed: _busy
-                  ? null
-                  : () => unawaited(_adjust(art, category, custom)),
-              icon: const Icon(Icons.open_with_rounded),
-              label: Text(l10n.templateAdjust),
+              key: const Key('template-import'),
+              onPressed: _busy ? null : () => unawaited(_import(art, category)),
+              icon: const Icon(Icons.upload_file_rounded),
+              label: Text(l10n.templateImport),
             ),
+            if (effective case final CustomTemplate custom) ...[
+              const SizedBox(height: TicketSurSpacing.xs),
+              OutlinedButton.icon(
+                key: const Key('template-adjust'),
+                onPressed: _busy
+                    ? null
+                    : () => unawaited(_adjust(art, category, custom)),
+                icon: const Icon(Icons.open_with_rounded),
+                label: Text(l10n.templateAdjust),
+              ),
+            ],
           ],
           const SizedBox(height: TicketSurSpacing.lg),
           FilledButton(
@@ -667,6 +857,78 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
           ],
           const SizedBox(height: TicketSurSpacing.xl),
         ],
+      ),
+    );
+  }
+}
+
+/// Vignette d'un modèle d'invitation : aperçu et nom, cadre si choisi.
+class _DesignChoice extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.preview,
+    super.key,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+  final Widget preview;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(TicketSurRadii.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(TicketSurRadii.md),
+                border: Border.all(
+                  color: selected ? scheme.primary : Colors.transparent,
+                  width: 3,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                child: ExcludeSemantics(child: preview),
+              ),
+            ),
+            const SizedBox(height: TicketSurSpacing.xxs),
+            Row(
+              children: [
+                if (selected)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      size: 16,
+                      color: context.palette.accentText,
+                    ),
+                  ),
+                Expanded(
+                  child: ExcludeSemantics(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -716,6 +978,7 @@ class _ThemeChoice extends StatelessWidget {
                 padding: const EdgeInsets.all(2),
                 child: ExcludeSemantics(
                   child: _preview(
+                    context,
                     art,
                     BuiltinTemplate(themeId, singleFontTitle: singleFont),
                     category,
@@ -1010,9 +1273,12 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
 
 /// Catégories qui recevront le même modèle.
 class _CopySheet extends StatefulWidget {
-  const new({required this.categories});
+  const new({required this.categories, this.note});
 
   final List<TicketCategory> categories;
+
+  /// Précision sous le titre (modèle d'invitation).
+  final String? note;
 
   @override
   State<_CopySheet> createState() => _CopySheetState();
@@ -1040,6 +1306,14 @@ class _CopySheetState extends State<_CopySheet> {
               l10n.templateCopyTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            if (widget.note case final note?) ...[
+              const SizedBox(height: TicketSurSpacing.xxs),
+              Text(
+                note,
+                key: const Key('copy-note'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: TicketSurSpacing.xs),
             for (final category in widget.categories)
               CheckboxListTile(

@@ -88,6 +88,11 @@ Future<Uint8List> buildTicketsPdfFor(
     }
   }
   final logo = await loadPdfLogo();
+  // Polices des modèles d'invitation, seulement s'il y en a (ADR 0073).
+  final templates = art.templates.values;
+  final fonts = templates.any((t) => t is InvitationTemplate)
+      ? await loadInvitationPdfFonts()
+      : null;
   return sheet
       ? await buildTicketsSheetPdf(
           event: event,
@@ -98,6 +103,8 @@ Future<Uint8List> buildTicketsPdfFor(
           backgrounds: backgrounds,
           numberText: l10n.ticketNumber,
           holderText: l10n.ticketCardHolder,
+          guestLabel: l10n.invitationGuestLabel,
+          fonts: fonts,
           perPage: perPage,
         )
       : await buildTicketsPdf(
@@ -109,6 +116,8 @@ Future<Uint8List> buildTicketsPdfFor(
           backgrounds: backgrounds,
           numberText: l10n.ticketNumber,
           holderText: l10n.ticketCardHolder,
+          guestLabel: l10n.invitationGuestLabel,
+          fonts: fonts,
         );
 }
 
