@@ -232,6 +232,8 @@ void main() {
         AppRoutes.badges('e1'),
         file: (name: 'equipe.csv', bytes: utf8.encode(csv)),
       );
+      await tester.tap(find.byKey(const Key('tickets-issue')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('badges-import')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('badge-import-pick')));

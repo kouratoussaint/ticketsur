@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ticketsur/app/app_shell.dart';
+import 'package:ticketsur/app/remembered_filters.dart';
 import 'package:ticketsur/design_system/ticketsur_motion.dart';
 import 'package:ticketsur/features/about/about_page.dart';
 import 'package:ticketsur/features/admin/domain/admin.dart' show AuditScope;
@@ -34,7 +37,6 @@ import 'package:ticketsur/features/badges/presentation/badge_design_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_detail_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_form_page.dart';
 import 'package:ticketsur/features/badges/presentation/badge_import_page.dart';
-import 'package:ticketsur/features/badges/presentation/badges_page.dart';
 import 'package:ticketsur/features/billing/domain/billing_admin.dart';
 import 'package:ticketsur/features/billing/presentation/addons_page.dart';
 import 'package:ticketsur/features/billing/presentation/choose_pack_page.dart';
@@ -90,6 +92,8 @@ import 'package:ticketsur/features/team/presentation/team_tab_page.dart';
 import 'package:ticketsur/features/ticket_import/presentation/ticket_import_page.dart';
 import 'package:ticketsur/features/ticket_send/presentation/ticket_send_page.dart';
 import 'package:ticketsur/features/ticket_templates/presentation/template_pages.dart';
+import 'package:ticketsur/features/tickets/application/ticket_providers.dart';
+import 'package:ticketsur/features/tickets/application/tickets_volet.dart';
 import 'package:ticketsur/features/tickets/domain/ticket.dart';
 import 'package:ticketsur/features/tickets/presentation/ticket_detail_page.dart';
 import 'package:ticketsur/features/tickets/presentation/tickets_tab_page.dart';
@@ -1126,12 +1130,26 @@ final routerProvider = Provider<GoRouter>((ref) {
           EventFormPage(eventId: state.pathParameters['eventId']),
         ),
       ),
+      // Les badges vivent dans le volet Badges de l'onglet Tickets
+      // (ADR 0069) : l'ancienne adresse y mène (liens déjà partagés).
       GoRoute(
         path: '/evenements/:eventId/badges',
-        pageBuilder: (context, state) => _forwardPage(
-          state,
-          BadgesPage(eventId: state.pathParameters['eventId']!),
-        ),
+        redirect: (context, state) {
+          final eventId = state.pathParameters['eventId']!;
+          // Hors de la construction des widgets : après la navigation.
+          unawaited(
+            Future.microtask(() {
+              ref.read(selectedTicketEventProvider.notifier).eventId = eventId;
+              ref
+                  .read(rememberedFiltersProvider)
+                  .write('tickets.volet', TicketsVolet.badges.name);
+              ref
+                  .read(ticketsVoletRequestProvider.notifier)
+                  .request(TicketsVolet.badges);
+            }),
+          );
+          return AppRoutes.tickets;
+        },
       ),
       GoRoute(
         path: '/evenements/:eventId/badges/categories',

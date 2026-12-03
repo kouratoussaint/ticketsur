@@ -34,6 +34,7 @@ import 'package:ticketsur/features/events/presentation/photo_viewer.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/features/scanner/application/scan_providers.dart';
 import 'package:ticketsur/features/team/presentation/event_team_section.dart';
+import 'package:ticketsur/features/tickets/application/tickets_volet.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
 part 'event_detail_widgets.dart';
@@ -294,8 +295,12 @@ class _EventDetailPageState extends ConsumerState<EventDetailPage> {
                               tint: tints.violet,
                               title: l10n.badgesTitle,
                               subtitle: l10n.eventBadgesHint,
-                              onTap: () => unawaited(
-                                context.push(AppRoutes.badges(event.id)),
+                              // Volet Badges de l'onglet Tickets (ADR 0069).
+                              onTap: () => openTicketsVolet(
+                                context,
+                                ref,
+                                event.id,
+                                TicketsVolet.badges,
                               ),
                             ),
                             SettingsRow(

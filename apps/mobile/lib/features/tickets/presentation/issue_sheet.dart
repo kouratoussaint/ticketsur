@@ -23,20 +23,27 @@ import 'package:ticketsur/features/tickets/presentation/ticket_share.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
 /// Ouvre l'émission de tickets (S11, S12).
-Future<void> showIssueSheet(BuildContext context, TicketEvent event) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (_) => IssueSheet(event: event),
-    );
+Future<void> showIssueSheet(
+  BuildContext context,
+  TicketEvent event, {
+  bool? invitations,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  useSafeArea: true,
+  builder: (_) => IssueSheet(event: event, invitations: invitations),
+);
 
 /// Choix de la catégorie et de la quantité, puis partage du lot.
 class IssueSheet extends ConsumerStatefulWidget {
-  const new({required this.event, super.key});
+  const new({required this.event, this.invitations, super.key});
 
   final TicketEvent event;
+
+  /// Volet de l'onglet (ADR 0069) : vrai = catégories d'invitations
+  /// seulement, faux = catégories de tickets seulement, null = toutes.
+  final bool? invitations;
 
   @override
   ConsumerState<IssueSheet> createState() => _IssueSheetState();
@@ -135,7 +142,11 @@ class _IssueSheetState extends ConsumerState<IssueSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final categories = ref.watch(categoriesProvider(widget.event.id));
-    final list = categories.value ?? const <TicketCategory>[];
+    final list = [
+      for (final c in categories.value ?? const <TicketCategory>[])
+        if (widget.invitations == null || c.isInvitation == widget.invitations)
+          c,
+    ];
     final selected =
         list.where((c) => c.id == _categoryId).firstOrNull ?? list.firstOrNull;
     return SingleChildScrollView(
@@ -144,7 +155,12 @@ class _IssueSheetState extends ConsumerState<IssueSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.issueTitle, style: theme.textTheme.titleLarge),
+          Text(
+            widget.invitations ?? false
+                ? l10n.issueInvitationsTitle
+                : l10n.issueTitle,
+            style: theme.textTheme.titleLarge,
+          ),
           Text(widget.event.title, style: theme.textTheme.bodyMedium),
           const SizedBox(height: TicketSurSpacing.sm),
           OutlinedButton.icon(

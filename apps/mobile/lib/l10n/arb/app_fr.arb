@@ -688,7 +688,7 @@
   "cameraRetry": "Réessayer",
   "homeQuickTitle": "Actions rapides",
   "homeQuickNewEvent": "Nouvel événement",
-  "homeQuickIssue": "Émettre des tickets",
+  "homeQuickIssue": "Émettre",
   "homeQuickInvite": "Inviter l'équipe",
   "eventErrorIncomplete": "Ajoutez une photo de couverture et une ville avant de publier.",
   "eventErrorCity": "Indiquez une ville de 2 à 80 caractères.",
@@ -2821,7 +2821,7 @@
   "exploreSee": "Voir",
   "publicEventCall": "Appeler le promoteur",
   "publicEventCallFailed": "L'appel n'a pas pu s'ouvrir sur ce téléphone.",
-  "ticketsHeroSubtitle": "Émettez, envoyez et suivez vos tickets.",
+  "ticketsHeroSubtitle": "Émettez, envoyez et suivez vos tickets, invitations et badges.",
   "teamHeroTitle": "Mon équipe",
   "teamStatMembers": "membres actifs",
   "teamStatManagers": "gestionnaires",
@@ -6799,5 +6799,33 @@
       }
     }
   },
-  "dashboardBadgesNote": "Séparés des entrées du public : les badges ne comptent ni dans la présence ni dans la facturation."
+  "dashboardBadgesNote": "Séparés des entrées du public : les badges ne comptent ni dans la présence ni dans la facturation.",
+  "ticketsVoletTickets": "Tickets",
+  "ticketsVoletInvitations": "Invitations",
+  "ticketsVoletBadges": "Badges",
+  "invitationsSummary": "{issued, plural, =0{Aucune invitation émise} =1{1 invitation émise} other{{issued} invitations émises}} · {redeemed, plural, =0{aucune entrée} =1{1 entrée} other{{redeemed} entrées}}",
+  "@invitationsSummary": {
+    "placeholders": {
+      "issued": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "redeemed": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "ticketsNoInvitationTitle": "Pas encore de catégorie d'invitations",
+  "ticketsNoInvitationBody": "Dans la fiche de l'événement, ajoutez une catégorie et cochez « Invitation » : ses tickets s'afficheront ici, comme de vraies invitations.",
+  "ticketsNoInvitationAction": "Ouvrir la fiche de l'événement",
+  "issueInvitationsTitle": "Émettre des invitations",
+  "badgesIssueTitle": "Émettre des badges",
+  "badgesIssueOne": "Un badge nominatif",
+  "badgesIssueOneBody": "Nom, fonction, photo, validité.",
+  "badgesIssueBatchBody": "Jusqu'à 500 badges d'une catégorie, à compléter plus tard.",
+  "badgesIssueImportBody": "Une ligne par personne : nom, fonction, société, catégorie.",
+  "issueKindTicketsBody": "Catégories payantes ou gratuites, par lot ou nominatifs.",
+  "issueKindInvitationsBody": "Catégories marquées « Invitation » : de vraies invitations.",
+  "issueKindBadgesBody": "Staff, presse, artistes : toutes les portes, entrées illimitées."
 }

@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ticketsur/app/navigation.dart';
 import 'package:ticketsur/app/routes.dart';
 import 'package:ticketsur/design_system/components/cards.dart';
 import 'package:ticketsur/design_system/components/controls.dart';
-import 'package:ticketsur/design_system/components/hero_header.dart';
 import 'package:ticketsur/design_system/components/selection.dart';
 import 'package:ticketsur/design_system/components/tiles.dart';
 import 'package:ticketsur/design_system/ticketsur_colors.dart';
@@ -29,25 +27,30 @@ import 'package:ticketsur/l10n/l10n.dart';
 /// Filtre de la liste : toutes les catégories, une catégorie, révoqués.
 typedef _Filter = ({String? categoryId, bool revoked});
 
-/// B1 · Badges d'un événement : chiffres, catégories, liste, sélection
-/// multiple (copier vers un autre événement, révoquer) (ADR 0062).
-class BadgesPage extends ConsumerStatefulWidget {
-  const new({required this.eventId, super.key});
+/// B1 · Volet « Badges » de l'onglet Tickets (ADR 0063, 0069) : chiffres,
+/// catégories, liste, sélection multiple (imprimer, copier vers un autre
+/// événement, révoquer), bouton « Émettre » commun aux trois volets.
+class BadgesVolet extends ConsumerStatefulWidget {
+  const new({required this.event, required this.top, super.key});
 
-  final String eventId;
+  final TicketEvent event;
+
+  /// En-tête de l'onglet (avec ces actions), puis la carte du choix de
+  /// l'événement et des volets : les mêmes que pour les tickets.
+  final Widget Function(List<Widget> actions) top;
 
   @override
-  ConsumerState<BadgesPage> createState() => _BadgesPageState();
+  ConsumerState<BadgesVolet> createState() => _BadgesVoletState();
 }
 
-class _BadgesPageState extends ConsumerState<BadgesPage> {
+class _BadgesVoletState extends ConsumerState<BadgesVolet> {
   _Filter _filter = (categoryId: null, revoked: false);
   String _query = '';
   final Set<String> _selected = {};
   bool _selecting = false;
   bool _busy = false;
 
-  String get _eventId => widget.eventId;
+  String get _eventId => widget.event.id;
 
   void _endSelection() => setState(() {
     _selecting = false;
@@ -84,16 +87,70 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
     }
   }
 
-  Future<void> _chooseEvent(List<TicketEvent> events) async {
+  /// « Émettre » : un badge nominatif, un lot sans nom ou une liste.
+  Future<void> _issue(TicketEvent event, BadgeSetup setup) async {
     final l10n = context.l10n;
-    final event = await pickBadgeEvent(
-      context,
-      events: events,
-      title: l10n.badgesChooseEvent,
-      exclude: _eventId,
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (sheet) {
+        Widget option(String key, IconData icon, String title, String body) =>
+            ListTile(
+              key: Key(key),
+              leading: Icon(icon),
+              title: Text(title),
+              subtitle: Text(body),
+              onTap: () => Navigator.of(sheet).pop(key),
+            );
+        return SafeArea(
+          child: SingleChildScrollView(
+            key: const Key('badges-issue-sheet'),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    l10n.badgesIssueTitle,
+                    style: Theme.of(sheet).textTheme.titleLarge,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                option(
+                  'badges-create',
+                  Icons.person_add_alt_1_rounded,
+                  l10n.badgesIssueOne,
+                  l10n.badgesIssueOneBody,
+                ),
+                option(
+                  'badges-generate',
+                  Icons.auto_awesome_motion_rounded,
+                  l10n.badgeGenerateEntry,
+                  l10n.badgesIssueBatchBody,
+                ),
+                option(
+                  'badges-import',
+                  Icons.upload_file_rounded,
+                  l10n.badgeImportEntry,
+                  l10n.badgesIssueImportBody,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
-    if (event == null || !mounted) return;
-    context.pushReplacement(AppRoutes.badges(event.id));
+    if (choice == null || !mounted) return;
+    switch (choice) {
+      case 'badges-create':
+        await context.push(AppRoutes.newBadge(_eventId));
+      case 'badges-generate':
+        await _generate(event, setup);
+      case 'badges-import':
+        await context.push(AppRoutes.badgeImport(_eventId));
+    }
   }
 
   Future<void> _generate(TicketEvent event, BadgeSetup setup) async {
@@ -196,18 +253,50 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final event = ref.watch(eventByIdProvider(_eventId));
+    final event = widget.event;
     final events = ref.watch(eventsProvider).value ?? const <TicketEvent>[];
     final setup = ref.watch(badgeSetupProvider(_eventId));
     final badges = ref.watch(eventBadgesProvider(_eventId));
-    final writable = event != null && badgesWritable(event);
+    final writable = badgesWritable(event);
     final otherEvents = [
       for (final e in events)
         if (e.status != EventStatus.archived) e,
     ];
+    final s = setup.value;
+    final b = badges.value;
+    final visible = b == null ? const <AccessBadge>[] : _visible(b);
+
+    // Actions de l'en-tête, comme celles des tickets.
+    final actions = <Widget>[
+      if (s != null && visible.any((badge) => badge.isActive))
+        IconButton(
+          key: const Key('badges-print'),
+          tooltip: l10n.badgePrintEntry,
+          color: TicketSurColors.white,
+          onPressed: () => unawaited(_print(event, s, visible)),
+          icon: const Icon(Icons.print_rounded),
+        ),
+      IconButton(
+        key: const Key('badges-design'),
+        tooltip: l10n.badgeDesignTitle,
+        color: TicketSurColors.white,
+        onPressed: () =>
+            unawaited(context.push(AppRoutes.badgeDesign(_eventId))),
+        icon: const Icon(Icons.palette_rounded),
+      ),
+      IconButton(
+        key: const Key('badges-categories'),
+        tooltip: l10n.badgeCategoriesTitle,
+        color: TicketSurColors.white,
+        onPressed: () =>
+            unawaited(context.push(AppRoutes.badgeCategories(_eventId))),
+        icon: const Icon(Icons.category_rounded),
+      ),
+    ];
 
     final body = switch ((setup, badges)) {
-      (AsyncData(value: final s), AsyncData(value: final b)) => _Content(
+      (AsyncValue(value: final s?), AsyncValue(value: final b?)) => _Content(
+        top: widget.top(actions),
         event: event,
         setup: s,
         badges: b,
@@ -218,13 +307,6 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
         selected: _selected,
         onFilter: (filter) => setState(() => _filter = filter),
         onQuery: (query) => setState(() => _query = query),
-        onGenerate: event == null ? null : () => unawaited(_generate(event, s)),
-        onPrint: event == null
-            ? null
-            : () => unawaited(_print(event, s, _visible(b))),
-        onChooseEvent: otherEvents.length > 1
-            ? () => unawaited(_chooseEvent(otherEvents))
-            : null,
         onOpen: (badge) => _selecting
             ? _toggle(badge.id)
             : unawaited(context.push(AppRoutes.badge(_eventId, badge.id))),
@@ -233,21 +315,19 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
           _selected.add(badge.id);
         }),
       ),
-      (AsyncError(:final error), _) || (_, AsyncError(:final error)) =>
-        _Failure(error: error, onRetry: () => unawaited(_refresh())),
-      _ => const _Loading(),
+      (AsyncError(:final error), _) ||
+      (_, AsyncError(:final error)) => _Failure(
+        top: widget.top(actions),
+        error: error,
+        onRetry: () => unawaited(_refresh()),
+      ),
+      _ => _Loading(top: widget.top(actions)),
     };
 
-    final visibleIds = switch (badges) {
-      AsyncData(:final value) => [for (final b in _visible(value)) b.id],
-      _ => const <String>[],
-    };
-    final selectedActive = switch (badges) {
-      AsyncData(:final value) => value.any(
-        (b) => _selected.contains(b.id) && b.isActive,
-      ),
-      _ => false,
-    };
+    final visibleIds = [for (final badge in visible) badge.id];
+    final selectedActive =
+        b?.any((badge) => _selected.contains(badge.id) && badge.isActive) ??
+        false;
 
     return PopScope(
       canPop: !_selecting,
@@ -271,7 +351,7 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
                     key: const Key('badges-bulk-print'),
                     icon: Icons.print_rounded,
                     label: l10n.badgesActionPrint,
-                    onPressed: _busy || !selectedActive || event == null
+                    onPressed: _busy || !selectedActive
                         ? null
                         : () => unawaited(_printSelected(event)),
                   ),
@@ -295,6 +375,17 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
                 ],
               )
             : null,
+        // « Émettre », comme pour les tickets et les invitations.
+        floatingActionButton:
+            writable && !_selecting && s != null && s.categories.isNotEmpty
+            ? FloatingActionButton.extended(
+                key: const Key('tickets-issue'),
+                heroTag: 'badges-issue',
+                onPressed: () => unawaited(_issue(event, s)),
+                icon: const Icon(Icons.add_card_rounded),
+                label: Text(l10n.ticketsIssue),
+              )
+            : null,
         body: RefreshIndicator(onRefresh: _refresh, child: body),
       ),
     );
@@ -302,17 +393,15 @@ class _BadgesPageState extends ConsumerState<BadgesPage> {
 }
 
 class _Loading extends StatelessWidget {
-  const new();
+  const new({required this.top});
+
+  final Widget top;
 
   @override
   Widget build(BuildContext context) => ListView(
     physics: const AlwaysScrollableScrollPhysics(),
     children: [
-      TikeoHeroHeader(
-        title: context.l10n.badgesTitle,
-        onBack: () => context.popOr(AppRoutes.events),
-        overlap: 0,
-      ),
+      top,
       const Padding(
         padding: EdgeInsets.all(TikeoSizes.screenMargin),
         child: Shimmer(child: SkeletonBox(height: 220, radius: 16)),
@@ -322,8 +411,9 @@ class _Loading extends StatelessWidget {
 }
 
 class _Failure extends StatelessWidget {
-  const new({required this.error, required this.onRetry});
+  const new({required this.top, required this.error, required this.onRetry});
 
+  final Widget top;
   final Object error;
   final VoidCallback onRetry;
 
@@ -333,11 +423,7 @@ class _Failure extends StatelessWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        TikeoHeroHeader(
-          title: l10n.badgesTitle,
-          onBack: () => context.popOr(AppRoutes.events),
-          overlap: 0,
-        ),
+        top,
         Padding(
           padding: const EdgeInsets.all(TikeoSizes.screenMargin),
           child: EmptyState(
@@ -356,6 +442,7 @@ class _Failure extends StatelessWidget {
 
 class _Content extends StatelessWidget {
   const new({
+    required this.top,
     required this.event,
     required this.setup,
     required this.badges,
@@ -366,14 +453,12 @@ class _Content extends StatelessWidget {
     required this.selected,
     required this.onFilter,
     required this.onQuery,
-    required this.onGenerate,
-    required this.onPrint,
-    required this.onChooseEvent,
     required this.onOpen,
     required this.onSelect,
   });
 
-  final TicketEvent? event;
+  final Widget top;
+  final TicketEvent event;
   final BadgeSetup setup;
   final List<AccessBadge> badges;
   final List<AccessBadge> visible;
@@ -383,11 +468,6 @@ class _Content extends StatelessWidget {
   final Set<String> selected;
   final ValueChanged<_Filter> onFilter;
   final ValueChanged<String> onQuery;
-  final VoidCallback? onGenerate;
-
-  /// Impression ou envoi des badges affichés (B8).
-  final VoidCallback? onPrint;
-  final VoidCallback? onChooseEvent;
   final ValueChanged<AccessBadge> onOpen;
   final ValueChanged<AccessBadge> onSelect;
 
@@ -396,7 +476,7 @@ class _Content extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final tints = context.tints;
-    final eventId = event?.id ?? '';
+    final eventId = event.id;
     final active = badges.where((b) => b.isActive).toList();
     final revoked = badges.length - active.length;
     final usedToday = active.where((b) => b.passagesToday > 0).length;
@@ -411,105 +491,57 @@ class _Content extends StatelessWidget {
       scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
       padding: const EdgeInsets.only(bottom: TikeoSizes.sectionGap),
       children: [
-        // En-tête et carte dans une même colonne : la carte reste touchable.
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TikeoHeroHeader(
-              title: l10n.badgesTitle,
-              subtitle: l10n.badgesSubtitle,
-              onBack: () => context.popOr(
-                event == null
-                    ? AppRoutes.events
-                    : AppRoutes.eventDetail(eventId),
-              ),
-              actions: [
-                IconButton(
-                  key: const Key('badges-design'),
-                  tooltip: l10n.badgeDesignTitle,
-                  color: TicketSurColors.white,
-                  onPressed: () =>
-                      unawaited(context.push(AppRoutes.badgeDesign(eventId))),
-                  icon: const Icon(Icons.palette_rounded),
-                ),
-                IconButton(
-                  key: const Key('badges-categories'),
-                  tooltip: l10n.badgeCategoriesTitle,
-                  color: TicketSurColors.white,
-                  onPressed: () => unawaited(
-                    context.push(AppRoutes.badgeCategories(eventId)),
-                  ),
-                  icon: const Icon(Icons.category_rounded),
-                ),
-              ],
-            ),
-            TikeoOverlapCard(
-              child: TikeoCard(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ListTile(
-                      key: const Key('badges-event'),
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.event_rounded),
-                      title: Text(
-                        event?.title ?? l10n.badgesTitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      subtitle: Text(
-                        badgeValidityLabel(
-                          l10n,
-                          setup.eventFrom,
-                          setup.eventUntil,
-                        ),
-                      ),
-                      trailing: onChooseEvent == null
-                          ? null
-                          : const Icon(Icons.swap_horiz_rounded),
-                      onTap: onChooseEvent,
+        top,
+        // Résumé, comme celui des tickets.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            TikeoSizes.screenMargin,
+            TikeoSizes.cardGap,
+            TikeoSizes.screenMargin,
+            0,
+          ),
+          child: TikeoCard(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                StatStrip(
+                  key: const Key('badges-stats'),
+                  valueKeys: const [
+                    Key('badges-stat-active'),
+                    Key('badges-stat-today'),
+                    Key('badges-stat-revoked'),
+                  ],
+                  items: [
+                    (
+                      value: '${active.length}',
+                      label: l10n.badgesStatActive,
+                      color: null,
                     ),
-                    StatStrip(
-                      key: const Key('badges-stats'),
-                      valueKeys: const [
-                        Key('badges-stat-active'),
-                        Key('badges-stat-today'),
-                        Key('badges-stat-revoked'),
-                      ],
-                      items: [
-                        (
-                          value: '${active.length}',
-                          label: l10n.badgesStatActive,
-                          color: null,
-                        ),
-                        (
-                          value: '$usedToday',
-                          label: l10n.badgesStatToday,
-                          color: tints.mint.text,
-                        ),
-                        (
-                          value: '$revoked',
-                          label: l10n.badgesStatRevoked,
-                          color: revoked > 0 ? tints.red.text : null,
-                        ),
-                      ],
+                    (
+                      value: '$usedToday',
+                      label: l10n.badgesStatToday,
+                      color: tints.mint.text,
                     ),
-                    if (setup.quotaLimit case final limit?) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.badgesQuota(setup.quotaUsed, limit),
-                        key: const Key('badges-quota'),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
+                    (
+                      value: '$revoked',
+                      label: l10n.badgesStatRevoked,
+                      color: revoked > 0 ? tints.red.text : null,
+                    ),
                   ],
                 ),
-              ),
+                if (setup.quotaLimit case final limit?) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.badgesQuota(setup.quotaUsed, limit),
+                    key: const Key('badges-quota'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ),
         const SizedBox(height: TikeoSizes.cardGap),
         if (!writable) ...[
@@ -540,50 +572,6 @@ class _Content extends StatelessWidget {
             ),
           )
         else ...[
-          if (writable && !selecting) ...[
-            padded(
-              TikeoPrimaryButton(
-                key: const Key('badges-create'),
-                label: l10n.badgesCreate,
-                icon: Icons.add_rounded,
-                onPressed: () =>
-                    unawaited(context.push(AppRoutes.newBadge(eventId))),
-              ),
-            ),
-            const SizedBox(height: 8),
-            padded(
-              OutlinedButton.icon(
-                key: const Key('badges-generate'),
-                onPressed: onGenerate,
-                icon: const Icon(Icons.auto_awesome_motion_rounded),
-                label: Text(l10n.badgeGenerateEntry),
-              ),
-            ),
-            const SizedBox(height: 8),
-            padded(
-              OutlinedButton.icon(
-                key: const Key('badges-import'),
-                onPressed: () =>
-                    unawaited(context.push(AppRoutes.badgeImport(eventId))),
-                icon: const Icon(Icons.upload_file_rounded),
-                label: Text(l10n.badgeImportEntry),
-              ),
-            ),
-            const SizedBox(height: TikeoSizes.cardGap),
-          ],
-          if (!selecting &&
-              onPrint != null &&
-              visible.any((b) => b.isActive)) ...[
-            padded(
-              OutlinedButton.icon(
-                key: const Key('badges-print'),
-                onPressed: onPrint,
-                icon: const Icon(Icons.print_rounded),
-                label: Text(l10n.badgePrintEntry),
-              ),
-            ),
-            const SizedBox(height: TikeoSizes.cardGap),
-          ],
           padded(
             TikeoSearchBar(
               hint: l10n.badgesSearchHint,
@@ -592,6 +580,8 @@ class _Content extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
+          // Catégories, puis état : comme les types et les statuts des
+          // tickets.
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(
@@ -602,7 +592,7 @@ class _Content extends StatelessWidget {
                 _Chip(
                   key: const Key('badges-filter-all'),
                   label: l10n.badgesFilterAll(active.length),
-                  selected: filter.categoryId == null && !filter.revoked,
+                  selected: filter.categoryId == null,
                   onTap: () => onFilter((categoryId: null, revoked: false)),
                 ),
                 for (final category in setup.categories)
@@ -613,21 +603,46 @@ class _Content extends StatelessWidget {
                       active.where((b) => b.categoryId == category.id).length,
                     ),
                     color: badgeColor(category.color),
-                    selected:
-                        filter.categoryId == category.id && !filter.revoked,
-                    onTap: () =>
-                        onFilter((categoryId: category.id, revoked: false)),
-                  ),
-                if (revoked > 0)
-                  _Chip(
-                    key: const Key('badges-filter-revoked'),
-                    label: l10n.badgesFilterRevoked(revoked),
-                    selected: filter.revoked,
-                    onTap: () => onFilter((categoryId: null, revoked: true)),
+                    selected: filter.categoryId == category.id,
+                    onTap: () => onFilter((
+                      categoryId: category.id,
+                      revoked: filter.revoked,
+                    )),
                   ),
               ],
             ),
           ),
+          if (revoked > 0) ...[
+            const SizedBox(height: 4),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: TikeoSizes.screenMargin,
+              ),
+              child: Row(
+                children: [
+                  _Chip(
+                    key: const Key('badges-state-active'),
+                    label: l10n.badgesStatActive,
+                    selected: !filter.revoked,
+                    onTap: () => onFilter((
+                      categoryId: filter.categoryId,
+                      revoked: false,
+                    )),
+                  ),
+                  _Chip(
+                    key: const Key('badges-filter-revoked'),
+                    label: l10n.badgesFilterRevoked(revoked),
+                    selected: filter.revoked,
+                    onTap: () => onFilter((
+                      categoryId: filter.categoryId,
+                      revoked: true,
+                    )),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           if (badges.isEmpty)
             padded(

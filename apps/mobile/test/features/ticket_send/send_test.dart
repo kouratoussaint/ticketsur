@@ -217,6 +217,9 @@ void main() {
 
     Future<void> openDetail(WidgetTester tester, String id) async {
       await openTickets(tester);
+      // Volets de l'onglet (ADR 0069) : la ligne peut être plus bas.
+      await tester.ensureVisible(find.byKey(Key('ticket-$id')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key('ticket-$id')));
       await tester.pumpAndSettle();
     }

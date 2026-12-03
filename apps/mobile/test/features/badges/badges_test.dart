@@ -191,17 +191,26 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('accueil : raccourci vers les badges de l’événement', (
+    testWidgets('accueil : « Émettre » → volet Badges de l’onglet Tickets', (
       tester,
     ) async {
       await pumpApp(tester);
-      final entry = find.byKey(const Key('home-badges'));
-      await tester.scrollUntilVisible(entry, 200);
+      expect(find.byKey(const Key('home-badges')), findsNothing);
+      final issue = find.byKey(const Key('quick-issue'));
+      await tester.ensureVisible(issue);
       await tester.pumpAndSettle();
-      expect(find.text('Badges de « Festival Kpz »'), findsOneWidget);
-      await tester.tap(entry);
+      await tester.tap(issue);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('issue-kind-sheet')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('issue-kind-badges')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('badges-list')), findsOneWidget);
+      expect(find.byKey(const Key('tickets-volets')), findsOneWidget);
+      // Le volet est mémorisé : retour aux tickets par la barre des volets.
+      await tester.tap(find.byKey(const Key('tickets-volet-tickets')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('badges-list')), findsNothing);
+      expect(find.byKey(const Key('tickets-search')), findsOneWidget);
     });
 
     testWidgets('B1 : chiffres, catégories, recherche, révoqués', (
@@ -284,7 +293,9 @@ void main() {
 
     testWidgets('B1 : générer 25 badges sans nom, en lot', (tester) async {
       await openBadges(tester);
-      await tester.ensureVisible(find.byKey(const Key('badges-generate')));
+      await tester.tap(find.byKey(const Key('tickets-issue')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('badges-issue-sheet')), findsOneWidget);
       await tester.tap(find.byKey(const Key('badges-generate')));
       await tester.pumpAndSettle();
       // Photo obligatoire : catégorie non proposée.
@@ -360,7 +371,8 @@ void main() {
       badges = FakeBadgeRepository();
       await openBadges(tester);
       expect(find.byKey(const Key('badges-no-category')), findsOneWidget);
-      expect(find.byKey(const Key('badges-create')), findsNothing);
+      // Pas de « Émettre » sans catégorie de badges.
+      expect(find.byKey(const Key('tickets-issue')), findsNothing);
       await tester.tap(find.byKey(const Key('badges-first-category')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('badge-categories-add')));
@@ -406,6 +418,8 @@ void main() {
           ),
         ],
       );
+      await tester.tap(find.byKey(const Key('tickets-issue')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('badges-create')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('badge-form-category-cat-press')));

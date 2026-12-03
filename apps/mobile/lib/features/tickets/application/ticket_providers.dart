@@ -46,6 +46,8 @@ typedef TicketQuery = ({
   String search,
   String? categoryId,
   String? batchId,
+  // Volet : faux = tickets seuls, vrai = invitations seules, null = tous.
+  bool? invitation,
 });
 
 /// Taille d'une page de tickets.
@@ -66,6 +68,7 @@ class TicketListController extends AsyncNotifier<TicketPage> {
     search: query.search,
     categoryId: query.categoryId,
     batchId: query.batchId,
+    invitation: query.invitation,
     limit: ticketPageSize,
   );
 
@@ -79,6 +82,7 @@ class TicketListController extends AsyncNotifier<TicketPage> {
       search: query.search,
       categoryId: query.categoryId,
       batchId: query.batchId,
+      invitation: query.invitation,
       limit: ticketPageSize,
       offset: current.items.length,
     );

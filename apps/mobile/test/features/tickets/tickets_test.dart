@@ -272,6 +272,8 @@ void main() {
         ),
       ])..tokens['old'] = fakeToken(7);
       await openTickets(tester);
+      await tester.ensureVisible(find.byKey(const Key('ticket-old')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('ticket-old')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('ticket-qr')), findsNothing);
@@ -298,6 +300,8 @@ void main() {
         ),
       ]);
       await openTickets(tester);
+      await tester.ensureVisible(find.byKey(const Key('ticket-b1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('ticket-b1')));
       await tester.pumpAndSettle();
       await tapVisible(tester, find.byKey(const Key('ticket-revoke')));

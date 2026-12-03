@@ -116,16 +116,25 @@ class _TypeChips extends ConsumerWidget {
     required this.eventId,
     required this.selected,
     required this.onSelected,
+    this.invitations = false,
   });
 
   final String eventId;
+
+  /// Volet Invitations : seulement les catégories d'invitations.
+  final bool invitations;
   final String? selected;
   final ValueChanged<String?> onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final categories = ref.watch(categoriesProvider(eventId)).value ?? const [];
+    final categories = [
+      for (final c
+          in ref.watch(categoriesProvider(eventId)).value ??
+              const <TicketCategory>[])
+        if (c.isInvitation == invitations) c,
+    ];
     if (categories.length < 2) return const SizedBox.shrink();
     return SingleChildScrollView(
       key: const Key('tickets-types'),
@@ -170,19 +179,21 @@ class _TypeChips extends ConsumerWidget {
   }
 }
 
-/// Tickets émis et entrés de l'événement, dans une carte.
+/// Tickets (ou invitations) émis et entrés de l'événement, dans une carte.
 class _Summary extends ConsumerWidget {
-  const new({required this.eventId});
+  const new({required this.eventId, this.invitations = false});
 
   final String eventId;
+  final bool invitations;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final categories = ref.watch(categoriesProvider(eventId)).value;
-    if (categories == null) return const SizedBox(height: TikeoSizes.cardGap);
+    final all = ref.watch(categoriesProvider(eventId)).value;
+    if (all == null) return const SizedBox(height: TikeoSizes.cardGap);
+    final categories = all.where((c) => c.isInvitation == invitations);
     final issued = categories.fold(0, (sum, c) => sum + c.issued);
     final redeemed = categories.fold(0, (sum, c) => sum + c.redeemed);
-    final tint = context.tints.blue;
+    final tint = invitations ? context.tints.salmon : context.tints.blue;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         TikeoSizes.screenMargin,
@@ -202,7 +213,9 @@ class _Summary extends ConsumerWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.confirmation_number_rounded,
+                invitations
+                    ? Icons.card_giftcard_rounded
+                    : Icons.confirmation_number_rounded,
                 size: 22,
                 color: tint.icon,
               ),
@@ -214,7 +227,15 @@ class _Summary extends ConsumerWidget {
                 builder: (context, shownIssued) => AnimatedCount(
                   value: redeemed,
                   builder: (context, shownRedeemed) => Text(
-                    context.l10n.ticketsSummary(shownIssued, shownRedeemed),
+                    invitations
+                        ? context.l10n.invitationsSummary(
+                            shownIssued,
+                            shownRedeemed,
+                          )
+                        : context.l10n.ticketsSummary(
+                            shownIssued,
+                            shownRedeemed,
+                          ),
                     key: const Key('tickets-summary'),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),

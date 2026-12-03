@@ -2315,7 +2315,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeQuickIssue.
   ///
   /// In fr, this message translates to:
-  /// **'Émettre des tickets'**
+  /// **'Émettre'**
   String get homeQuickIssue;
 
   /// No description provided for @homeQuickInvite.
@@ -8355,7 +8355,7 @@ abstract class AppLocalizations {
   /// No description provided for @ticketsHeroSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Émettez, envoyez et suivez vos tickets.'**
+  /// **'Émettez, envoyez et suivez vos tickets, invitations et badges.'**
   String get ticketsHeroSubtitle;
 
   /// No description provided for @teamHeroTitle.
@@ -18201,6 +18201,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Séparés des entrées du public : les badges ne comptent ni dans la présence ni dans la facturation.'**
   String get dashboardBadgesNote;
+
+  /// No description provided for @ticketsVoletTickets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tickets'**
+  String get ticketsVoletTickets;
+
+  /// No description provided for @ticketsVoletInvitations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitations'**
+  String get ticketsVoletInvitations;
+
+  /// No description provided for @ticketsVoletBadges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges'**
+  String get ticketsVoletBadges;
+
+  /// No description provided for @invitationsSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{issued, plural, =0{Aucune invitation émise} =1{1 invitation émise} other{{issued} invitations émises}} · {redeemed, plural, =0{aucune entrée} =1{1 entrée} other{{redeemed} entrées}}'**
+  String invitationsSummary(int issued, int redeemed);
+
+  /// No description provided for @ticketsNoInvitationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de catégorie d\'invitations'**
+  String get ticketsNoInvitationTitle;
+
+  /// No description provided for @ticketsNoInvitationBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans la fiche de l\'événement, ajoutez une catégorie et cochez « Invitation » : ses tickets s\'afficheront ici, comme de vraies invitations.'**
+  String get ticketsNoInvitationBody;
+
+  /// No description provided for @ticketsNoInvitationAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la fiche de l\'événement'**
+  String get ticketsNoInvitationAction;
+
+  /// No description provided for @issueInvitationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Émettre des invitations'**
+  String get issueInvitationsTitle;
+
+  /// No description provided for @badgesIssueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Émettre des badges'**
+  String get badgesIssueTitle;
+
+  /// No description provided for @badgesIssueOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un badge nominatif'**
+  String get badgesIssueOne;
+
+  /// No description provided for @badgesIssueOneBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, fonction, photo, validité.'**
+  String get badgesIssueOneBody;
+
+  /// No description provided for @badgesIssueBatchBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à 500 badges d\'une catégorie, à compléter plus tard.'**
+  String get badgesIssueBatchBody;
+
+  /// No description provided for @badgesIssueImportBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une ligne par personne : nom, fonction, société, catégorie.'**
+  String get badgesIssueImportBody;
+
+  /// No description provided for @issueKindTicketsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories payantes ou gratuites, par lot ou nominatifs.'**
+  String get issueKindTicketsBody;
+
+  /// No description provided for @issueKindInvitationsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories marquées « Invitation » : de vraies invitations.'**
+  String get issueKindInvitationsBody;
+
+  /// No description provided for @issueKindBadgesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Staff, presse, artistes : toutes les portes, entrées illimitées.'**
+  String get issueKindBadgesBody;
 }
 
 class _AppLocalizationsDelegate
