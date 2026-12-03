@@ -39,6 +39,7 @@ import 'package:ticketsur/features/organizations/presentation/organization_switc
 import 'package:ticketsur/features/profile/application/profile_providers.dart';
 import 'package:ticketsur/features/scanner/application/scan_providers.dart';
 import 'package:ticketsur/features/tickets/application/ticket_providers.dart';
+import 'package:ticketsur/features/tickets/application/tickets_volet.dart';
 import 'package:ticketsur/features/tickets/domain/ticket.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
@@ -110,7 +111,6 @@ class HomePage extends ConsumerWidget {
                 child: _EventCounts(),
               ),
             ),
-            padded(const _BadgesShortcut()),
             const SizedBox(height: TikeoSizes.sectionGap - 12),
             padded(
               FadeSlideIn(
@@ -280,11 +280,11 @@ class _OrganizationCard extends ConsumerWidget {
 /// Actions rapides : créer un événement (principale), émettre, inviter.
 /// Trois par ligne : à quatre, les libellés seraient coupés sur un écran de
 /// 360 (le contrôle a sa propre carte, juste dessous).
-class _QuickActions extends StatelessWidget {
+class _QuickActions extends ConsumerWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final actions = [
       (
@@ -297,7 +297,8 @@ class _QuickActions extends StatelessWidget {
         'quick-issue',
         Icons.confirmation_number_rounded,
         l10n.homeQuickIssue,
-        () => context.go(AppRoutes.tickets),
+        // Tickets, invitations ou badges (ADR 0069).
+        () => unawaited(chooseTicketsVolet(context, ref)),
       ),
       (
         'quick-invite',
@@ -368,36 +369,6 @@ class _ControlShortcut extends ConsumerWidget {
 
 /// Raccourci vers les badges d'accès de l'événement mis en avant
 /// (propriétaire et gestionnaires, ADR 0062).
-class _BadgesShortcut extends ConsumerWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final canManage = canManageEvents(ref.watch(activeOrganizationProvider));
-    final event = switch (ref.watch(eventsProvider)) {
-      AsyncData(:final value) => _currentEvent(value),
-      _ => null,
-    };
-    if (!canManage || event == null) {
-      return const SizedBox(width: double.infinity);
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: TikeoSizes.cardGap),
-      child: TikeoCard(
-        padding: EdgeInsets.zero,
-        child: SettingsRow(
-          key: const Key('home-badges'),
-          icon: Icons.badge_rounded,
-          tint: context.tints.violet,
-          title: l10n.badgesTitle,
-          subtitle: l10n.homeBadgesBody(event.title),
-          onTap: () => unawaited(context.push(AppRoutes.badges(event.id))),
-        ),
-      ),
-    );
-  }
-}
 
 /// Chiffres des événements de la structure : tous, en cours, à venir,
 /// brouillons. Touchez pour ouvrir la liste.

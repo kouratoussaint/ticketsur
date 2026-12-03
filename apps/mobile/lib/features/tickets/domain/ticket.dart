@@ -341,6 +341,7 @@ abstract interface class TicketRepository {
     bool undelivered = false,
     String? categoryId,
     String? batchId,
+    bool? invitation,
   });
 
   /// Lots de génération de l'événement, du plus récent au plus ancien.

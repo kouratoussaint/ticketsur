@@ -23,6 +23,7 @@ class SupabaseTicketRepository implements TicketRepository {
     bool undelivered = false,
     String? categoryId,
     String? batchId,
+    bool? invitation,
   }) => _guard(() async {
     final rows = await _client.rpc<List<dynamic>>(
       'event_tickets',
@@ -38,6 +39,8 @@ class SupabaseTicketRepository implements TicketRepository {
         'p_category_id': ?categoryId,
         // Idem : compatible avec un serveur sans 4500.
         'p_batch_id': ?batchId,
+        // Volet de l'onglet (7600) : tickets seuls ou invitations seules.
+        'p_invitation': ?invitation,
       },
     );
     final items = [

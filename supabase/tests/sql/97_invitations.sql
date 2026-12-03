@@ -59,6 +59,14 @@ select test.check('Liste des tickets : invitation signalée',
   (select string_agg(holder_name || ':' || category_is_invitation, ',' order by holder_name)
    from public.event_tickets(:'evt')),
   'Awa:true,Zoé:false');
+-- Volets de l'onglet Tickets (migration 7600, ADR 0069).
+select test.check('Volets : invitations seules, tickets seuls, tous',
+  (select string_agg(holder_name, ',' order by holder_name)
+     from public.event_tickets(:'evt', p_invitation => true))
+  || '|' || (select string_agg(holder_name, ',' order by holder_name)
+     from public.event_tickets(:'evt', p_invitation => false))
+  || '|' || (select count(*)::text from public.event_tickets(:'evt')),
+  'Awa|Zoé|2');
 select test.check('Rapport : invitation signalée',
   (select string_agg(holder_name || ':' || category_is_invitation, ',' order by holder_name)
    from public.event_report_rows(:'evt')),

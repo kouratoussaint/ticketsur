@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ticketsur/app/app_locale.dart';
 import 'package:ticketsur/app/remembered_filters.dart';
 import 'package:ticketsur/app/routes.dart';
 import 'package:ticketsur/design_system/components/cards.dart';
@@ -18,18 +20,24 @@ import 'package:ticketsur/design_system/widgets/empty_state.dart';
 import 'package:ticketsur/design_system/widgets/fade_slide_in.dart';
 import 'package:ticketsur/design_system/widgets/skeleton.dart';
 import 'package:ticketsur/design_system/widgets/status_chip.dart';
+import 'package:ticketsur/design_system/widgets/tabular_figures.dart';
 import 'package:ticketsur/design_system/widgets/toaster.dart';
+import 'package:ticketsur/features/badges/application/badge_providers.dart';
+import 'package:ticketsur/features/badges/presentation/badges_page.dart';
 import 'package:ticketsur/features/billing/domain/billing_option.dart';
 import 'package:ticketsur/features/billing/presentation/billing_block_sheet.dart';
 import 'package:ticketsur/features/events/application/event_providers.dart';
 import 'package:ticketsur/features/events/application/event_setup_providers.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
+import 'package:ticketsur/features/events/domain/event_setup.dart'
+    show TicketCategory;
 import 'package:ticketsur/features/events/presentation/event_cover.dart';
 import 'package:ticketsur/features/events/presentation/events_tab_page.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/features/team/presentation/team_copy.dart';
 import 'package:ticketsur/features/ticket_send/presentation/send_copy.dart';
 import 'package:ticketsur/features/tickets/application/ticket_providers.dart';
+import 'package:ticketsur/features/tickets/application/tickets_volet.dart';
 import 'package:ticketsur/features/tickets/domain/ticket.dart';
 import 'package:ticketsur/features/tickets/presentation/batches_sheet.dart';
 import 'package:ticketsur/features/tickets/presentation/issue_sheet.dart';
@@ -41,6 +49,7 @@ import 'package:ticketsur/l10n/l10n.dart';
 part 'tickets_tab_header.dart';
 part 'tickets_tab_list.dart';
 part 'tickets_bulk_revoke.dart';
+part 'tickets_tab_volets.dart';
 
 /// Événements dont on peut consulter les tickets (tout sauf les brouillons).
 List<TicketEvent> ticketableEvents(List<TicketEvent> events) => [
@@ -53,7 +62,8 @@ bool canIssue(TicketEvent event) =>
     event.status == EventStatus.published ||
     event.status == EventStatus.inProgress;
 
-/// Onglet Tickets (S14) : tickets de l'événement choisi, émission.
+/// Onglet Tickets (S14) : la billetterie de l'événement choisi, en trois
+/// volets (ADR 0069) : tickets, invitations et badges d'accès.
 class TicketsTabPage extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -68,6 +78,24 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
     ref.read(rememberedFiltersProvider).read('tickets.status'),
   );
   String _search = '';
+
+  /// Volet affiché (mémorisé).
+  late TicketsVolet _volet =
+      enumByName(
+        TicketsVolet.values,
+        ref.read(rememberedFiltersProvider).read('tickets.volet'),
+      ) ??
+      TicketsVolet.tickets;
+
+  void _setVolet(TicketsVolet volet) {
+    ref.read(rememberedFiltersProvider).write('tickets.volet', volet.name);
+    setState(() {
+      _volet = volet;
+      _categoryId = null;
+      _batch = null;
+      _selection.clear();
+    });
+  }
 
   /// Type de ticket choisi (catégorie) ; `null` : tous les types. Mémorisé
   /// avec son événement (`événement:type`).
@@ -275,6 +303,17 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
       setState(() {
         _status = next.value;
         _categoryId = null;
+        if (_volet == TicketsVolet.badges) _volet = TicketsVolet.tickets;
+      });
+    });
+    // Volet demandé (Accueil, fiche d'un événement, ancienne adresse).
+    ref.listen(ticketsVoletRequestProvider, (previous, next) {
+      if (next == null) return;
+      setState(() {
+        _volet = next.value;
+        _categoryId = null;
+        _batch = null;
+        _selection.clear();
       });
     });
     final l10n = context.l10n;
@@ -318,56 +357,58 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
             search: _search,
             categoryId: categoryId,
             batchId: _batch?.id,
+            invitation: _volet.invitation,
           );
 
     final canIssueHere = event != null && canIssue(event);
-    final header = TikeoHeroHeader(
+    TikeoHeroHeader heroWith(List<Widget> actions) => TikeoHeroHeader(
       title: l10n.navTickets,
       subtitle: l10n.ticketsHeroSubtitle,
       illustration: TikeoIllustration.tickets,
-      actions: [
-        if (event != null)
-          IconButton(
-            key: const Key('tickets-batches'),
-            tooltip: l10n.batchesTitle,
-            color: TicketSurColors.white,
-            onPressed: _busy ? null : () => unawaited(_openBatches(event)),
-            icon: const Icon(Icons.layers_rounded),
-          ),
-        if (canIssueHere)
-          IconButton(
-            key: const Key('tickets-send'),
-            tooltip: l10n.sendBatchTitle,
-            color: TicketSurColors.white,
-            onPressed: () => unawaited(
-              pushIfBillingAllows(
-                context,
-                ref,
-                event.id,
-                BillingOption.bulkSend,
-                AppRoutes.ticketSend(event.id),
-              ),
-            ),
-            icon: const Icon(Icons.send_rounded),
-          ),
-        if (canIssueHere)
-          IconButton(
-            key: const Key('tickets-import'),
-            tooltip: l10n.importEntry,
-            color: TicketSurColors.white,
-            onPressed: () => unawaited(
-              pushIfBillingAllows(
-                context,
-                ref,
-                event.id,
-                BillingOption.import,
-                AppRoutes.ticketImport(event.id),
-              ),
-            ),
-            icon: const Icon(Icons.upload_file_rounded),
-          ),
-      ],
+      actions: actions,
     );
+    final header = heroWith([
+      if (event != null)
+        IconButton(
+          key: const Key('tickets-batches'),
+          tooltip: l10n.batchesTitle,
+          color: TicketSurColors.white,
+          onPressed: _busy ? null : () => unawaited(_openBatches(event)),
+          icon: const Icon(Icons.layers_rounded),
+        ),
+      if (canIssueHere)
+        IconButton(
+          key: const Key('tickets-send'),
+          tooltip: l10n.sendBatchTitle,
+          color: TicketSurColors.white,
+          onPressed: () => unawaited(
+            pushIfBillingAllows(
+              context,
+              ref,
+              event.id,
+              BillingOption.bulkSend,
+              AppRoutes.ticketSend(event.id),
+            ),
+          ),
+          icon: const Icon(Icons.send_rounded),
+        ),
+      if (canIssueHere)
+        IconButton(
+          key: const Key('tickets-import'),
+          tooltip: l10n.importEntry,
+          color: TicketSurColors.white,
+          onPressed: () => unawaited(
+            pushIfBillingAllows(
+              context,
+              ref,
+              event.id,
+              BillingOption.import,
+              AppRoutes.ticketImport(event.id),
+            ),
+          ),
+          icon: const Icon(Icons.upload_file_rounded),
+        ),
+    ]);
 
     final picker = event == null
         ? const SizedBox.shrink()
@@ -383,6 +424,54 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
               ref.read(selectedTicketEventProvider.notifier).eventId = id;
             },
           );
+
+    // Sélecteur d'événement et volets, dans la carte posée sur l'en-tête.
+    final ticketCategories = categories ?? const <TicketCategory>[];
+    final voletBar = event == null
+        ? const SizedBox.shrink()
+        : _VoletBar(
+            selected: _volet,
+            counts: {
+              TicketsVolet.tickets: ticketCategories
+                  .where((c) => !c.isInvitation)
+                  .fold<int>(0, (sum, c) => sum + c.issued),
+              TicketsVolet.invitations: ticketCategories
+                  .where((c) => c.isInvitation)
+                  .fold<int>(0, (sum, c) => sum + c.issued),
+              TicketsVolet.badges: ref
+                  .watch(badgeSetupProvider(event.id))
+                  .value
+                  ?.categories
+                  .fold<int>(0, (sum, c) => sum + c.badges),
+            },
+            onSelected: _setVolet,
+          );
+    Widget pickerCard() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [picker, const SizedBox(height: 10), voletBar],
+    );
+
+    if (event != null && _volet == TicketsVolet.badges) {
+      return BadgesVolet(
+        key: ValueKey('badges-volet-${event.id}'),
+        event: event,
+        top: (actions) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            heroWith(actions),
+            TikeoOverlapCard(
+              padding: const EdgeInsets.all(12),
+              child: pickerCard(),
+            ),
+          ],
+        ),
+      );
+    }
+    final invitations = _volet == TicketsVolet.invitations;
+    final noInvitationCategory =
+        invitations &&
+        categories != null &&
+        !categories.any((c) => c.isInvitation);
     return PopScope(
       // Retour : quitte d'abord la sélection.
       canPop: !_selecting,
@@ -432,11 +521,16 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
                 ],
               )
             : null,
-        floatingActionButton: canIssueHere && !_selecting
+        floatingActionButton:
+            canIssueHere && !_selecting && !noInvitationCategory
             ? FloatingActionButton.extended(
                 key: const Key('tickets-issue'),
                 heroTag: 'tickets-issue',
-                onPressed: () => showIssueSheet(context, event),
+                onPressed: () => showIssueSheet(
+                  context,
+                  event,
+                  invitations: _volet.invitation,
+                ),
                 icon: const Icon(Icons.add_card_rounded),
                 label: Text(l10n.ticketsIssue),
               )
@@ -480,118 +574,136 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
                             header,
                             TikeoOverlapCard(
                               padding: const EdgeInsets.all(12),
-                              child: picker,
+                              child: pickerCard(),
                             ),
                           ],
                         ],
                       ),
                     ),
-                    SliverToBoxAdapter(child: _Summary(eventId: event.id)),
-                    SliverToBoxAdapter(
-                      child: _TypeChips(
-                        eventId: event.id,
-                        selected: _categoryId,
-                        onSelected: (id) {
-                          _rememberCategory(event.id, id);
-                          setState(() {
-                            _categoryId = id;
-                            _selection.clear();
-                          });
-                        },
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: TikeoSizes.screenMargin,
+                    if (noInvitationCategory)
+                      SliverToBoxAdapter(
+                        child: _NoInvitationCategory(event: event),
+                      )
+                    else ...[
+                      SliverToBoxAdapter(
+                        child: _Summary(
+                          eventId: event.id,
+                          invitations: invitations,
                         ),
-                        child: Row(
-                          children: [
-                            if (_batch case final batch?)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: InputChip(
-                                  key: const Key('tickets-batch-filter'),
-                                  avatar: const Icon(
-                                    Icons.layers_rounded,
-                                    size: 18,
+                      ),
+                      SliverToBoxAdapter(
+                        child: _TypeChips(
+                          eventId: event.id,
+                          invitations: invitations,
+                          selected: _categoryId,
+                          onSelected: (id) {
+                            _rememberCategory(event.id, id);
+                            setState(() {
+                              _categoryId = id;
+                              _selection.clear();
+                            });
+                          },
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: TikeoSizes.screenMargin,
+                          ),
+                          child: Row(
+                            children: [
+                              if (_batch case final batch?)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: InputChip(
+                                    key: const Key('tickets-batch-filter'),
+                                    avatar: const Icon(
+                                      Icons.layers_rounded,
+                                      size: 18,
+                                    ),
+                                    label: Text(l10n.batchLabel(batch.number)),
+                                    onPressed: _busy
+                                        ? null
+                                        : () => unawaited(_openBatches(event)),
+                                    onDeleted: _busy
+                                        ? null
+                                        : () => setState(() {
+                                            _batch = null;
+                                            _selection.clear();
+                                          }),
+                                    deleteButtonTooltipMessage: l10n.batchClear,
                                   ),
-                                  label: Text(l10n.batchLabel(batch.number)),
-                                  onPressed: _busy
-                                      ? null
-                                      : () => unawaited(_openBatches(event)),
-                                  onDeleted: _busy
-                                      ? null
-                                      : () => setState(() {
-                                          _batch = null;
-                                          _selection.clear();
-                                        }),
-                                  deleteButtonTooltipMessage: l10n.batchClear,
                                 ),
-                              ),
-                            for (final (status, label) in [
-                              (null, l10n.ticketsFilterAll),
-                              (TicketStatus.issued, l10n.ticketsFilterValid),
-                              (
-                                TicketStatus.redeemed,
-                                l10n.ticketsFilterRedeemed,
-                              ),
-                              (TicketStatus.revoked, l10n.ticketsFilterRevoked),
-                            ])
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  key: Key(
-                                    'tickets-filter-${status?.name ?? 'all'}',
-                                  ),
-                                  label: Text(label),
-                                  selected: _status == status,
-                                  showCheckmark: false,
-                                  shape: const StadiumBorder(),
-                                  selectedColor: _tabColor(context),
-                                  labelStyle: TextStyle(
-                                    color: _status == status
-                                        ? TicketSurColors.white
-                                        : null,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  onSelected: (_) {
-                                    ref
-                                        .read(rememberedFiltersProvider)
-                                        .write('tickets.status', status?.name);
-                                    setState(() {
-                                      _status = status;
-                                      _selection.clear();
-                                    });
-                                  },
+                              for (final (status, label) in [
+                                (null, l10n.ticketsFilterAll),
+                                (TicketStatus.issued, l10n.ticketsFilterValid),
+                                (
+                                  TicketStatus.redeemed,
+                                  l10n.ticketsFilterRedeemed,
                                 ),
-                              ),
-                          ],
+                                (
+                                  TicketStatus.revoked,
+                                  l10n.ticketsFilterRevoked,
+                                ),
+                              ])
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    key: Key(
+                                      'tickets-filter-${status?.name ?? 'all'}',
+                                    ),
+                                    label: Text(label),
+                                    selected: _status == status,
+                                    showCheckmark: false,
+                                    shape: const StadiumBorder(),
+                                    selectedColor: _tabColor(context),
+                                    labelStyle: TextStyle(
+                                      color: _status == status
+                                          ? TicketSurColors.white
+                                          : null,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    onSelected: (_) {
+                                      ref
+                                          .read(rememberedFiltersProvider)
+                                          .write(
+                                            'tickets.status',
+                                            status?.name,
+                                          );
+                                      setState(() {
+                                        _status = status;
+                                        _selection.clear();
+                                      });
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        TikeoSizes.screenMargin,
-                        8,
-                        TikeoSizes.screenMargin,
-                        8,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: TikeoSearchBar(
-                          fieldKey: const Key('tickets-search'),
-                          hint: l10n.ticketsSearchHint,
-                          onChanged: _onSearch,
-                          textCapitalization: TextCapitalization.characters,
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          TikeoSizes.screenMargin,
+                          8,
+                          TikeoSizes.screenMargin,
+                          8,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: TikeoSearchBar(
+                            fieldKey: const Key('tickets-search'),
+                            hint: l10n.ticketsSearchHint,
+                            onChanged: _onSearch,
+                            textCapitalization: TextCapitalization.characters,
+                          ),
                         ),
                       ),
-                    ),
-                    _TicketList(
-                      query: query,
-                      selection: _selection.keys.toSet(),
-                      onToggle: _toggle,
-                    ),
+                      _TicketList(
+                        query: query,
+                        selection: _selection.keys.toSet(),
+                        onToggle: _toggle,
+                      ),
+                    ],
                   ],
                 ),
               ),

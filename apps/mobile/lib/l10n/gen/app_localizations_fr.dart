@@ -1312,7 +1312,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeQuickNewEvent => 'Nouvel événement';
 
   @override
-  String get homeQuickIssue => 'Émettre des tickets';
+  String get homeQuickIssue => 'Émettre';
 
   @override
   String get homeQuickInvite => 'Inviter l\'équipe';
@@ -5076,7 +5076,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'appel n\'a pas pu s\'ouvrir sur ce téléphone.';
 
   @override
-  String get ticketsHeroSubtitle => 'Émettez, envoyez et suivez vos tickets.';
+  String get ticketsHeroSubtitle =>
+      'Émettez, envoyez et suivez vos tickets, invitations et badges.';
 
   @override
   String get teamHeroTitle => 'Mon équipe';
@@ -12123,4 +12124,82 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dashboardBadgesNote =>
       'Séparés des entrées du public : les badges ne comptent ni dans la présence ni dans la facturation.';
+
+  @override
+  String get ticketsVoletTickets => 'Tickets';
+
+  @override
+  String get ticketsVoletInvitations => 'Invitations';
+
+  @override
+  String get ticketsVoletBadges => 'Badges';
+
+  @override
+  String invitationsSummary(int issued, int redeemed) {
+    final intl.NumberFormat issuedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String issuedString = issuedNumberFormat.format(issued);
+    final intl.NumberFormat redeemedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String redeemedString = redeemedNumberFormat.format(redeemed);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      issued,
+      locale: localeName,
+      other: '$issuedString invitations émises',
+      one: '1 invitation émise',
+      zero: 'Aucune invitation émise',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      redeemed,
+      locale: localeName,
+      other: '$redeemedString entrées',
+      one: '1 entrée',
+      zero: 'aucune entrée',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get ticketsNoInvitationTitle =>
+      'Pas encore de catégorie d\'invitations';
+
+  @override
+  String get ticketsNoInvitationBody =>
+      'Dans la fiche de l\'événement, ajoutez une catégorie et cochez « Invitation » : ses tickets s\'afficheront ici, comme de vraies invitations.';
+
+  @override
+  String get ticketsNoInvitationAction => 'Ouvrir la fiche de l\'événement';
+
+  @override
+  String get issueInvitationsTitle => 'Émettre des invitations';
+
+  @override
+  String get badgesIssueTitle => 'Émettre des badges';
+
+  @override
+  String get badgesIssueOne => 'Un badge nominatif';
+
+  @override
+  String get badgesIssueOneBody => 'Nom, fonction, photo, validité.';
+
+  @override
+  String get badgesIssueBatchBody =>
+      'Jusqu\'à 500 badges d\'une catégorie, à compléter plus tard.';
+
+  @override
+  String get badgesIssueImportBody =>
+      'Une ligne par personne : nom, fonction, société, catégorie.';
+
+  @override
+  String get issueKindTicketsBody =>
+      'Catégories payantes ou gratuites, par lot ou nominatifs.';
+
+  @override
+  String get issueKindInvitationsBody =>
+      'Catégories marquées « Invitation » : de vraies invitations.';
+
+  @override
+  String get issueKindBadgesBody =>
+      'Staff, presse, artistes : toutes les portes, entrées illimitées.';
 }

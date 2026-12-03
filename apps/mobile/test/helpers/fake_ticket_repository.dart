@@ -102,6 +102,9 @@ class FakeTicketRepository implements TicketRepository {
     _currentBatch = number;
   }
 
+  /// Volet demandé à chaque lecture (null, tickets seuls ou invitations).
+  final List<bool?> invitationQueries = [];
+
   @override
   Future<TicketPage> list(
     String eventId, {
@@ -112,8 +115,10 @@ class FakeTicketRepository implements TicketRepository {
     bool undelivered = false,
     String? categoryId,
     String? batchId,
+    bool? invitation,
   }) async {
     categoryQueries.add(categoryId);
+    invitationQueries.add(invitation);
     batchQueries.add(batchId);
     final batchNumber = batchId == null
         ? null
@@ -123,6 +128,7 @@ class FakeTicketRepository implements TicketRepository {
         if ((status == null || t.status == status) &&
             (batchId == null || t.batchNumber == batchNumber) &&
             (categoryId == null || t.categoryId == categoryId) &&
+            (invitation == null || t.isInvitation == invitation) &&
             (!undelivered || t.lastDelivery == null) &&
             (search == null ||
                 search.isEmpty ||

@@ -271,6 +271,8 @@ void main() {
         ),
       );
       await openTickets(tester);
+      await tester.ensureVisible(find.byKey(const Key('ticket-tk-a')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('ticket-tk-a')));
       await tester.pumpAndSettle();
       expect(find.text('Aucun titulaire : ticket au porteur'), findsOneWidget);
@@ -306,6 +308,8 @@ void main() {
         ),
       );
       await openTickets(tester);
+      await tester.ensureVisible(find.byKey(const Key('ticket-tk-r')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('ticket-tk-r')));
       await tester.pumpAndSettle();
       expect(find.text('Titulaire : Awa'), findsOneWidget);

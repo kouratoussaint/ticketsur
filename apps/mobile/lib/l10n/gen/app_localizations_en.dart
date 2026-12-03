@@ -1298,7 +1298,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQuickNewEvent => 'New event';
 
   @override
-  String get homeQuickIssue => 'Issue tickets';
+  String get homeQuickIssue => 'Issue';
 
   @override
   String get homeQuickInvite => 'Invite the team';
@@ -5047,7 +5047,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'The call could not be opened on this phone.';
 
   @override
-  String get ticketsHeroSubtitle => 'Issue, send and track your tickets.';
+  String get ticketsHeroSubtitle =>
+      'Issue, send and track your tickets, invitations and badges.';
 
   @override
   String get teamHeroTitle => 'My team';
@@ -12035,4 +12036,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dashboardBadgesNote =>
       'Kept apart from public entries: badges count neither in attendance nor in billing.';
+
+  @override
+  String get ticketsVoletTickets => 'Tickets';
+
+  @override
+  String get ticketsVoletInvitations => 'Invitations';
+
+  @override
+  String get ticketsVoletBadges => 'Badges';
+
+  @override
+  String invitationsSummary(int issued, int redeemed) {
+    final intl.NumberFormat issuedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String issuedString = issuedNumberFormat.format(issued);
+    final intl.NumberFormat redeemedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String redeemedString = redeemedNumberFormat.format(redeemed);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      issued,
+      locale: localeName,
+      other: '$issuedString invitations issued',
+      one: '1 invitation issued',
+      zero: 'No invitation issued',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      redeemed,
+      locale: localeName,
+      other: '$redeemedString entries',
+      one: '1 entry',
+      zero: 'no entry',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get ticketsNoInvitationTitle => 'No invitation category yet';
+
+  @override
+  String get ticketsNoInvitationBody =>
+      'In the event page, add a category and tick “Invitation”: its tickets will show here, as real invitations.';
+
+  @override
+  String get ticketsNoInvitationAction => 'Open the event page';
+
+  @override
+  String get issueInvitationsTitle => 'Issue invitations';
+
+  @override
+  String get badgesIssueTitle => 'Issue badges';
+
+  @override
+  String get badgesIssueOne => 'One named badge';
+
+  @override
+  String get badgesIssueOneBody => 'Name, job, photo, validity.';
+
+  @override
+  String get badgesIssueBatchBody =>
+      'Up to 500 badges of a category, to complete later.';
+
+  @override
+  String get badgesIssueImportBody =>
+      'One row per person: name, job, company, category.';
+
+  @override
+  String get issueKindTicketsBody =>
+      'Paid or free categories, in batches or named.';
+
+  @override
+  String get issueKindInvitationsBody =>
+      'Categories marked “Invitation”: real invitations.';
+
+  @override
+  String get issueKindBadgesBody =>
+      'Staff, press, artists: every door, unlimited entries.';
 }
