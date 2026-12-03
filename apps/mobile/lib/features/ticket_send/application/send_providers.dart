@@ -49,7 +49,8 @@ final ticketBackgroundRendererProvider = Provider<TicketBackgroundRenderer>(
 
 /// PDF des [tickets] avec le modèle de leur catégorie : un fond rendu par
 /// catégorie, QR et textes en vecteurs. [sheet] : planche A4 à découper,
-/// avec [perPage] tickets par feuille si précisé.
+/// avec [perPage] tickets par feuille (2 à 8) si précisé. [art] : modèles
+/// déjà chargés (sinon chargés ici).
 Future<Uint8List> buildTicketsPdfFor(
   BuildContext context,
   WidgetRef ref, {
@@ -57,10 +58,11 @@ Future<Uint8List> buildTicketsPdfFor(
   required List<TicketSecret> tickets,
   bool sheet = false,
   int? perPage,
+  TicketArt? art,
 }) async {
   final l10n = context.l10n;
   final render = ref.read(ticketBackgroundRendererProvider);
-  final art = await loadTicketArt(ref, event, [
+  art ??= await loadTicketArt(ref, event, [
     for (final ticket in tickets) ticket.ticketId,
   ]);
   final backgrounds = <String, Uint8List>{};

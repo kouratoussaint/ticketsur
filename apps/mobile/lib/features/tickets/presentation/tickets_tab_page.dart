@@ -36,6 +36,9 @@ import 'package:ticketsur/features/events/presentation/events_tab_page.dart';
 import 'package:ticketsur/features/organizations/application/organization_providers.dart';
 import 'package:ticketsur/features/team/presentation/team_copy.dart';
 import 'package:ticketsur/features/ticket_send/presentation/send_copy.dart';
+import 'package:ticketsur/features/ticket_templates/application/template_providers.dart';
+import 'package:ticketsur/features/ticket_templates/domain/ticket_template.dart'
+    show TicketArt;
 import 'package:ticketsur/features/tickets/application/ticket_providers.dart';
 import 'package:ticketsur/features/tickets/application/tickets_volet.dart';
 import 'package:ticketsur/features/tickets/domain/ticket.dart';
@@ -43,12 +46,14 @@ import 'package:ticketsur/features/tickets/presentation/batches_sheet.dart';
 import 'package:ticketsur/features/tickets/presentation/issue_sheet.dart';
 import 'package:ticketsur/features/tickets/presentation/print_sheet.dart';
 import 'package:ticketsur/features/tickets/presentation/ticket_copy.dart';
+import 'package:ticketsur/features/tickets/presentation/ticket_pdf.dart'
+    show ticketSheetShape;
 import 'package:ticketsur/features/tickets/presentation/ticket_share.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
+part 'tickets_bulk_revoke.dart';
 part 'tickets_tab_header.dart';
 part 'tickets_tab_list.dart';
-part 'tickets_bulk_revoke.dart';
 part 'tickets_tab_volets.dart';
 
 /// Événements dont on peut consulter les tickets (tout sauf les brouillons).
@@ -231,10 +236,22 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
       return;
     }
     int? perPage;
+    TicketArt? art;
     if (sheet) {
       if (!mounted) return;
-      // Nombre de tickets par feuille A4 (#4).
-      perPage = await showPrintSheet(context, count: ids.length);
+      // Modèles des tickets choisis : taille réelle du QR sur la planche.
+      setState(() => _busy = true);
+      art = await loadTicketArt(ref, event, ids);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      // Nombre de tickets par feuille A4 (2 à 8).
+      perPage = await showPrintSheet(
+        context,
+        count: ids.length,
+        shape: ticketSheetShape([
+          for (final id in ids) art.templateOfTicket(id),
+        ]),
+      );
       if (perPage == null || !mounted) return;
     }
     setState(() => _busy = true);
@@ -248,6 +265,7 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
         tickets: [for (final id in ids) ?secrets[id]],
         sheet: sheet,
         perPage: perPage,
+        art: art,
       );
       if (fromSelection) _clearSelection();
     } on Object {

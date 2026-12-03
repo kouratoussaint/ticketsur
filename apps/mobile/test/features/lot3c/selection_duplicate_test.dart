@@ -198,15 +198,28 @@ void main() {
       // 3 par feuille par défaut : une feuille, QR d'environ 3,4 cm.
       expect(find.text('1 feuille'), findsOneWidget);
       expect(find.text("QR d'environ 3,4 cm"), findsOneWidget);
-      await tester.tap(find.byKey(const Key('print-per-page-1')));
-      await tester.pumpAndSettle();
-      expect(find.text('2 feuilles'), findsOneWidget);
+      expect(find.text('1 colonne, feuille en hauteur'), findsOneWidget);
+      // De 2 à 8 par feuille.
+      expect(find.byKey(const Key('print-per-page-1')), findsNothing);
+      expect(find.byKey(const Key('print-per-page-8')), findsOneWidget);
       await tester.tap(find.byKey(const Key('print-per-page-5')));
       await tester.pumpAndSettle();
-      // Au plus 5 : QR encore d'au moins 2 cm.
-      expect(find.text("QR d'environ 2,0 cm"), findsOneWidget);
-      await tester.tap(find.byKey(const Key('print-per-page-1')));
+      expect(find.text("2 colonnes, feuille à l'horizontale"), findsOneWidget);
+      expect(find.text("QR d'environ 2,3 cm"), findsOneWidget);
+      expect(find.byKey(const Key('print-qr-warning')), findsNothing);
+      // 8 par feuille : QR de 1,6 cm, permis avec un avertissement.
+      await tester.tap(find.byKey(const Key('print-per-page-8')));
       await tester.pumpAndSettle();
+      expect(find.text('2 colonnes, feuille en hauteur'), findsOneWidget);
+      expect(find.text("QR d'environ 1,6 cm"), findsOneWidget);
+      expect(find.byKey(const Key('print-qr-warning')), findsOneWidget);
+      expect(
+        find.textContaining('QR de 1,6 cm. Il reste lisible'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('print-per-page-2')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('print-qr-warning')), findsNothing);
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('print-generate')));
         await Future<void>.delayed(const Duration(seconds: 2));
@@ -215,8 +228,8 @@ void main() {
       final file = shared.single.single;
       expect(file.name, 'Planche-2.pdf');
       final text = latin1.decode(file.bytes, allowInvalid: true);
-      // Un ticket par feuille : deux pages A4.
-      expect(RegExp(r'/Type\s*/Page[^s]').allMatches(text).length, 2);
+      // Deux tickets par feuille : une page A4.
+      expect(RegExp(r'/Type\s*/Page[^s]').allMatches(text).length, 1);
     });
 
     testWidgets('planche A4 : fermer la feuille n’imprime rien', (

@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Modifié (ADR 0071)
+- **Impression A4 : de 2 à 8 tickets par feuille** (au lieu de 1 à 5). La disposition se choisit seule (une ou deux colonnes, feuille en hauteur ou à l'horizontale) pour garder les tickets les plus grands, avec des traits de coupe autour de chaque ticket. Sous 2 cm, la taille du QR est signalée avec des conseils d'impression ; sous 1,2 cm (certains designs importés), la planche est refusée.
+
 ### Ajouté (ADR 0070)
 - **Mon design de badge** : dans « Modèles et designs », onglet Badges, la vignette « Mon design » permet d'importer sa propre image (A6 vertical, et une image de carte en option), d'y placer la photo, le nom, le QR et les autres informations en les faisant glisser, de régler la couleur, la taille et l'alignement des textes, et d'ajouter un bandeau de la couleur de la catégorie. Le design importé sert à l'aperçu, au PDF et à l'image envoyée.
 
