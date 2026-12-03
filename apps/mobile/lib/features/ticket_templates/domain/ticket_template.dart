@@ -17,7 +17,35 @@ sealed class TicketTemplate {
 
   /// Format du ticket : bande, sauf pour un modèle d'invitation en carte.
   TicketFormat get format => TicketFormat.band;
+
+  /// Taille à l'impression d'une carte : A6, sauf pour un design
+  /// d'invitation importé (ADR 0075).
+  CardSize get cardSize => CardSize.a6;
 }
+
+/// Taille à l'impression d'une carte (ADR 0075) : cadre, en millimètres, où
+/// l'image est posée sans être déformée, et nombre de cartes par feuille A4.
+enum CardSize {
+  a6('a6', 148, 105, 4),
+  a5('a5', 210, 148, 2),
+  a4('a4', 297, 210, 1);
+
+  new(this.wireName, this.longMm, this.shortMm, this.perSheet);
+
+  final String wireName;
+  final double longMm;
+  final double shortMm;
+  final int perSheet;
+
+  static CardSize fromWire(Object? name) =>
+      values.where((s) => s.wireName == name).firstOrNull ?? a6;
+}
+
+/// Cadre d'une carte de [size] dans l'orientation de [format], en mm.
+({double width, double height}) cardBoxMm(TicketFormat format, CardSize size) =>
+    format == TicketFormat.cardPortrait
+    ? (width: size.shortMm, height: size.longMm)
+    : (width: size.longMm, height: size.shortMm);
 
 /// Format d'un ticket ou d'une invitation (ADR 0073) : bande (1080 × 450,
 /// comme un ticket) ou carte A6 (148 × 105 mm) à l'horizontale ou en
@@ -152,10 +180,16 @@ final class CustomTemplate extends TicketTemplate {
     this.localBytes,
     this.format = TicketFormat.band,
     this.style,
+    this.cardSize = CardSize.a6,
   });
 
+  /// Bande, ou carte : à l'horizontale (`cardLandscape`) ou en hauteur
+  /// (`cardPortrait`), dans le cadre de [cardSize].
   @override
   final TicketFormat format;
+
+  @override
+  final CardSize cardSize;
 
   /// Couleurs et police d'un design d'invitation ; `null` pour un ticket.
   final CustomInvitationStyle? style;
@@ -189,6 +223,7 @@ final class CustomTemplate extends TicketTemplate {
     localBytes: localBytes,
     format: format,
     style: style,
+    cardSize: cardSize,
   );
 
   CustomTemplate withStyle(CustomInvitationStyle? next) => CustomTemplate(
@@ -200,7 +235,22 @@ final class CustomTemplate extends TicketTemplate {
     localBytes: localBytes,
     format: format,
     style: next,
+    cardSize: cardSize,
   );
+
+  /// Copie imprimée en [format] (et [cardSize] pour une carte).
+  CustomTemplate withPrint(TicketFormat format, CardSize cardSize) =>
+      CustomTemplate(
+        width: width,
+        height: height,
+        placement: placement,
+        imagePath: imagePath,
+        imageUrl: imageUrl,
+        localBytes: localBytes,
+        format: format,
+        style: style,
+        cardSize: format.card ? cardSize : CardSize.a6,
+      );
 
   CustomTemplate uploaded(String path, String url) => CustomTemplate(
     width: width,
@@ -210,11 +260,13 @@ final class CustomTemplate extends TicketTemplate {
     imageUrl: url,
     format: format,
     style: style,
+    cardSize: cardSize,
   );
 
   /// Taille minimale du QR (proportion de la hauteur) : 35 % pour une bande,
   /// 2,5 cm à l'impression pour une carte.
-  double get minQrSize => QrPlacement.minSizeFor(format, aspectRatio);
+  double get minQrSize =>
+      QrPlacement.minSizeFor(format, aspectRatio, size: cardSize);
 }
 
 /// Couleur d'un texte écrit sur un design d'invitation importé (ADR 0074).
@@ -300,42 +352,68 @@ final class CustomInvitationStyle {
   int get hashCode => Object.hash(holderInk, holderFont, numberInk);
 }
 
-/// Proportions d'une carte A6 (à 6 % près) ou d'un ticket.
-const double cardRatioTolerance = 0.06;
+/// Grand côté minimal d'un design d'invitation importé, en pixels.
+const int minCardImageSide = 400;
 
-/// Grand côté minimal d'une carte importée, en pixels.
-const int minCardImageSide = 600;
+/// Résolution conseillée à l'impression (points par pouce).
+const double recommendedPrintDpi = 150;
 
-/// Format d'un design d'invitation importé, d'après les proportions de
-/// l'image : carte A6 paysage ou portrait à 6 % près (600 px au moins sur le
-/// grand côté), sinon bande aux proportions d'un ticket (1,5:1 à 4:1).
-/// `null` : format non reconnu.
-TicketFormat? detectImportFormat(int width, int height) {
-  if (width <= 0 || height <= 0) return null;
+/// Design d'invitation importé de [width] × [height] pixels (ADR 0075) :
+/// proportions libres de 1:4 à 4:1 et 400 px au moins sur le grand côté.
+bool importableImage(int width, int height) {
+  if (width <= 0 || height <= 0) return false;
   final aspect = width / height;
-  for (final format in const [
-    TicketFormat.cardLandscape,
-    TicketFormat.cardPortrait,
-  ]) {
-    final ratio = aspect / format.size.aspectRatio;
-    if ((ratio - 1).abs() <= cardRatioTolerance) {
-      return math.max(width, height) >= minCardImageSide ? format : null;
-    }
-  }
-  return aspect >= 1.5 && aspect <= 4 ? TicketFormat.band : null;
+  return aspect >= 0.25 &&
+      aspect <= 4 &&
+      math.max(width, height) >= minCardImageSide;
+}
+
+/// Format proposé pour un design d'invitation importé : bande pour une
+/// image très allongée (2:1 à 4:1, comme un ticket), sinon carte à
+/// l'horizontale ou en hauteur selon l'image. `null` : image refusée
+/// ([importableImage]).
+TicketFormat? detectImportFormat(int width, int height) {
+  if (!importableImage(width, height)) return null;
+  final aspect = width / height;
+  if (aspect >= 2) return TicketFormat.band;
+  return aspect >= 1 ? TicketFormat.cardLandscape : TicketFormat.cardPortrait;
+}
+
+/// Tailles à l'impression possibles pour une image de [width] × [height] :
+/// carte A6, A5 ou A4 dans son orientation, et bande si l'image a les
+/// proportions d'un ticket (1,5:1 à 4:1).
+List<(TicketFormat, CardSize)> importPrintOptions(int width, int height) {
+  if (!importableImage(width, height)) return const [];
+  final aspect = width / height;
+  final card = aspect >= 1
+      ? TicketFormat.cardLandscape
+      : TicketFormat.cardPortrait;
+  return [
+    for (final size in CardSize.values) (card, size),
+    if (aspect >= 1.5) (TicketFormat.band, CardSize.a6),
+  ];
 }
 
 /// Taille imprimée d'une carte de proportions [aspect], en millimètres :
-/// posée dans la carte A6 de [format] sans être déformée.
+/// posée sans être déformée dans le cadre de [size] (A6 par défaut), dans
+/// l'orientation de [format].
 ({double width, double height}) cardPrintSizeMm(
   TicketFormat format,
-  double aspect,
-) {
-  final cardWidth = format.cardWidthMm!;
-  final cardHeight = cardWidth / format.size.aspectRatio;
-  final height = math.min(cardHeight, cardWidth / aspect);
+  double aspect, {
+  CardSize size = CardSize.a6,
+}) {
+  final box = cardBoxMm(format, size);
+  final height = math.min(box.height, box.width / aspect);
   return (width: height * aspect, height: height);
 }
+
+/// Taille imprimée d'une carte ([TicketTemplate.format] carte), en mm.
+({double width, double height}) templatePrintSizeMm(TicketTemplate template) =>
+    cardPrintSizeMm(
+      template.format,
+      TicketGeometry.of(template).size.aspectRatio,
+      size: template.cardSize,
+    );
 
 /// Position du QR et de la référence sur un design importé, en proportions :
 /// [qrX] et [refX] de la largeur, [qrY], [refY] et [qrSize] de la hauteur.
@@ -356,9 +434,13 @@ final class QrPlacement {
 
   /// Minimum du QR selon le format : 35 % de la hauteur d'une bande ; sur
   /// une carte A6, 2,5 cm une fois imprimée à taille réelle (ADR 0074).
-  static double minSizeFor(TicketFormat format, double aspect) {
+  static double minSizeFor(
+    TicketFormat format,
+    double aspect, {
+    CardSize size = CardSize.a6,
+  }) {
     if (!format.card) return minSize;
-    return 25 / cardPrintSizeMm(format, aspect).height;
+    return 25 / cardPrintSizeMm(format, aspect, size: size).height;
   }
 
   final double qrX;
@@ -655,6 +737,7 @@ TicketTemplate? templateFromJson(
       final numberInk = CustomInk.fromWire(json['number_color']);
       return CustomTemplate(
         format: TicketFormat.fromWire(json['format']),
+        cardSize: CardSize.fromWire(json['card_size']),
         style: holderInk == null || holderFont == null || numberInk == null
             ? null
             : CustomInvitationStyle(
@@ -733,10 +816,12 @@ Map<String, Object?> templateToJson(TicketTemplate template) =>
         :final placement,
         :final format,
         :final style,
+        :final cardSize,
       ) =>
         {
           'kind': 'custom',
           if (format != TicketFormat.band) 'format': format.wireName,
+          if (cardSize != CardSize.a6) 'card_size': cardSize.wireName,
           if (style != null) ...{
             'holder_color': style.holderInk.wireName,
             'holder_font': style.holderFont.wireName,

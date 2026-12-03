@@ -12699,10 +12699,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp1 = intl.Intl.pluralLogic(
       sheets,
       locale: localeName,
-      other: '$sheetsString sheets',
-      one: '1 sheet',
+      other: '$sheetsString A4 sheets',
+      one: '1 A4 sheet',
     );
-    return '$_temp0: 4 per A4 sheet, actual size (A6), on $_temp1.';
+    return '$_temp0 at actual size, on $_temp1.';
   }
 
   @override
@@ -12717,7 +12717,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: 'The $countString invitation cards are printed',
       one: 'The invitation card is printed',
     );
-    return '$_temp0 on separate sheets, 4 per sheet.';
+    return '$_temp0 at actual size, on separate sheets.';
   }
 
   @override
@@ -12729,15 +12729,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invitationImportHint =>
-      'PNG or JPG. Landscape A6 card (1748 × 1240 px recommended), portrait A6 card (1240 × 1748 px) or a strip shaped like a ticket. The title, date and venue are in your image; Tikéo adds the QR code, the guest\'s name and the number.';
+      'PNG or JPG, in the proportions you like (at least 400 px on the long side). You then choose the printed size: A6 (4 per sheet), A5 (2) or A4 (1). The title, date and venue are in your image; Tikéo adds the QR code, the guest\'s name and the number.';
 
   @override
   String get invitationImportFormatError =>
-      'Format not recognised. Accepted formats: landscape A6 card (1748 × 1240 px), portrait A6 card (1240 × 1748 px), within 6% and at least 600 px on the long side, or a strip shaped like a ticket.';
+      'Image refused: it needs at least 400 px on the long side and proportions between 1:4 and 4:1.';
 
   @override
   String invitationImportDetected(String format) {
-    return 'Format detected: $format. Place the QR code, the guest\'s name and the number.';
+    return 'Suggested size: $format. You can change it, then place the QR code, the guest\'s name and the number.';
   }
 
   @override
@@ -12751,11 +12751,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String templatesInvitationCustom(String format) {
     return 'Imported invitation design · $format';
-  }
-
-  @override
-  String placementFormat(String format) {
-    return 'Format detected: $format';
   }
 
   @override
@@ -12797,4 +12792,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placementMinCard =>
       'Minimum size reached: the QR code must be at least 2.5 cm when printed to stay readable at the door.';
+
+  @override
+  String get placementPrintSection => 'Printed size';
+
+  @override
+  String get printSizeA6 => 'A6 · 4 per sheet';
+
+  @override
+  String get printSizeA5 => 'A5 · 2 per sheet';
+
+  @override
+  String get printSizeA4 => 'A4 · 1 per sheet';
+
+  @override
+  String get printSizeBand => 'Strip · like a ticket';
+
+  @override
+  String get cardOrientationLandscape => 'landscape';
+
+  @override
+  String get cardOrientationPortrait => 'portrait';
+
+  @override
+  String printNameCard(String size, String orientation) {
+    return '$size $orientation';
+  }
+
+  @override
+  String placementPrintedSize(String width, String height) {
+    return 'Card printed at $width × $height cm, without distorting your image.';
+  }
+
+  @override
+  String get placementPrintedBand =>
+      'Strip printed like a ticket, 2 to 8 per sheet.';
+
+  @override
+  String get placementResolutionWarning =>
+      'The image is a little small for this size: the print may lack sharpness. Choose a smaller size or a larger image.';
 }

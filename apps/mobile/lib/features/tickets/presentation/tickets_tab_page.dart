@@ -47,7 +47,7 @@ import 'package:ticketsur/features/tickets/presentation/issue_sheet.dart';
 import 'package:ticketsur/features/tickets/presentation/print_sheet.dart';
 import 'package:ticketsur/features/tickets/presentation/ticket_copy.dart';
 import 'package:ticketsur/features/tickets/presentation/ticket_pdf.dart'
-    show ticketSheetShape;
+    show cardSheetCount, ticketSheetShape;
 import 'package:ticketsur/features/tickets/presentation/ticket_share.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
@@ -252,6 +252,9 @@ class _TicketsTabPageState extends ConsumerState<TicketsTabPage> {
           for (final id in ids) art.templateOfTicket(id),
         ]),
         cards: ids.where((id) => art!.templateOfTicket(id).format.card).length,
+        cardSheets: cardSheetCount([
+          for (final id in ids) art.templateOfTicket(id),
+        ]),
       );
       if (perPage == null || !mounted) return;
     }

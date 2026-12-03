@@ -66,6 +66,22 @@ String ticketFormatName(AppLocalizations l10n, TicketFormat format) =>
       TicketFormat.cardPortrait => l10n.ticketFormatCardPortrait,
     };
 
+/// Taille à l'impression d'un design importé : « A5 portrait », « Bande »…
+String printName(AppLocalizations l10n, TicketFormat format, CardSize size) =>
+    format.card
+    ? l10n.printNameCard(
+        size.wireName.toUpperCase(),
+        format == TicketFormat.cardPortrait
+            ? l10n.cardOrientationPortrait
+            : l10n.cardOrientationLandscape,
+      )
+    : l10n.ticketFormatBand;
+
+/// Nombre décimal court (« 14,8 » en français).
+String _decimal(AppLocalizations l10n, double value) => value
+    .toStringAsFixed(1)
+    .replaceAll('.', l10n.localeName == 'fr' ? ',' : '.');
+
 /// Message d'un échec d'enregistrement ou d'import.
 String templateFailureText(AppLocalizations l10n, TemplateFailure failure) =>
     switch (failure) {
@@ -358,8 +374,8 @@ class TicketTemplatesPage extends ConsumerWidget {
         invitationDesignName(l10n, design),
         ticketFormatName(l10n, format),
       ),
-    (CustomTemplate(invitation: true, :final format), _) =>
-      l10n.templatesInvitationCustom(ticketFormatName(l10n, format)),
+    (CustomTemplate(invitation: true, :final format, :final cardSize), _) =>
+      l10n.templatesInvitationCustom(printName(l10n, format, cardSize)),
     _ => l10n.templatesCustom,
   };
 }
@@ -554,7 +570,7 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
       _luma = analyzed.luma;
     });
     toaster.info(
-      l10n.invitationImportDetected(ticketFormatName(l10n, format)),
+      l10n.invitationImportDetected(printName(l10n, format, CardSize.a6)),
       key: const Key('invitation-import-detected'),
     );
     await _adjust(art, category, custom, auto: placement);
@@ -708,7 +724,7 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
                   when custom.invitation) ...[
                 Text(
                   l10n.invitationCustomChosen(
-                    ticketFormatName(l10n, custom.format),
+                    printName(l10n, custom.format, custom.cardSize),
                   ),
                   key: const Key('invitation-custom-chosen'),
                   style: theme.textTheme.titleSmall,
@@ -1182,13 +1198,19 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
 
   /// Taille minimale du QR : 35 % de la hauteur d'une bande, 2,5 cm
   /// imprimé pour une carte (ADR 0074).
-  double get _min => widget.template.minQrSize;
+  double get _min => _current.minQrSize;
+
+  /// Taille à l'impression choisie (ADR 0075).
+  late TicketFormat _format = widget.template.format;
+  late CardSize _size = widget.template.cardSize;
 
   bool get _invitation => widget.template.invitation;
 
   /// Design tel qu'il sera enregistré.
-  CustomTemplate get _current =>
-      widget.template.withPlacement(_placement).withStyle(_style);
+  CustomTemplate get _current => widget.template
+      .withPrint(_format, _size)
+      .withPlacement(_placement)
+      .withStyle(_style);
 
   void _update(QrPlacement next, {bool shrinking = false}) {
     final clamped = next.clamped(_aspect, min: _min);
@@ -1202,10 +1224,31 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
 
   void _restyle(CustomInvitationStyle next) => setState(
     () => _style = withAutoInks(
-      widget.template.withPlacement(_placement).withStyle(next),
+      widget.template
+          .withPrint(_format, _size)
+          .withPlacement(_placement)
+          .withStyle(next),
       widget.luma,
     ).style,
   );
+
+  /// Taille à l'impression : le QR grandit s'il passe sous 2,5 cm.
+  void _choosePrint(TicketFormat format, CardSize size) {
+    setState(() {
+      _format = format;
+      _size = size;
+    });
+    _update(_placement);
+  }
+
+  /// Image sous 150 points par pouce à la taille choisie.
+  bool get _lowResolution {
+    if (!_format.card) return false;
+    final printed = templatePrintSizeMm(_current);
+    final inches = math.max(printed.width, printed.height) / 25.4;
+    final pixels = math.max(widget.template.width, widget.template.height);
+    return pixels / inches < recommendedPrintDpi;
+  }
 
   QrPlacement _with({
     double? qrX,
@@ -1261,7 +1304,7 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final p = _placement;
-    final format = widget.template.format;
+    final format = _format;
     final style = _style;
     final maxSize = QrPlacement.maxSize(_aspect);
     return Scaffold(
@@ -1284,12 +1327,58 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
             style: theme.textTheme.bodyMedium,
           ),
           if (_invitation) ...[
+            const SizedBox(height: TicketSurSpacing.sm),
+            Text(l10n.placementPrintSection, style: theme.textTheme.titleSmall),
+            const SizedBox(height: TicketSurSpacing.xxs),
+            Wrap(
+              spacing: TicketSurSpacing.xs,
+              runSpacing: TicketSurSpacing.xxs,
+              children: [
+                for (final (optionFormat, optionSize) in importPrintOptions(
+                  widget.template.width,
+                  widget.template.height,
+                ))
+                  ChoiceChip(
+                    key: Key(
+                      optionFormat.card
+                          ? 'placement-print-${optionSize.wireName}'
+                          : 'placement-print-band',
+                    ),
+                    label: Text(switch ((optionFormat.card, optionSize)) {
+                      (false, _) => l10n.printSizeBand,
+                      (_, CardSize.a6) => l10n.printSizeA6,
+                      (_, CardSize.a5) => l10n.printSizeA5,
+                      (_, CardSize.a4) => l10n.printSizeA4,
+                    }),
+                    selected:
+                        _format == optionFormat &&
+                        (!optionFormat.card || _size == optionSize),
+                    onSelected: (_) => _choosePrint(optionFormat, optionSize),
+                  ),
+              ],
+            ),
             const SizedBox(height: TicketSurSpacing.xxs),
             Text(
-              l10n.placementFormat(ticketFormatName(l10n, format)),
+              format.card
+                  ? l10n.placementPrintedSize(
+                      _decimal(l10n, templatePrintSizeMm(_current).width / 10),
+                      _decimal(l10n, templatePrintSizeMm(_current).height / 10),
+                    )
+                  : l10n.placementPrintedBand,
               key: const Key('placement-format'),
-              style: theme.textTheme.labelLarge,
+              style: theme.textTheme.bodySmall,
             ),
+            if (_lowResolution)
+              Padding(
+                padding: const EdgeInsets.only(top: TicketSurSpacing.xxs),
+                child: Text(
+                  l10n.placementResolutionWarning,
+                  key: const Key('placement-resolution-warning'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: context.palette.warningText,
+                  ),
+                ),
+              ),
           ],
           const SizedBox(height: TicketSurSpacing.md),
           LayoutBuilder(
@@ -1445,9 +1534,10 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
           if (format.card)
             Text(
               l10n.placementQrPrinted(
-                (p.qrSize * cardPrintSizeMm(format, _aspect).height / 10)
-                    .toStringAsFixed(1)
-                    .replaceAll('.', l10n.localeName == 'fr' ? ',' : '.'),
+                _decimal(
+                  l10n,
+                  p.qrSize * templatePrintSizeMm(_current).height / 10,
+                ),
               ),
               key: const Key('placement-qr-cm'),
               style: theme.textTheme.bodySmall,

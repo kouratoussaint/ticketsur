@@ -87,10 +87,11 @@ begin
         'template_invalid'),
       ('Carte sans place pour le nom refusée', 'guests',
         '{"holder_x": null, "holder_y": null}'::jsonb, 'template_invalid'),
-      ('Proportions hors des 6 % refusées', 'guests', '{"image_height": 1400}'::jsonb,
+      -- Proportions libres depuis la migration 8000 (ADR 0075).
+      ('Proportions extrêmes refusées', 'guests', '{"image_height": 6000}'::jsonb,
         'template_format_invalid'),
-      ('Image de moins de 600 px refusée', 'guests',
-        '{"image_width": 400, "image_height": 564}'::jsonb, 'template_format_invalid'),
+      ('Image de moins de 400 px refusée', 'guests',
+        '{"image_width": 280, "image_height": 395}'::jsonb, 'template_format_invalid'),
       -- 0,16 × 148 mm = 2,37 cm.
       ('QR de moins de 2,5 cm refusé', 'guests', '{"qr_size": 0.16}'::jsonb,
         'template_qr_too_small')

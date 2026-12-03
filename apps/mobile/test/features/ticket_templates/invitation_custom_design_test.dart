@@ -59,27 +59,97 @@ CustomTemplate _card({
       ),
 );
 
-/// Design d'invitation importé (ADR 0074) : format détecté, QR de 2,5 cm,
-/// nom de l'invité et numéro écrits sur l'image.
+/// Design d'invitation importé (ADR 0074 et 0075) : proportions libres,
+/// taille à l'impression (A6, A5, A4 ou bande), QR de 2,5 cm, nom de
+/// l'invité et numéro écrits sur l'image.
 void main() {
   setUpAll(() => initializeDateFormatting('fr'));
 
   group('domaine', () {
-    test("format détecté d'après les proportions, à 6 % près", () {
+    test('proportions libres : orientation proposée, bande si allongée', () {
       expect(detectImportFormat(1748, 1240), TicketFormat.cardLandscape);
       expect(detectImportFormat(1240, 1748), TicketFormat.cardPortrait);
-      // 1,41 × 1,06 = 1,494 : encore une carte ; 1,52 : une bande.
-      expect(detectImportFormat(1494, 1000), TicketFormat.cardLandscape);
-      expect(detectImportFormat(1200, 1748), TicketFormat.cardPortrait);
+      // Carré, A5, photo 3:2, affiche allongée : toutes acceptées (ADR 0075).
+      expect(detectImportFormat(1000, 1000), TicketFormat.cardLandscape);
+      expect(detectImportFormat(1748, 2480), TicketFormat.cardPortrait);
+      expect(detectImportFormat(1800, 1200), TicketFormat.cardLandscape);
+      expect(detectImportFormat(800, 2400), TicketFormat.cardPortrait);
+      // 2:1 et plus : bande, comme un ticket.
       expect(detectImportFormat(2400, 1000), TicketFormat.band);
-      expect(detectImportFormat(1520, 1000), TicketFormat.band);
-      // Ni carte ni bande.
-      expect(detectImportFormat(1000, 1000), isNull);
-      expect(detectImportFormat(1000, 1240), isNull);
+      // Refusées : trop allongées, ou moins de 400 px sur le grand côté.
       expect(detectImportFormat(5000, 1000), isNull);
-      // Carte de moins de 600 px sur le grand côté.
-      expect(detectImportFormat(590, 419), isNull);
-      expect(detectImportFormat(600, 426), TicketFormat.cardLandscape);
+      expect(detectImportFormat(400, 2000), isNull);
+      expect(detectImportFormat(390, 300), isNull);
+      expect(detectImportFormat(400, 300), TicketFormat.cardLandscape);
+      // Tailles proposées : A6, A5, A4, et bande si l'image est allongée.
+      expect(importPrintOptions(1000, 1000), [
+        (TicketFormat.cardLandscape, CardSize.a6),
+        (TicketFormat.cardLandscape, CardSize.a5),
+        (TicketFormat.cardLandscape, CardSize.a4),
+      ]);
+      expect(importPrintOptions(1800, 1200).last, (
+        TicketFormat.band,
+        CardSize.a6,
+      ));
+      expect(importPrintOptions(1240, 1748).first, (
+        TicketFormat.cardPortrait,
+        CardSize.a6,
+      ));
+      expect(importPrintOptions(390, 300), isEmpty);
+    });
+
+    test("taille à l'impression : image posée sans déformation", () {
+      // Carré en A5 paysage (210 × 148) : 14,8 cm de côté.
+      final square = cardPrintSizeMm(
+        TicketFormat.cardLandscape,
+        1,
+        size: CardSize.a5,
+      );
+      expect(square.width, closeTo(148, 1e-9));
+      expect(square.height, closeTo(148, 1e-9));
+      // A5 portrait (1748 × 2480) en A5 : la page entière ou presque.
+      final a5 = cardPrintSizeMm(
+        TicketFormat.cardPortrait,
+        1748 / 2480,
+        size: CardSize.a5,
+      );
+      expect(a5.height, closeTo(148 * 2480 / 1748, 1e-6));
+      expect(a5.width, closeTo(148, 1e-6));
+      // A4 en hauteur : 29,7 cm.
+      expect(
+        cardPrintSizeMm(
+          TicketFormat.cardPortrait,
+          0.6,
+          size: CardSize.a4,
+        ).height,
+        closeTo(297, 1e-9),
+      );
+      // Le QR minimal suit la taille : 2,5 cm.
+      final a4 = _card(
+        format: TicketFormat.cardPortrait,
+        width: 1240,
+        height: 2000,
+      ).withPrint(TicketFormat.cardPortrait, CardSize.a4);
+      expect(a4.minQrSize * 297, closeTo(25, 1e-6));
+      // Une bande n'a pas de taille de carte.
+      expect(
+        _card().withPrint(TicketFormat.band, CardSize.a4).cardSize,
+        CardSize.a6,
+      );
+    });
+
+    test('feuilles : 4 cartes A6, 2 A5, 1 A4 par feuille', () {
+      expect(
+        cardSheetCount([
+          for (var i = 0; i < 9; i++) _card(),
+          for (var i = 0; i < 3; i++)
+            _card().withPrint(TicketFormat.cardLandscape, CardSize.a5),
+          _card().withPrint(TicketFormat.cardPortrait, CardSize.a4),
+          const BuiltinTemplate(1),
+        ]),
+        // 9 A6 → 3, 3 A5 → 2, 1 A4 → 1 ; le ticket ne compte pas.
+        6,
+      );
     });
 
     test("QR minimal : 35 % d'une bande, 2,5 cm imprimé sur une carte", () {
@@ -366,6 +436,68 @@ void main() {
       expect(pages[1].$1 / pages[1].$2, closeTo(1200 / 1748, 0.001));
     });
 
+    test('A5 : 2 par feuille ; A4 : 1 par feuille ; carré centré', () async {
+      final sized = TicketArt(
+        event: art.event,
+        organizationName: 'F',
+        templates: {
+          'a5': portrait.withPrint(TicketFormat.cardPortrait, CardSize.a5),
+          'a4': card.withPrint(TicketFormat.cardLandscape, CardSize.a4),
+          'carre': const CustomTemplate(
+            width: 1000,
+            height: 1000,
+            imagePath: 'org/e1/Modele_carre.jpg',
+            format: TicketFormat.cardLandscape,
+            style: CustomInvitationStyle(),
+            placement: QrPlacement(
+              qrX: 0.7,
+              qrY: 0.7,
+              qrSize: 0.25,
+              refX: 0.5,
+              refY: 0.9,
+              holderX: 0.5,
+              holderY: 0.5,
+            ),
+          ),
+        },
+        info: {
+          for (var i = 1; i <= 3; i++) 't$i': (categoryId: 'a5', number: i),
+          't4': (categoryId: 'a4', number: 4),
+          't5': (categoryId: 'a4', number: 5),
+          't6': (categoryId: 'carre', number: 6),
+        },
+      );
+      final bytes = await buildTicketsSheetPdf(
+        event: art.event,
+        organizationName: 'F',
+        art: sized,
+        tickets: [for (var i = 1; i <= 6; i++) secret(i)],
+      );
+      final pages = boxes(bytes);
+      // 3 A5 portrait → 2 feuilles A4 à l'horizontale ; 2 A4 → 2 feuilles ;
+      // 1 carré en A6 → 1 feuille.
+      expect(pages, hasLength(5));
+      expect(pages[0].$1, greaterThan(pages[0].$2));
+      expect(pages[1].$1, greaterThan(pages[1].$2));
+      expect(pages[2].$1, greaterThan(pages[2].$2));
+      // Une invitation A4 seule : 21 cm de haut (image un peu moins large
+      // que l'A4), sans déformation.
+      final single = boxes(
+        await buildTicketsPdf(
+          event: art.event,
+          organizationName: 'F',
+          art: sized,
+          tickets: [secret(4), secret(6)],
+        ),
+      );
+      const mm = 72 / 25.4;
+      expect(single[0].$2, closeTo(210 * mm, 0.5));
+      expect(single[0].$1 / single[0].$2, closeTo(1748 / 1240, 0.001));
+      // Carré en A6 : 10,5 cm de côté.
+      expect(single[1].$1, closeTo(105 * mm, 0.5));
+      expect(single[1].$2, closeTo(105 * mm, 0.5));
+    });
+
     test('planche : 4 cartes par feuille, chaque format à part', () async {
       final bytes = await buildTicketsSheetPdf(
         event: art.event,
@@ -490,11 +622,17 @@ void main() {
     ) async {
       await openEditor(tester, image: (width: 1748, height: 1240), luma: 30);
       await tapVisible(tester, find.byKey(const Key('invitation-import')));
-      // Format détecté, écran de placement ouvert.
+      // Taille proposée (A6), écran de placement ouvert.
       expect(find.byKey(const Key('placement')), findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const Key('placement-format'))).data,
-        'Format détecté : Carte paysage',
+        'Carte imprimée à 14,8 × 10,5 cm, sans déformer votre image.',
+      );
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const Key('placement-print-a6')))
+            .selected,
+        isTrue,
       );
       expect(find.byKey(const Key('placement-holder-free')), findsNothing);
       expect(find.byKey(const Key('placement-holder')), findsOneWidget);
@@ -535,7 +673,7 @@ void main() {
         tester
             .widget<Text>(find.byKey(const Key('invitation-custom-chosen')))
             .data,
-        'Mon design · Carte paysage',
+        'Mon design · A6 paysage',
       );
       await tapVisible(tester, find.byKey(const Key('template-save')));
       expect(templates.calls, ['upload', 'save inv custom a6_landscape']);
@@ -552,13 +690,13 @@ void main() {
       expect(saved.placement.holderPlaced, isTrue);
       expect(
         tester.widget<Text>(find.byKey(const Key('templates-label-inv'))).data,
-        "Design d'invitation importé · Carte paysage",
+        "Design d'invitation importé · A6 paysage",
       );
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('format non reconnu : message, rien de choisi', (tester) async {
-      await openEditor(tester, image: (width: 1000, height: 1000));
+    testWidgets('image refusée : message, rien de choisi', (tester) async {
+      await openEditor(tester, image: (width: 390, height: 300));
       await tapVisible(tester, find.byKey(const Key('invitation-import')));
       expect(find.byKey(const Key('invitation-import-error')), findsOneWidget);
       expect(find.byKey(const Key('placement')), findsNothing);
@@ -584,7 +722,7 @@ void main() {
         tester
             .widget<Text>(find.byKey(const Key('invitation-custom-chosen')))
             .data,
-        'Mon design · Carte portrait',
+        'Mon design · A6 portrait',
       );
       await tapVisible(
         tester,
@@ -592,8 +730,71 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.byKey(const Key('placement-format'))).data,
-        'Format détecté : Carte portrait',
+        'Carte imprimée à 10,5 × 14,8 cm, sans déformer votre image.',
       );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('image carrée en A5 : QR adapté, avertissement de netteté', (
+      tester,
+    ) async {
+      await openEditor(tester, image: (width: 600, height: 600));
+      await tapVisible(tester, find.byKey(const Key('invitation-import')));
+      // A6 : 10,5 cm de côté ; 600 px → 145 points par pouce : avertissement.
+      expect(
+        tester.widget<Text>(find.byKey(const Key('placement-format'))).data,
+        'Carte imprimée à 10,5 × 10,5 cm, sans déformer votre image.',
+      );
+      expect(
+        find.byKey(const Key('placement-resolution-warning')),
+        findsOneWidget,
+      );
+      // Pas de bande pour une image carrée.
+      expect(find.byKey(const Key('placement-print-band')), findsNothing);
+      final a5 = find.byKey(const Key('placement-print-a5'));
+      await tester.ensureVisible(a5);
+      await tester.pumpAndSettle();
+      await tester.tap(a5);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(const Key('placement-format'))).data,
+        'Carte imprimée à 14,8 × 14,8 cm, sans déformer votre image.',
+      );
+      // Curseur au minimum : 2,5 cm à cette taille.
+      final slider = find.byKey(const Key('placement-qr-size'));
+      await tester.ensureVisible(slider);
+      await tester.pumpAndSettle();
+      await tester.drag(slider, const Offset(-2000, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(const Key('placement-qr-cm'))).data,
+        'QR imprimé : 2,5 cm',
+      );
+      // Retour en A6 : le QR regrandit jusqu'au minimum de 2,5 cm.
+      final a6 = find.byKey(const Key('placement-print-a6'));
+      await tester.ensureVisible(a6);
+      await tester.pumpAndSettle();
+      await tester.tap(a6);
+      await tester.pumpAndSettle();
+      final a4 = find.byKey(const Key('placement-print-a4'));
+      await tester.ensureVisible(a4);
+      await tester.pumpAndSettle();
+      await tester.tap(a4);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('placement-done')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('invitation-custom-chosen')))
+            .data,
+        'Mon design · A4 paysage',
+      );
+      await tapVisible(tester, find.byKey(const Key('template-save')));
+      final saved = templates.templates['inv']! as CustomTemplate;
+      expect(saved.cardSize, CardSize.a4);
+      expect(saved.format, TicketFormat.cardLandscape);
+      // QR au moins 2,5 cm sur 21 cm de haut.
+      expect(saved.placement.qrSize * 210, greaterThanOrEqualTo(25 - 1e-6));
       expect(tester.takeException(), isNull);
     });
   });

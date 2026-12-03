@@ -19237,13 +19237,13 @@ abstract class AppLocalizations {
   /// No description provided for @printCardsOnly.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =1{1 carte d\'invitation} other{{count} cartes d\'invitation}} : 4 par feuille A4, à taille réelle (A6), sur {sheets, plural, =1{1 feuille} other{{sheets} feuilles}}.'**
+  /// **'{count, plural, =1{1 carte d\'invitation} other{{count} cartes d\'invitation}} à taille réelle, sur {sheets, plural, =1{1 feuille A4} other{{sheets} feuilles A4}}.'**
   String printCardsOnly(int count, int sheets);
 
   /// No description provided for @printCardsApart.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =1{La carte d\'invitation est imprimée} other{Les {count} cartes d\'invitation sont imprimées}} sur des feuilles à part, 4 par feuille.'**
+  /// **'{count, plural, =1{La carte d\'invitation est imprimée} other{Les {count} cartes d\'invitation sont imprimées}} à taille réelle, sur des feuilles à part.'**
   String printCardsApart(int count);
 
   /// No description provided for @printCardsHint.
@@ -19261,19 +19261,19 @@ abstract class AppLocalizations {
   /// No description provided for @invitationImportHint.
   ///
   /// In fr, this message translates to:
-  /// **'PNG ou JPG. Carte A6 paysage (1748 × 1240 px conseillé), carte A6 portrait (1240 × 1748 px) ou bande aux proportions d\'un ticket. Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l\'invité et le numéro.'**
+  /// **'PNG ou JPG, aux proportions de votre choix (400 px au moins sur le grand côté). Vous choisissez ensuite la taille à l\'impression : A6 (4 par feuille), A5 (2) ou A4 (1). Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l\'invité et le numéro.'**
   String get invitationImportHint;
 
   /// No description provided for @invitationImportFormatError.
   ///
   /// In fr, this message translates to:
-  /// **'Format non reconnu. Formats acceptés : carte A6 paysage (1748 × 1240 px), carte A6 portrait (1240 × 1748 px), à 6 % près et 600 px au moins sur le grand côté, ou bande aux proportions d\'un ticket.'**
+  /// **'Image refusée : il faut au moins 400 px sur le grand côté et des proportions entre 1:4 et 4:1.'**
   String get invitationImportFormatError;
 
   /// No description provided for @invitationImportDetected.
   ///
   /// In fr, this message translates to:
-  /// **'Format détecté : {format}. Placez le QR, le nom de l\'invité et le numéro.'**
+  /// **'Taille proposée : {format}. Vous pouvez la changer, puis placez le QR, le nom de l\'invité et le numéro.'**
   String invitationImportDetected(String format);
 
   /// No description provided for @invitationCustomChosen.
@@ -19293,12 +19293,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Design d\'invitation importé · {format}'**
   String templatesInvitationCustom(String format);
-
-  /// No description provided for @placementFormat.
-  ///
-  /// In fr, this message translates to:
-  /// **'Format détecté : {format}'**
-  String placementFormat(String format);
 
   /// No description provided for @placementInvitationHelp.
   ///
@@ -19371,6 +19365,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Taille minimale atteinte : le QR doit mesurer au moins 2,5 cm à l\'impression pour rester lisible à l\'entrée.'**
   String get placementMinCard;
+
+  /// No description provided for @placementPrintSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille à l\'impression'**
+  String get placementPrintSection;
+
+  /// No description provided for @printSizeA6.
+  ///
+  /// In fr, this message translates to:
+  /// **'A6 · 4 par feuille'**
+  String get printSizeA6;
+
+  /// No description provided for @printSizeA5.
+  ///
+  /// In fr, this message translates to:
+  /// **'A5 · 2 par feuille'**
+  String get printSizeA5;
+
+  /// No description provided for @printSizeA4.
+  ///
+  /// In fr, this message translates to:
+  /// **'A4 · 1 par feuille'**
+  String get printSizeA4;
+
+  /// No description provided for @printSizeBand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bande · comme un ticket'**
+  String get printSizeBand;
+
+  /// No description provided for @cardOrientationLandscape.
+  ///
+  /// In fr, this message translates to:
+  /// **'paysage'**
+  String get cardOrientationLandscape;
+
+  /// No description provided for @cardOrientationPortrait.
+  ///
+  /// In fr, this message translates to:
+  /// **'portrait'**
+  String get cardOrientationPortrait;
+
+  /// No description provided for @printNameCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'{size} {orientation}'**
+  String printNameCard(String size, String orientation);
+
+  /// No description provided for @placementPrintedSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte imprimée à {width} × {height} cm, sans déformer votre image.'**
+  String placementPrintedSize(String width, String height);
+
+  /// No description provided for @placementPrintedBand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bande imprimée comme un ticket, de 2 à 8 par feuille.'**
+  String get placementPrintedBand;
+
+  /// No description provided for @placementResolutionWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image un peu petite pour cette taille : l\'impression peut manquer de netteté. Choisissez une taille plus petite ou une image plus grande.'**
+  String get placementResolutionWarning;
 }
 
 class _AppLocalizationsDelegate

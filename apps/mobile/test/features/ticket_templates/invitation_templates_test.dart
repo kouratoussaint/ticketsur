@@ -359,10 +359,7 @@ void main() {
       );
       expect(find.byKey(const Key('print-cards-only')), findsOneWidget);
       expect(
-        find.text(
-          "9 cartes d'invitation : 4 par feuille A4, à taille réelle (A6), "
-          'sur 3 feuilles.',
-        ),
+        find.text("9 cartes d'invitation à taille réelle, sur 3 feuilles A4."),
         findsOneWidget,
       );
       expect(find.byKey(const Key('print-per-page')), findsNothing);

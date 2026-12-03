@@ -7084,7 +7084,7 @@
   },
   "templateCopyInvitationsOnly": "Un modèle d'invitation ne peut servir qu'aux catégories d'invitations.",
   "printCardsPerSheet": "Cartes d'invitation : 4 par feuille A4, à taille réelle (A6).",
-  "printCardsOnly": "{count, plural, =1{1 carte d'invitation} other{{count} cartes d'invitation}} : 4 par feuille A4, à taille réelle (A6), sur {sheets, plural, =1{1 feuille} other{{sheets} feuilles}}.",
+  "printCardsOnly": "{count, plural, =1{1 carte d'invitation} other{{count} cartes d'invitation}} à taille réelle, sur {sheets, plural, =1{1 feuille A4} other{{sheets} feuilles A4}}.",
   "@printCardsOnly": {
     "placeholders": {
       "count": {
@@ -7097,7 +7097,7 @@
       }
     }
   },
-  "printCardsApart": "{count, plural, =1{La carte d'invitation est imprimée} other{Les {count} cartes d'invitation sont imprimées}} sur des feuilles à part, 4 par feuille.",
+  "printCardsApart": "{count, plural, =1{La carte d'invitation est imprimée} other{Les {count} cartes d'invitation sont imprimées}} à taille réelle, sur des feuilles à part.",
   "@printCardsApart": {
     "placeholders": {
       "count": {
@@ -7108,9 +7108,9 @@
   },
   "printCardsHint": "Coupez le long des repères. Imprimez à 100 %, sans ajuster à la page.",
   "invitationImport": "Importer mon design",
-  "invitationImportHint": "PNG ou JPG. Carte A6 paysage (1748 × 1240 px conseillé), carte A6 portrait (1240 × 1748 px) ou bande aux proportions d'un ticket. Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l'invité et le numéro.",
-  "invitationImportFormatError": "Format non reconnu. Formats acceptés : carte A6 paysage (1748 × 1240 px), carte A6 portrait (1240 × 1748 px), à 6 % près et 600 px au moins sur le grand côté, ou bande aux proportions d'un ticket.",
-  "invitationImportDetected": "Format détecté : {format}. Placez le QR, le nom de l'invité et le numéro.",
+  "invitationImportHint": "PNG ou JPG, aux proportions de votre choix (400 px au moins sur le grand côté). Vous choisissez ensuite la taille à l'impression : A6 (4 par feuille), A5 (2) ou A4 (1). Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l'invité et le numéro.",
+  "invitationImportFormatError": "Image refusée : il faut au moins 400 px sur le grand côté et des proportions entre 1:4 et 4:1.",
+  "invitationImportDetected": "Taille proposée : {format}. Vous pouvez la changer, puis placez le QR, le nom de l'invité et le numéro.",
   "@invitationImportDetected": {
     "placeholders": {
       "format": {
@@ -7135,14 +7135,6 @@
       }
     }
   },
-  "placementFormat": "Format détecté : {format}",
-  "@placementFormat": {
-    "placeholders": {
-      "format": {
-        "type": "String"
-      }
-    }
-  },
   "placementInvitationHelp": "Faites glisser le QR, le numéro et le nom de l'invité. Pincez le QR ou utilisez le curseur pour changer sa taille.",
   "placementGuestSection": "Nom de l'invité",
   "placementNumberSection": "Numéro et référence",
@@ -7161,5 +7153,36 @@
       }
     }
   },
-  "placementMinCard": "Taille minimale atteinte : le QR doit mesurer au moins 2,5 cm à l'impression pour rester lisible à l'entrée."
+  "placementMinCard": "Taille minimale atteinte : le QR doit mesurer au moins 2,5 cm à l'impression pour rester lisible à l'entrée.",
+  "placementPrintSection": "Taille à l'impression",
+  "printSizeA6": "A6 · 4 par feuille",
+  "printSizeA5": "A5 · 2 par feuille",
+  "printSizeA4": "A4 · 1 par feuille",
+  "printSizeBand": "Bande · comme un ticket",
+  "cardOrientationLandscape": "paysage",
+  "cardOrientationPortrait": "portrait",
+  "printNameCard": "{size} {orientation}",
+  "@printNameCard": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "orientation": {
+        "type": "String"
+      }
+    }
+  },
+  "placementPrintedSize": "Carte imprimée à {width} × {height} cm, sans déformer votre image.",
+  "@placementPrintedSize": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "placementPrintedBand": "Bande imprimée comme un ticket, de 2 à 8 par feuille.",
+  "placementResolutionWarning": "Image un peu petite pour cette taille : l'impression peut manquer de netteté. Choisissez une taille plus petite ou une image plus grande."
 }
