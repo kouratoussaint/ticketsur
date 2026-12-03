@@ -18147,6 +18147,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Imprimer ou envoyer'**
   String get badgePrintAction;
+
+  /// No description provided for @dashboardBadgesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badges d\'accès'**
+  String get dashboardBadgesTitle;
+
+  /// No description provided for @dashboardBadgesToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'{passages, plural, =0{Aucun passage aujourd\'hui} =1{1 passage aujourd\'hui} other{{passages} passages aujourd\'hui}} · {people, plural, =0{aucune personne} =1{1 personne} other{{people} personnes}}'**
+  String dashboardBadgesToday(int passages, int people);
+
+  /// No description provided for @dashboardBadgesRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 badge refusé aujourd\'hui} other{{count} badges refusés aujourd\'hui}}'**
+  String dashboardBadgesRefused(int count);
+
+  /// No description provided for @dashboardBadgesTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'{passages, plural, =0{Aucun passage depuis le début} =1{1 passage depuis le début} other{{passages} passages depuis le début}} · {badges, plural, =0{aucun badge actif} =1{1 badge actif} other{{badges} badges actifs}}'**
+  String dashboardBadgesTotal(int passages, int badges);
+
+  /// No description provided for @dashboardBadgesByCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par catégorie (aujourd\'hui)'**
+  String get dashboardBadgesByCategory;
+
+  /// No description provided for @dashboardBadgesByDoor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par porte (aujourd\'hui)'**
+  String get dashboardBadgesByDoor;
+
+  /// No description provided for @dashboardBadgesCategoryLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{people, plural, =0{Personne aujourd\'hui} =1{1 personne aujourd\'hui} other{{people} personnes aujourd\'hui}} · {total, plural, =1{1 passage au total} other{{total} passages au total}}'**
+  String dashboardBadgesCategoryLine(int people, int total);
+
+  /// No description provided for @dashboardBadgesDoorLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{total, plural, =1{1 passage au total} other{{total} passages au total}}'**
+  String dashboardBadgesDoorLine(int total);
+
+  /// No description provided for @dashboardBadgesNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Séparés des entrées du public : les badges ne comptent ni dans la présence ni dans la facturation.'**
+  String get dashboardBadgesNote;
 }
 
 class _AppLocalizationsDelegate

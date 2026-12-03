@@ -405,6 +405,32 @@ select test.check('Historique : badge d''un autre événement ou inconnu, rien r
                      || coalesce(category_name, '-'), ',' order by outcome::text)
      from public.my_recent_scans(100) where kind = 'badge' and outcome in ('wrong_event', 'not_found')),
   'not_found:-:-,wrong_event:-:-');
+
+-- Tableau de bord des badges (migration 7500, ADR 0068) : compteurs séparés
+-- des entrées du public, réservés au promoteur.
+select test.expect_error('Tableau de bord des badges : refusé au contrôleur',
+  format('select public.event_badge_stats(%L)', :'ev'), 'event_not_found',
+  'Événement introuvable ou droits insuffisants.');
+select test.login('aaaaaaaa-7200-0000-0000-000000000001');
+select public.event_badge_stats(:'ev') as badge_stats \gset
+select test.check('Tableau de bord des badges : aujourd''hui et depuis le début',
+  (select concat_ws('|', s->'today'->>'passages', s->'today'->>'people', s->'today'->>'refused',
+                    s->'total'->>'passages', (s->>'last_passage_at' is not null)::text)
+     from (select :'badge_stats'::jsonb as s) x),
+  '4|2|3|4|true');
+select test.check('Tableau de bord des badges : par catégorie et par porte',
+  (select (select string_agg((c->>'name') || ':' || (c->>'passages_today') || ':'
+                             || (c->>'people_today'), ',' order by c->>'name' collate "C")
+             from jsonb_array_elements(s->'categories') c where (c->>'passages')::int > 0)
+          || ' / ' ||
+          (select string_agg((d->>'name') || ':' || (d->>'passages_today'), ','
+                             order by d->>'name' collate "C")
+             from jsonb_array_elements(s->'doors') d)
+     from (select :'badge_stats'::jsonb as s) x),
+  'Presse:1:1,Staff:3:1 / Entrée artistes:3,Entrée presse:1');
+select test.check('Tableau de bord des badges : aucune donnée personnelle',
+  (select (:'badge_stats'::text ~* '(Awa|Ibrahim|photo|holder|phone|TB1)')::text), 'false');
+select test.login('aaaaaaaa-7200-0000-0000-000000000002');
 reset role;
 select test.check('Facturation : seule l''entrée du ticket compte',
   private.billing_entries(:'ev')::text, '1');

@@ -66,7 +66,8 @@ Future<List<Override>> showcaseOverrides({
       ),
   ];
   return await appOverrides(
-    badges: _showcaseBadges(),
+    // Passages des badges au tableau de bord : audit seulement.
+    badges: _showcaseBadges(stats: closedOrgs),
     // Équipe avec activité (audit seulement : les captures n'en ont pas).
     team: closedOrgs ? _showcaseTeam() : null,
     // Structure fermée (audit seulement : les captures n'en ont pas).
@@ -295,52 +296,93 @@ FakeTeamRepository _showcaseTeam() =>
       );
 
 /// Badges d'accès de l'événement en cours (e2).
-FakeBadgeRepository _showcaseBadges() => FakeBadgeRepository(
-  categories: {
-    'e2': [
-      badgeCategory(),
-      badgeCategory(
-        id: 'cat-press',
-        name: 'Presse',
-        color: '#1F4FB8',
-        photoRequired: true,
-      ),
-      badgeCategory(id: 'cat-artist', name: 'Artiste', color: '#5B21B6'),
-    ],
-  },
-  badges: {
-    'e2': [
-      accessBadge(passages: 4, passagesToday: 2),
-      accessBadge(
-        id: 'b2',
-        number: 2,
-        categoryId: 'cat-press',
-        holderName: 'Ibrahim Kaboré',
-        jobTitle: 'Photographe',
-        company: 'Radio Kpz',
-      ),
-      accessBadge(
-        id: 'b3',
-        number: 3,
-        categoryId: 'cat-artist',
-        holderName: 'Fatou Diallo',
-        status: BadgeStatus.revoked,
-        revokedReason: 'Badge perdu',
-      ),
-      // Badge sans nom, généré en lot (ADR 0065).
-      accessBadge(id: 'b4', number: 4, holderName: null, jobTitle: null),
-    ],
-  },
-  passages: {
-    'b1': [
-      (
-        id: 'p1',
-        at: DateTime.utc(2030, 6, 20, 18, 5),
-        day: const BadgeDay(2030, 6, 20),
-        number: 1,
-        checkpoint: 'Entrée artistes',
-      ),
-    ],
-  },
-  quotaLimit: 50,
-);
+FakeBadgeRepository _showcaseBadges({bool stats = false}) {
+  final repository = FakeBadgeRepository(
+    categories: {
+      'e2': [
+        badgeCategory(),
+        badgeCategory(
+          id: 'cat-press',
+          name: 'Presse',
+          color: '#1F4FB8',
+          photoRequired: true,
+        ),
+        badgeCategory(id: 'cat-artist', name: 'Artiste', color: '#5B21B6'),
+      ],
+    },
+    badges: {
+      'e2': [
+        accessBadge(passages: 4, passagesToday: 2),
+        accessBadge(
+          id: 'b2',
+          number: 2,
+          categoryId: 'cat-press',
+          holderName: 'Ibrahim Kaboré',
+          jobTitle: 'Photographe',
+          company: 'Radio Kpz',
+        ),
+        accessBadge(
+          id: 'b3',
+          number: 3,
+          categoryId: 'cat-artist',
+          holderName: 'Fatou Diallo',
+          status: BadgeStatus.revoked,
+          revokedReason: 'Badge perdu',
+        ),
+        // Badge sans nom, généré en lot (ADR 0065).
+        accessBadge(id: 'b4', number: 4, holderName: null, jobTitle: null),
+      ],
+    },
+    passages: {
+      'b1': [
+        (
+          id: 'p1',
+          at: DateTime.utc(2030, 6, 20, 18, 5),
+          day: const BadgeDay(2030, 6, 20),
+          number: 1,
+          checkpoint: 'Entrée artistes',
+        ),
+      ],
+    },
+    quotaLimit: 50,
+  );
+  if (stats) {
+    repository.statsByEvent['e2'] = const BadgeStats(
+      badges: 4,
+      today: (passages: 7, people: 3, refused: 1),
+      total: (passages: 18, people: 4, refused: 2),
+      categories: [
+        (
+          id: 'cat-staff',
+          name: 'Staff',
+          color: '#006B5B',
+          badges: 3,
+          passagesToday: 5,
+          peopleToday: 2,
+          passages: 14,
+        ),
+        (
+          id: 'cat-press',
+          name: 'Presse',
+          color: '#1F4FB8',
+          badges: 1,
+          passagesToday: 2,
+          peopleToday: 1,
+          passages: 4,
+        ),
+      ],
+      doors: [
+        (
+          id: 'cp-artists',
+          name: 'Entrée artistes',
+          color: null,
+          badges: 0,
+          passagesToday: 7,
+          peopleToday: 0,
+          passages: 18,
+        ),
+      ],
+    );
+  }
+  return repository;
+}

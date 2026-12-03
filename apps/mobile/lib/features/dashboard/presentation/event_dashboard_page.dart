@@ -22,6 +22,9 @@ import 'package:ticketsur/design_system/tikeo_tokens.dart';
 import 'package:ticketsur/design_system/widgets/animated_count.dart';
 import 'package:ticketsur/design_system/widgets/fade_slide_in.dart';
 import 'package:ticketsur/design_system/widgets/skeleton.dart';
+import 'package:ticketsur/features/badges/application/badge_providers.dart';
+import 'package:ticketsur/features/badges/domain/badge.dart'
+    show BadgeStats, badgeColor;
 import 'package:ticketsur/features/catalog/presentation/catalog_copy.dart';
 import 'package:ticketsur/features/dashboard/application/dashboard_providers.dart';
 import 'package:ticketsur/features/dashboard/data/dashboard_live_feed.dart';
@@ -33,6 +36,7 @@ import 'package:ticketsur/features/scanner/domain/scan_verdict.dart';
 import 'package:ticketsur/features/scanner/presentation/verdict_copy.dart';
 import 'package:ticketsur/l10n/l10n.dart';
 
+part 'dashboard_badges.dart';
 part 'dashboard_cards.dart';
 part 'dashboard_hero.dart';
 part 'dashboard_timeline.dart';
@@ -67,20 +71,27 @@ class _EventDashboardPageState extends ConsumerState<EventDashboardPage> {
   DashboardController get _controller =>
       ref.read(dashboardProvider(widget.eventId).notifier);
 
+  /// Chiffres du public, puis passages des badges (hors temps réel : ils
+  /// suivent l'actualisation régulière).
+  Future<void> _refreshAll() {
+    ref.invalidate(eventBadgeStatsProvider(widget.eventId));
+    return _controller.refresh();
+  }
+
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onShow: () {
         _foreground = true;
-        unawaited(_controller.refresh());
+        unawaited(_refreshAll());
       },
       onHide: () => _foreground = false,
     );
     _timer = Timer.periodic(ref.read(dashboardRefreshIntervalProvider), (_) {
       _ticks++;
       if (_realtime && _ticks % 4 != 0) return;
-      if (_foreground && mounted) unawaited(_controller.refresh());
+      if (_foreground && mounted) unawaited(_refreshAll());
     });
     _live = ref
         .read(dashboardLiveFeedProvider)
@@ -148,9 +159,7 @@ class _EventDashboardPageState extends ConsumerState<EventDashboardPage> {
           key: const Key('dashboard-refresh'),
           tooltip: l10n.dashboardRefresh,
           color: white,
-          onPressed: state.loading
-              ? null
-              : () => unawaited(_controller.refresh()),
+          onPressed: state.loading ? null : () => unawaited(_refreshAll()),
           icon: state.loading && data != null
               ? const SizedBox.square(
                   dimension: 20,
@@ -187,18 +196,21 @@ class _EventDashboardPageState extends ConsumerState<EventDashboardPage> {
       null => (const Key('dashboard-loading'), [const _LoadingView()]),
       final EventDashboard data => (
         const Key('dashboard-body'),
-        _dashboardSections(
-          context,
-          data: data,
-          zone: zone,
-          stale: state.stale,
-          realtime: _realtime,
-        ),
+        [
+          ..._dashboardSections(
+            context,
+            data: data,
+            zone: zone,
+            stale: state.stale,
+            realtime: _realtime,
+          ),
+          _BadgesCard(eventId: widget.eventId),
+        ],
       ),
     };
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: _controller.refresh,
+        onRefresh: _refreshAll,
         child: ListView(
           key: listKey,
           padding: EdgeInsets.only(

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:ticketsur/app/app.dart';
 import 'package:ticketsur/features/auth/domain/auth_repository.dart';
+import 'package:ticketsur/features/badges/domain/badge.dart';
 import 'package:ticketsur/features/dashboard/data/dashboard_live_feed.dart';
 import 'package:ticketsur/features/dashboard/data/supabase_dashboard_repository.dart';
 import 'package:ticketsur/features/dashboard/domain/event_dashboard.dart';
@@ -18,6 +19,7 @@ import 'package:ticketsur/features/scanner/domain/scan_verdict.dart';
 
 import '../../helpers/app_harness.dart';
 import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/fake_badge_repository.dart';
 import '../../helpers/fake_dashboard_repository.dart';
 import '../../helpers/fake_event_repository.dart';
 import '../../helpers/fake_organization_repository.dart';
@@ -324,6 +326,7 @@ void main() {
       EventStatus status = EventStatus.inProgress,
       Duration refresh = const Duration(hours: 1),
       DashboardLiveFeed? live,
+      FakeBadgeRepository? badges,
     }) async {
       events.events.add(
         testEvent(id: 'e1', title: 'Nuit du jazz', status: status),
@@ -344,6 +347,7 @@ void main() {
             dashboard: dashboard,
             dashboardRefresh: refresh,
             dashboardLive: live,
+            badges: badges,
           ),
           child: const TicketSurApp(),
         ),
@@ -538,6 +542,109 @@ void main() {
         expect(textOf(tester, const Key('dashboard-admitted')), '43 entrées');
       },
     );
+
+    testWidgets('badges d’accès : passages séparés, par catégorie et par '
+        'porte (ADR 0068)', (tester) async {
+      reduceMotion(tester);
+      final badges = FakeBadgeRepository()
+        ..statsByEvent['e1'] = const BadgeStats(
+          badges: 12,
+          today: (passages: 9, people: 5, refused: 2),
+          total: (passages: 30, people: 10, refused: 4),
+          categories: [
+            (
+              id: 'c1',
+              name: 'Staff',
+              color: '#006B5B',
+              badges: 8,
+              passagesToday: 6,
+              peopleToday: 3,
+              passages: 20,
+            ),
+            (
+              id: 'c2',
+              name: 'Presse',
+              color: '#1F4FB8',
+              badges: 4,
+              passagesToday: 3,
+              peopleToday: 2,
+              passages: 10,
+            ),
+            (
+              id: 'c3',
+              name: 'Artiste',
+              color: '#5B21B6',
+              badges: 0,
+              passagesToday: 0,
+              peopleToday: 0,
+              passages: 0,
+            ),
+          ],
+          doors: [
+            (
+              id: 'd1',
+              name: 'Entrée artistes',
+              color: null,
+              badges: 0,
+              passagesToday: 9,
+              peopleToday: 0,
+              passages: 30,
+            ),
+          ],
+        );
+      await openApp(
+        tester,
+        badges: badges,
+        refresh: const Duration(seconds: 15),
+      );
+      await openDashboardFromHome(tester);
+      final card = find.byKey(const Key('dashboard-badges'));
+      await tester.scrollUntilVisible(card, 300);
+      await tester.pumpAndSettle();
+      expect(
+        textOf(tester, const Key('dashboard-badges-today')),
+        "9 passages aujourd'hui · 5 personnes",
+      );
+      expect(
+        textOf(tester, const Key('dashboard-badges-refused')),
+        "2 badges refusés aujourd'hui",
+      );
+      expect(
+        textOf(tester, const Key('dashboard-badges-total')),
+        '30 passages depuis le début · 12 badges actifs',
+      );
+      expect(
+        find.byKey(const Key('dashboard-badges-category-c1')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('dashboard-badges-category-c3')),
+        findsNothing,
+      );
+      expect(
+        find.text("3 personnes aujourd'hui · 20 passages au total"),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('dashboard-badges-door-d1')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard-badges-note')), findsOneWidget);
+      expect(badges.calls, ['stats e1']);
+
+      // Actualisation régulière : les badges sont relus aussi.
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump();
+      expect(badges.calls, ['stats e1', 'stats e1']);
+    });
+
+    testWidgets('aucun badge : pas de carte des badges', (tester) async {
+      reduceMotion(tester);
+      await openApp(tester);
+      await openDashboardFromHome(tester);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('dashboard-categories')),
+        300,
+      );
+      expect(find.byKey(const Key('dashboard-badges')), findsNothing);
+    });
 
     testWidgets('actualisation automatique tant que l’écran est ouvert', (
       tester,

@@ -6738,5 +6738,66 @@
   "badgeSendAppMissing": "Application introuvable sur ce téléphone.",
   "badgeSendOpened": "Message prêt : appuyez sur Envoyer dans l'application.",
   "badgesActionPrint": "Imprimer",
-  "badgePrintAction": "Imprimer ou envoyer"
+  "badgePrintAction": "Imprimer ou envoyer",
+  "dashboardBadgesTitle": "Badges d'accès",
+  "dashboardBadgesToday": "{passages, plural, =0{Aucun passage aujourd'hui} =1{1 passage aujourd'hui} other{{passages} passages aujourd'hui}} · {people, plural, =0{aucune personne} =1{1 personne} other{{people} personnes}}",
+  "@dashboardBadgesToday": {
+    "placeholders": {
+      "passages": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "people": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardBadgesRefused": "{count, plural, =1{1 badge refusé aujourd'hui} other{{count} badges refusés aujourd'hui}}",
+  "@dashboardBadgesRefused": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardBadgesTotal": "{passages, plural, =0{Aucun passage depuis le début} =1{1 passage depuis le début} other{{passages} passages depuis le début}} · {badges, plural, =0{aucun badge actif} =1{1 badge actif} other{{badges} badges actifs}}",
+  "@dashboardBadgesTotal": {
+    "placeholders": {
+      "passages": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "badges": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardBadgesByCategory": "Par catégorie (aujourd'hui)",
+  "dashboardBadgesByDoor": "Par porte (aujourd'hui)",
+  "dashboardBadgesCategoryLine": "{people, plural, =0{Personne aujourd'hui} =1{1 personne aujourd'hui} other{{people} personnes aujourd'hui}} · {total, plural, =1{1 passage au total} other{{total} passages au total}}",
+  "@dashboardBadgesCategoryLine": {
+    "placeholders": {
+      "people": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardBadgesDoorLine": "{total, plural, =1{1 passage au total} other{{total} passages au total}}",
+  "@dashboardBadgesDoorLine": {
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dashboardBadgesNote": "Séparés des entrées du public : les badges ne comptent ni dans la présence ni dans la facturation."
 }

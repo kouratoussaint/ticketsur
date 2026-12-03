@@ -437,6 +437,16 @@ class FakeBadgeRepository implements BadgeRepository {
   final List<(String, String?, Map<String, Object?>?, Map<String, bool>?)>
   designs = [];
 
+  /// Passages renvoyés au tableau de bord, par événement.
+  final Map<String, BadgeStats> statsByEvent = {};
+
+  @override
+  Future<BadgeStats> stats(String eventId) async {
+    calls.add('stats $eventId');
+    _fail();
+    return statsByEvent[eventId] ?? const BadgeStats();
+  }
+
   @override
   Future<List<BadgeQr>> exportQr(List<String> badgeIds) async {
     calls.add('exportQr ${badgeIds.length}');
