@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Ajouté (ADR 0070)
+- **Mon design de badge** : dans « Modèles et designs », onglet Badges, la vignette « Mon design » permet d'importer sa propre image (A6 vertical, et une image de carte en option), d'y placer la photo, le nom, le QR et les autres informations en les faisant glisser, de régler la couleur, la taille et l'alignement des textes, et d'ajouter un bandeau de la couleur de la catégorie. Le design importé sert à l'aperçu, au PDF et à l'image envoyée.
+
 ### Modifié (ADR 0069, suite)
 - **Fiche d'un événement** : la section « Catégories » devient « Billetterie et accès », avec trois groupes — tickets, invitations, badges — chacun avec son bouton « Ajouter ». « Modèles et designs » réunit les modèles des tickets et des invitations et les designs des badges sur une page à deux onglets.
 

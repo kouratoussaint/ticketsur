@@ -11,6 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:ticketsur/design_system/widgets/offscreen_png.dart';
 import 'package:ticketsur/features/badges/application/badge_providers.dart';
 import 'package:ticketsur/features/badges/domain/badge.dart';
+import 'package:ticketsur/features/badges/domain/badge_custom_design.dart';
 import 'package:ticketsur/features/badges/presentation/artwork/badge_artwork.dart';
 import 'package:ticketsur/features/badges/presentation/badge_widgets.dart';
 import 'package:ticketsur/features/events/domain/event.dart';
@@ -40,14 +41,35 @@ BadgePrintJob badgePrintJob(
 }
 
 /// Design et informations affichées d'une catégorie (ceux de l'événement
-/// par défaut). Un design importé se rend en design 01 jusqu'à la PR 3c.
-({int design, Map<String, bool> fields}) badgeLookOf(
+/// par défaut) : numéro d'un design Tikéo, ou design importé (`custom`).
+({int design, CustomBadgeDesign? custom, Map<String, bool> fields}) badgeLookOf(
   BadgeSetup setup,
   BadgeCategory? category,
-) => (
-  design: badgeDesignNumber(category?.design ?? setup.design) ?? 1,
-  fields: badgeFieldsOf(category?.fields ?? setup.fields),
-);
+) {
+  final design = category?.design ?? setup.design;
+  return (
+    design: badgeDesignNumber(design) ?? 1,
+    custom: CustomBadgeDesign.tryParse(design),
+    fields: badgeFieldsOf(category?.fields ?? setup.fields),
+  );
+}
+
+/// Image d'un design importé introuvable au moment du rendu (réseau).
+final class BadgeDesignUnavailable implements Exception {
+  const new();
+
+  @override
+  String toString() => 'BadgeDesignUnavailable()';
+}
+
+/// Prépare le fond d'un design importé avant un rendu hors écran : image
+/// mesurée (couleur « Auto » des textes) ; renvoie l'image à précharger.
+Future<ImageProvider?> prepareBadgeBackground(BadgeCustomArt? art) async {
+  final image = art?.image;
+  if (image == null) return null;
+  await badgeBackgroundLuminance(image);
+  return badgeBackgroundProvider(image);
+}
 
 /// Dates et ville de l'événement, pour l'en-tête des badges.
 String badgeEventLine(
@@ -171,7 +193,8 @@ class RenderedBadgePrinter implements BadgePrinter {
   }
 
   /// Rendu d'un badge ; une photo qui ne se charge pas est redemandée une
-  /// fois avec une adresse neuve, puis refusée.
+  /// fois avec une adresse neuve, puis refusée. Un design importé dont
+  /// l'image ne se charge pas est refusé ([BadgeDesignUnavailable]).
   Future<({ui.Image image, Map<GlobalKey, Rect> rects})> _render(
     BuildContext context, {
     required AccessBadge badge,
@@ -179,6 +202,7 @@ class RenderedBadgePrinter implements BadgePrinter {
     required Widget Function(ImageProvider? photo) build,
     required Size size,
     required double pixelRatio,
+    ImageProvider? background,
     List<ImageProvider> extra = const [],
     List<GlobalKey> keys = const [],
   }) async {
@@ -191,11 +215,15 @@ class RenderedBadgePrinter implements BadgePrinter {
         context,
         child: build(photo),
         size: size,
-        images: [?photo, ...extra],
+        images: [?photo, ?background, ...extra],
         pixelRatio: pixelRatio,
         keys: keys,
         failedImages: failed,
       );
+      if (background != null && failed.contains(background)) {
+        rendered.image.dispose();
+        throw const BadgeDesignUnavailable();
+      }
       if (photo == null || !failed.contains(photo)) return rendered;
       rendered.image.dispose();
       final path = badge.photoPath;
@@ -227,6 +255,12 @@ class RenderedBadgePrinter implements BadgePrinter {
         job.setup,
         badgeCategoryOf(job.setup, badge.categoryId),
       );
+      final custom = switch (look.custom) {
+        final design? => badgeCustomArtOf(design, format),
+        null => null,
+      };
+      final background = await prepareBadgeBackground(custom);
+      if (!context.mounted) throw StateError('context unmounted');
       final qrKey = GlobalKey();
       final rendered = await _render(
         context,
@@ -234,12 +268,14 @@ class RenderedBadgePrinter implements BadgePrinter {
         withPhoto: look.fields['photo'] ?? true,
         size: format.size,
         pixelRatio: printPixelRatio,
+        background: background,
         extra: [?job.logo],
         keys: [qrKey],
         build: (photo) => ColoredBox(
           color: const Color(0xFFFFFFFF),
           child: BadgeArtwork(
             design: look.design,
+            custom: custom,
             format: format,
             fields: look.fields,
             qrKey: qrKey,
@@ -289,15 +325,23 @@ class RenderedBadgePrinter implements BadgePrinter {
       job.setup,
       badgeCategoryOf(job.setup, badge.categoryId),
     );
+    final custom = switch (look.custom) {
+      final design? => badgeCustomArtOf(design, BadgeFormat.a6),
+      null => null,
+    };
+    final background = await prepareBadgeBackground(custom);
+    if (!context.mounted) throw StateError('context unmounted');
     final rendered = await _render(
       context,
       badge: badge,
       withPhoto: look.fields['photo'] ?? true,
       size: BadgePhoneCard.size,
       pixelRatio: 3,
+      background: background,
       extra: [?job.logo, BadgePhoneCard.logo],
       build: (photo) => BadgePhoneCard(
         design: look.design,
+        custom: custom,
         fields: look.fields,
         data: badgeArtDataOf(
           l10n,
@@ -339,6 +383,7 @@ class BadgePhoneCard extends StatelessWidget {
     required this.design,
     required this.fields,
     required this.data,
+    this.custom,
     super.key,
   });
 
@@ -350,6 +395,9 @@ class BadgePhoneCard extends StatelessWidget {
   final int design;
   final Map<String, bool> fields;
   final BadgeArtData data;
+
+  /// Design importé (format A6), à la place de [design].
+  final BadgeCustomArt? custom;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withNoTextScaling(
@@ -368,6 +416,7 @@ class BadgePhoneCard extends StatelessWidget {
                 child: FittedBox(
                   child: BadgeArtwork(
                     design: design,
+                    custom: custom,
                     format: BadgeFormat.a6,
                     fields: fields,
                     data: data,

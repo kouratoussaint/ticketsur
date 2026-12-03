@@ -1,34 +1,22 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ticketsur/features/badges/domain/badge.dart';
+import 'package:ticketsur/features/badges/domain/badge_custom_design.dart';
+import 'package:ticketsur/features/badges/presentation/artwork/badge_background.dart';
 import 'package:ticketsur/features/ticket_templates/domain/ticket_template.dart'
     show TicketGeometry;
 import 'package:ticketsur/l10n/l10n.dart';
 
+export 'package:ticketsur/features/badges/domain/badge_custom_design.dart'
+    show BadgeFormat, badgeUnitsPerMm;
+export 'package:ticketsur/features/badges/presentation/artwork/badge_background.dart';
+
+part 'badge_art_custom.dart';
 part 'badge_art_designs.dart';
 part 'badge_art_painters.dart';
-
-/// Unités logiques par millimètre imprimé : un badge A6 mesure 420 × 592.
-const double badgeUnitsPerMm = 4;
-
-/// Format d'un badge imprimé (vertical).
-enum BadgeFormat {
-  /// Badge A6 pour tour de cou (105 × 148 mm), 4 par feuille A4.
-  a6(105, 148),
-
-  /// Carte CR80 verticale (54 × 85,6 mm), 9 par feuille A4.
-  cr80(54, 85.6);
-
-  new(this.widthMm, this.heightMm);
-
-  final double widthMm;
-  final double heightMm;
-
-  /// Taille logique du rendu ([badgeUnitsPerMm] unités par millimètre).
-  Size get size => Size(widthMm * badgeUnitsPerMm, heightMm * badgeUnitsPerMm);
-}
 
 /// Ce qu'un badge affiche (textes déjà mis en forme par l'appelant).
 final class BadgeArtData {
@@ -79,9 +67,10 @@ final class BadgeArtData {
 }
 
 /// Badge complet dans l'un des 13 designs Tikéo (section 5 de la
-/// spécification), au format [format] : la même mise en page sert à
-/// l'aperçu, au PDF (rendu en image, QR redessiné en vecteur par-dessus) et
-/// à l'image envoyée sur un téléphone.
+/// spécification) ou dans le design importé [custom] (B12), au format
+/// [format] : la même mise en page sert à l'aperçu, au PDF (rendu en image,
+/// QR redessiné en vecteur par-dessus) et à l'image envoyée sur un
+/// téléphone.
 ///
 /// Les informations désactivées ([fields], section 7) disparaissent sans
 /// laisser de trou ; le nom et le QR restent toujours.
@@ -92,11 +81,15 @@ class BadgeArtwork extends StatelessWidget {
     required this.data,
     this.fields = badgeDefaultFields,
     this.qrKey,
+    this.custom,
     super.key,
   });
 
-  /// Numéro du design (1 à 13).
+  /// Numéro du design (1 à 13) ; ignoré pour un design importé.
   final int design;
+
+  /// Design importé, dans ce format (voir [badgeCustomArtOf]).
+  final BadgeCustomArt? custom;
   final BadgeFormat format;
   final BadgeArtData data;
   final Map<String, bool> fields;
@@ -114,6 +107,7 @@ class BadgeArtwork extends StatelessWidget {
       fields: fields,
       design: design.clamp(1, 13),
       qrKey: qrKey,
+      custom: custom != null,
     );
     return MediaQuery.withNoTextScaling(
       child: SizedBox.fromSize(
@@ -129,7 +123,10 @@ class BadgeArtwork extends StatelessWidget {
               height: 1.15,
               decoration: TextDecoration.none,
             ),
-            child: format == BadgeFormat.a6 ? _a6(c) : _card(c),
+            child: switch (custom) {
+              final art? => _CustomBadge(c: c, art: art),
+              null => format == BadgeFormat.a6 ? _a6(c) : _card(c),
+            },
           ),
         ),
       ),
@@ -192,6 +189,7 @@ final class _Ctx {
     required this.fields,
     required this.design,
     required this.qrKey,
+    this.custom = false,
   });
 
   final AppLocalizations l10n;
@@ -200,6 +198,9 @@ final class _Ctx {
   final Map<String, bool> fields;
   final int design;
   final Key? qrKey;
+
+  /// Design importé : pas de sceau (réservé aux designs Tikéo qui l'ont).
+  final bool custom;
 
   double mm(double value) => value * badgeUnitsPerMm;
   double get w => format.size.width;
@@ -214,7 +215,8 @@ final class _Ctx {
 
   bool get hasPhoto =>
       show('photo') && (data.photo != null || data.photoPlaceholder);
-  bool get hasSeal => show('seal') && badgeSealDesigns.contains(design);
+  bool get hasSeal =>
+      !custom && show('seal') && badgeSealDesigns.contains(design);
   bool get hasLogo => show('logo') && data.logo != null;
   String? get job => show('job_title') ? data.job : null;
   String? get company => show('company') ? data.company : null;

@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io' show SocketException;
 import 'dart:math' show Random;
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:ticketsur/core/image_upload.dart';
 import 'package:ticketsur/design_system/image_rules.dart';
 import 'package:ticketsur/features/badges/domain/badge.dart';
+import 'package:ticketsur/features/badges/domain/badge_custom_design.dart';
 import 'package:ticketsur/features/billing/domain/billing_block.dart';
 
 /// [BadgeRepository] adossé aux fonctions de la migration 7200 et à
@@ -17,6 +19,10 @@ class SupabaseBadgeRepository implements BadgeRepository {
   final Random _random;
 
   static const _photos = 'badge-photos';
+  static const _designs = 'badge-designs';
+
+  /// Limite de l'espace des designs importés (5 Mo).
+  static const int maxDesignBytes = 5 * 1024 * 1024;
 
   /// Durée des adresses signées des photos (une heure).
   static const int _signedSeconds = 3600;
@@ -41,7 +47,7 @@ class SupabaseBadgeRepository implements BadgeRepository {
       'event_badge_setup',
       params: {'p_event_id': eventId},
     );
-    return BadgeSetup.fromJson(json);
+    return BadgeSetup.fromJson(withBadgeDesignUrls(json, designImageUrl));
   });
 
   @override
@@ -318,8 +324,46 @@ class SupabaseBadgeRepository implements BadgeRepository {
         'p_fields': fields,
       },
     );
-    return BadgeSetup.fromJson(json);
+    return BadgeSetup.fromJson(withBadgeDesignUrls(json, designImageUrl));
   });
+
+  @override
+  Future<String> uploadDesignImage({
+    required String organizationId,
+    required Uint8List bytes,
+    required String mimeType,
+  }) => _guard(() async {
+    if (bytes.length > maxDesignBytes) throw BadgeFailure.designImageInvalid;
+    final extension = switch (mimeType) {
+      'image/png' => 'png',
+      'image/jpeg' => 'jpg',
+      _ => throw BadgeFailure.designImageInvalid,
+    };
+    final name = List.generate(
+      16,
+      (_) => _random.nextInt(16).toRadixString(16),
+    ).join();
+    final path = '$organizationId/$name.$extension';
+    try {
+      await _client.storage
+          .from(_designs)
+          .uploadBinary(
+            path,
+            bytes,
+            fileOptions: supabase.FileOptions(
+              contentType: mimeType,
+              cacheControl: '31536000',
+            ),
+          );
+    } on supabase.StorageException {
+      throw BadgeFailure.designImageInvalid;
+    }
+    return path;
+  });
+
+  @override
+  String designImageUrl(String path) =>
+      _client.storage.from(_designs).getPublicUrl(path);
 }
 
 /// Traduit une erreur PostgREST, Storage ou réseau en [BadgeFailure] ; un

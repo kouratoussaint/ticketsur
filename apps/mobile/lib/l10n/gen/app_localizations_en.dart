@@ -11356,14 +11356,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeDesignCustomCurrent =>
-      'Imported design: it stays applied until you choose another one.';
+      'Imported design: tap “Edit my design” to change it.';
 
   @override
-  String get badgeDesignChoose => '13 designs';
-
-  @override
-  String get badgeDesignCustomSoon =>
-      'My design (your own image): coming soon, with badge printing.';
+  String get badgeDesignChoose => 'Choose a design';
 
   @override
   String get badgeDesignSave => 'Save the design';
@@ -12160,4 +12156,221 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templatesAndDesignsBadges => 'Badges';
+
+  @override
+  String get badgeCustomTitle => 'My badge design';
+
+  @override
+  String get badgeCustomTile => 'My design';
+
+  @override
+  String get badgeCustomNotInPack =>
+      'Imported designs aren\'t included in your plan.';
+
+  @override
+  String get badgeCustomEdit => 'Edit my design';
+
+  @override
+  String get badgeCustomEmptyTitle => 'Import your design';
+
+  @override
+  String get badgeCustomEmptyBody =>
+      'A PNG or JPG image in portrait A6 (1240 × 1748 pixels recommended, 300 dpi). You will then place the photo, name, QR code and other details on it.';
+
+  @override
+  String get badgeCustomPick => 'Choose an image';
+
+  @override
+  String get badgeCustomChange => 'Change image';
+
+  @override
+  String get badgeCustomCr80Auto =>
+      'No image for cards: automatic layout from the A6 image (cropped).';
+
+  @override
+  String get badgeCustomPickCr80 => 'Import an image for cards';
+
+  @override
+  String get badgeCustomCr80Reset => 'Back to the automatic layout';
+
+  @override
+  String get badgeCustomTips =>
+      'Drag an element to move it, and its handle to resize it. Recommended size: portrait A6 1240 × 1748 pixels, card 638 × 1011 pixels.';
+
+  @override
+  String get badgeCustomElements => 'Elements shown';
+
+  @override
+  String get badgeCustomSelectHint =>
+      'Tap an element on the badge to adjust it.';
+
+  @override
+  String badgeCustomSettingsOf(String name) {
+    return 'Settings: $name';
+  }
+
+  @override
+  String get badgeCustomColor => 'Text colour';
+
+  @override
+  String get badgeCustomColorAuto => 'Auto';
+
+  @override
+  String get badgeCustomColorNight => 'Night';
+
+  @override
+  String get badgeCustomColorWhite => 'White';
+
+  @override
+  String get badgeCustomColorCategory => 'Category';
+
+  @override
+  String get badgeCustomColorAutoHint =>
+      'Auto: night blue or white, whichever reads best on your image.';
+
+  @override
+  String get badgeCustomSizeAuto => 'Automatic size';
+
+  @override
+  String get badgeCustomSizeAutoHint =>
+      'The text fills its frame and shrinks if it is long.';
+
+  @override
+  String get badgeCustomSize => 'Text size';
+
+  @override
+  String get badgeCustomAlign => 'Alignment';
+
+  @override
+  String get badgeCustomAlignStart => 'Left';
+
+  @override
+  String get badgeCustomAlignCenter => 'Centre';
+
+  @override
+  String get badgeCustomAlignEnd => 'Right';
+
+  @override
+  String get badgeCustomShape => 'Photo frame';
+
+  @override
+  String get badgeCustomShapeRounded => 'Rounded';
+
+  @override
+  String get badgeCustomShapeRound => 'Round';
+
+  @override
+  String get badgeCustomQrHint =>
+      'The QR code stays square, on a white background, and at least 3 cm wide.';
+
+  @override
+  String get badgeCustomHiddenField =>
+      'Hidden in “Details shown”: it won\'t appear on badges.';
+
+  @override
+  String get badgeCustomBand => 'Automatic band';
+
+  @override
+  String get badgeCustomBandHint =>
+      'A strip in the category colour at the top: the category stays recognisable even when one image is used for all.';
+
+  @override
+  String get badgeCustomSave => 'Save my design';
+
+  @override
+  String get badgeCustomPlacedQr =>
+      'Image imported: the QR code sits in the largest light area. Adjust the elements if needed.';
+
+  @override
+  String get badgeCustomPlaced =>
+      'Image imported: elements are in their usual places. Adjust them on your image.';
+
+  @override
+  String get badgeCustomErrorFormatA6 =>
+      'This image isn\'t portrait A6 (105 × 148 mm). Crop it, for example to 1240 × 1748 pixels.';
+
+  @override
+  String get badgeCustomErrorFormatCr80 =>
+      'This image isn\'t a portrait card (54 × 85.6 mm). Crop it, for example to 638 × 1011 pixels.';
+
+  @override
+  String badgeCustomErrorResolution(int minWidth) {
+    final intl.NumberFormat minWidthNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minWidthString = minWidthNumberFormat.format(minWidth);
+
+    return 'Image too small: at least $minWidthString pixels wide for sharp printing.';
+  }
+
+  @override
+  String get badgeCustomErrorTooLarge => 'Image too large: 5 MB maximum.';
+
+  @override
+  String get badgeCustomErrorUnreadable =>
+      'This image can\'t be read. Choose a PNG or JPG file.';
+
+  @override
+  String get badgeCustomErrorFormat =>
+      'The image doesn\'t match the badge format (A6 or portrait card).';
+
+  @override
+  String get badgeErrorDesignInvalid =>
+      'Invalid design: the name and QR code must be on the badge, inside the image.';
+
+  @override
+  String get badgeErrorDesignImage =>
+      'The design image is missing or couldn\'t be uploaded.';
+
+  @override
+  String get badgeErrorDesignQr => 'The QR code must be at least 3 cm wide.';
+
+  @override
+  String get badgePrintDesignError =>
+      'Your design image couldn\'t be loaded. Check the connection and try again.';
+
+  @override
+  String get badgeCustomLeaveTitle => 'Leave without saving?';
+
+  @override
+  String get badgeCustomLeaveBody => 'Changes to your design will be lost.';
+
+  @override
+  String get badgeCustomLeave => 'Leave';
+
+  @override
+  String get badgeElementPhoto => 'Photo';
+
+  @override
+  String get badgeElementName => 'Name';
+
+  @override
+  String get badgeElementJob => 'Role';
+
+  @override
+  String get badgeElementCompany => 'Company';
+
+  @override
+  String get badgeElementCategory => 'Category';
+
+  @override
+  String get badgeElementValidity => 'Validity';
+
+  @override
+  String get badgeElementNumber => 'No.';
+
+  @override
+  String get badgeElementEvent => 'Event';
+
+  @override
+  String get badgeElementLogo => 'Logo';
+
+  @override
+  String get badgeElementQr => 'QR code';
+
+  @override
+  String get badgeCustomResizeHandle => 'Resize';
+
+  @override
+  String get badgeErrorDesignResolution =>
+      'Image too small for sharp printing.';
 }
