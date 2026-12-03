@@ -93,6 +93,10 @@ typedef AnalyzedImage = ({
   ({int x, int y, int side})? lightSquare,
   int sampleWidth,
   int sampleHeight,
+
+  /// Luminance de l'image réduite (couleur « Auto » des textes d'une
+  /// invitation, ADR 0074) ; `null` si elle n'a pas pu être lue.
+  ImageLuma? luma,
 });
 
 /// Analyse d'une image (décodage réel ; fausse analyse en test).
@@ -121,18 +125,16 @@ Future<AnalyzedImage> analyzeTemplateImage(Uint8List bytes) async {
   codec.dispose();
   descriptor.dispose();
   buffer.dispose();
-  final square = data == null
+  final rgba = data?.buffer.asUint8List();
+  final square = rgba == null
       ? null
-      : largestLightSquare(
-          data.buffer.asUint8List(),
-          sampleWidth,
-          sampleHeight,
-        );
+      : largestLightSquare(rgba, sampleWidth, sampleHeight);
   return (
     width: width,
     height: height,
     lightSquare: square,
     sampleWidth: sampleWidth,
     sampleHeight: sampleHeight,
+    luma: rgba == null ? null : imageLuma(rgba, sampleWidth, sampleHeight),
   );
 }

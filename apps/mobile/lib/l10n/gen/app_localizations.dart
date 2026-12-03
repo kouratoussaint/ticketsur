@@ -19251,6 +19251,126 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Coupez le long des repères. Imprimez à 100 %, sans ajuster à la page.'**
   String get printCardsHint;
+
+  /// No description provided for @invitationImport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer mon design'**
+  String get invitationImport;
+
+  /// No description provided for @invitationImportHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'PNG ou JPG. Carte A6 paysage (1748 × 1240 px conseillé), carte A6 portrait (1240 × 1748 px) ou bande aux proportions d\'un ticket. Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l\'invité et le numéro.'**
+  String get invitationImportHint;
+
+  /// No description provided for @invitationImportFormatError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format non reconnu. Formats acceptés : carte A6 paysage (1748 × 1240 px), carte A6 portrait (1240 × 1748 px), à 6 % près et 600 px au moins sur le grand côté, ou bande aux proportions d\'un ticket.'**
+  String get invitationImportFormatError;
+
+  /// No description provided for @invitationImportDetected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format détecté : {format}. Placez le QR, le nom de l\'invité et le numéro.'**
+  String invitationImportDetected(String format);
+
+  /// No description provided for @invitationCustomChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon design · {format}'**
+  String invitationCustomChosen(String format);
+
+  /// No description provided for @invitationCustomAdjust.
+  ///
+  /// In fr, this message translates to:
+  /// **'Placer les éléments'**
+  String get invitationCustomAdjust;
+
+  /// No description provided for @templatesInvitationCustom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Design d\'invitation importé · {format}'**
+  String templatesInvitationCustom(String format);
+
+  /// No description provided for @placementFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format détecté : {format}'**
+  String placementFormat(String format);
+
+  /// No description provided for @placementInvitationHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites glisser le QR, le numéro et le nom de l\'invité. Pincez le QR ou utilisez le curseur pour changer sa taille.'**
+  String get placementInvitationHelp;
+
+  /// No description provided for @placementGuestSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de l\'invité'**
+  String get placementGuestSection;
+
+  /// No description provided for @placementNumberSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro et référence'**
+  String get placementNumberSection;
+
+  /// No description provided for @placementColorAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto'**
+  String get placementColorAuto;
+
+  /// No description provided for @placementColorNuit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuit'**
+  String get placementColorNuit;
+
+  /// No description provided for @placementColorWhite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Blanc'**
+  String get placementColorWhite;
+
+  /// No description provided for @placementColorGold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Or'**
+  String get placementColorGold;
+
+  /// No description provided for @placementFontSimple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simple'**
+  String get placementFontSimple;
+
+  /// No description provided for @placementFontElegant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élégante'**
+  String get placementFontElegant;
+
+  /// No description provided for @placementFontScript.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manuscrite'**
+  String get placementFontScript;
+
+  /// No description provided for @placementQrPrinted.
+  ///
+  /// In fr, this message translates to:
+  /// **'QR imprimé : {size} cm'**
+  String placementQrPrinted(String size);
+
+  /// No description provided for @placementMinCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille minimale atteinte : le QR doit mesurer au moins 2,5 cm à l\'impression pour rester lisible à l\'entrée.'**
+  String get placementMinCard;
 }
 
 class _AppLocalizationsDelegate

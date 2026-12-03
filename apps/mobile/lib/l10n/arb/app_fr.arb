@@ -7106,5 +7106,60 @@
       }
     }
   },
-  "printCardsHint": "Coupez le long des repères. Imprimez à 100 %, sans ajuster à la page."
+  "printCardsHint": "Coupez le long des repères. Imprimez à 100 %, sans ajuster à la page.",
+  "invitationImport": "Importer mon design",
+  "invitationImportHint": "PNG ou JPG. Carte A6 paysage (1748 × 1240 px conseillé), carte A6 portrait (1240 × 1748 px) ou bande aux proportions d'un ticket. Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l'invité et le numéro.",
+  "invitationImportFormatError": "Format non reconnu. Formats acceptés : carte A6 paysage (1748 × 1240 px), carte A6 portrait (1240 × 1748 px), à 6 % près et 600 px au moins sur le grand côté, ou bande aux proportions d'un ticket.",
+  "invitationImportDetected": "Format détecté : {format}. Placez le QR, le nom de l'invité et le numéro.",
+  "@invitationImportDetected": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationCustomChosen": "Mon design · {format}",
+  "@invitationCustomChosen": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationCustomAdjust": "Placer les éléments",
+  "templatesInvitationCustom": "Design d'invitation importé · {format}",
+  "@templatesInvitationCustom": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "placementFormat": "Format détecté : {format}",
+  "@placementFormat": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "placementInvitationHelp": "Faites glisser le QR, le numéro et le nom de l'invité. Pincez le QR ou utilisez le curseur pour changer sa taille.",
+  "placementGuestSection": "Nom de l'invité",
+  "placementNumberSection": "Numéro et référence",
+  "placementColorAuto": "Auto",
+  "placementColorNuit": "Nuit",
+  "placementColorWhite": "Blanc",
+  "placementColorGold": "Or",
+  "placementFontSimple": "Simple",
+  "placementFontElegant": "Élégante",
+  "placementFontScript": "Manuscrite",
+  "placementQrPrinted": "QR imprimé : {size} cm",
+  "@placementQrPrinted": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "placementMinCard": "Taille minimale atteinte : le QR doit mesurer au moins 2,5 cm à l'impression pour rester lisible à l'entrée."
 }

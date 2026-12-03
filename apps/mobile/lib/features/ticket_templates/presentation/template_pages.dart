@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -357,6 +358,8 @@ class TicketTemplatesPage extends ConsumerWidget {
         invitationDesignName(l10n, design),
         ticketFormatName(l10n, format),
       ),
+    (CustomTemplate(invitation: true, :final format), _) =>
+      l10n.templatesInvitationCustom(ticketFormatName(l10n, format)),
     _ => l10n.templatesCustom,
   };
 }
@@ -382,6 +385,9 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
 
   /// Format des modèles d'invitation proposés.
   TicketFormat _format = TicketFormat.cardLandscape;
+
+  /// Luminance de l'image importée (couleurs « Auto » d'une invitation).
+  ImageLuma? _luma;
   String _mimeType = 'image/jpeg';
   bool _busy = false;
   bool _initialized = false;
@@ -394,7 +400,10 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
     if (current is BuiltinTemplate) _singleFont = current.singleFontTitle;
     final saved = art.templates[widget.categoryId];
     _invitationDesigns =
-        category.isInvitation && (saved == null || saved is InvitationTemplate);
+        category.isInvitation &&
+        (saved == null ||
+            saved is InvitationTemplate ||
+            (saved is CustomTemplate && saved.invitation));
     if (current is InvitationTemplate) _format = current.format;
   }
 
@@ -404,6 +413,11 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
       _selected = invitation.copyWith(format: format);
     }
   });
+
+  /// Modèle réservé aux catégories d'invitations.
+  static bool _invitationOnly(TicketTemplate template) =>
+      template is InvitationTemplate ||
+      (template is CustomTemplate && template.invitation);
 
   TicketTemplate _effective() => switch (_selected) {
     final BuiltinTemplate builtin => builtin.copyWith(
@@ -471,18 +485,79 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
     CustomTemplate template, {
     QrPlacement? auto,
   }) async {
-    final result = await Navigator.of(context).push<QrPlacement>(
+    final result = await Navigator.of(context).push<CustomTemplate>(
       MaterialPageRoute(
         builder: (_) => TemplatePlacementPage(
           art: art,
           template: template,
           categoryName: category.name,
           auto: auto ?? template.placement,
+          luma: template.localBytes == null ? null : _luma,
         ),
       ),
     );
     if (result == null || !mounted) return;
-    setState(() => _selected = template.withPlacement(result));
+    setState(() => _selected = result);
+  }
+
+  /// Import d'un design d'invitation (ADR 0074) : format détecté d'après
+  /// les proportions, QR, numéro et nom de l'invité placés.
+  Future<void> _importInvitation(TicketArt art, TicketCategory category) async {
+    final toaster = Toaster.of(context);
+    final l10n = context.l10n;
+    final picked = await ref.read(templateImagePickerProvider)();
+    if (picked == null || !mounted) return;
+    if (picked.bytes.length > 2 * 1024 * 1024) {
+      toaster.error(templateFailureText(l10n, TemplateFailure.imageTooLarge));
+      return;
+    }
+    AnalyzedImage analyzed;
+    try {
+      analyzed = await ref.read(templateImageAnalyzerProvider)(picked.bytes);
+    } on Object {
+      toaster.error(
+        l10n.invitationImportFormatError,
+        key: const Key('invitation-import-error'),
+      );
+      return;
+    }
+    final format = detectImportFormat(analyzed.width, analyzed.height);
+    if (format == null) {
+      toaster.error(
+        l10n.invitationImportFormatError,
+        key: const Key('invitation-import-error'),
+      );
+      return;
+    }
+    final placement = defaultInvitationPlacement(
+      width: analyzed.width,
+      height: analyzed.height,
+      format: format,
+      square: analyzed.lightSquare,
+      sampleWidth: analyzed.sampleWidth,
+      sampleHeight: analyzed.sampleHeight,
+    );
+    final custom = withAutoInks(
+      CustomTemplate(
+        width: analyzed.width,
+        height: analyzed.height,
+        placement: placement,
+        localBytes: picked.bytes,
+        format: format,
+        style: const CustomInvitationStyle(),
+      ),
+      analyzed.luma,
+    );
+    setState(() {
+      _selected = custom;
+      _mimeType = picked.mimeType;
+      _luma = analyzed.luma;
+    });
+    toaster.info(
+      l10n.invitationImportDetected(ticketFormatName(l10n, format)),
+      key: const Key('invitation-import-detected'),
+    );
+    await _adjust(art, category, custom, auto: placement);
   }
 
   /// Enregistre le modèle pour cette catégorie et, s'il y en a, pour
@@ -532,7 +607,7 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
       showDragHandle: true,
       builder: (_) => _CopySheet(
         categories: others,
-        note: _effective() is InvitationTemplate
+        note: _invitationOnly(_effective())
             ? context.l10n.templateCopyInvitationsOnly
             : null,
       ),
@@ -615,6 +690,59 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
       const SizedBox(height: TicketSurSpacing.xxs),
       Text(l10n.invitationDesignsHint, style: theme.textTheme.bodySmall),
       const SizedBox(height: TicketSurSpacing.xs),
+      // Import d'un design (maquette I6), en tête de la grille.
+      Card(
+        margin: EdgeInsets.zero,
+        shape: selected is CustomTemplate && selected.invitation
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(TicketSurRadii.md),
+                side: BorderSide(color: theme.colorScheme.primary, width: 3),
+              )
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.all(TicketSurSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (selected case final CustomTemplate custom
+                  when custom.invitation) ...[
+                Text(
+                  l10n.invitationCustomChosen(
+                    ticketFormatName(l10n, custom.format),
+                  ),
+                  key: const Key('invitation-custom-chosen'),
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: TicketSurSpacing.xs),
+                OutlinedButton.icon(
+                  key: const Key('invitation-custom-adjust'),
+                  onPressed: _busy
+                      ? null
+                      : () => unawaited(_adjust(art, category, custom)),
+                  icon: const Icon(Icons.open_with_rounded),
+                  label: Text(l10n.invitationCustomAdjust),
+                ),
+                const SizedBox(height: TicketSurSpacing.xs),
+              ] else ...[
+                Text(
+                  l10n.invitationImportHint,
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: TicketSurSpacing.xs),
+              ],
+              OutlinedButton.icon(
+                key: const Key('invitation-import'),
+                onPressed: _busy
+                    ? null
+                    : () => unawaited(_importInvitation(art, category)),
+                icon: const Icon(Icons.upload_file_rounded),
+                label: Text(l10n.invitationImport),
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: TicketSurSpacing.sm),
       for (var row = 1; row <= InvitationTemplate.count; row += 2)
         Padding(
           padding: const EdgeInsets.only(bottom: TicketSurSpacing.sm),
@@ -686,7 +814,7 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
     final others = [
       for (final c in data.categories.value ?? const <TicketCategory>[])
         if (c.id != widget.categoryId &&
-            (effective is! InvitationTemplate || c.isInvitation))
+            (!_invitationOnly(effective) || c.isInvitation))
           c,
     ];
     final saved = art.templates[widget.categoryId];
@@ -1025,6 +1153,7 @@ class TemplatePlacementPage extends StatefulWidget {
     required this.template,
     required this.categoryName,
     required this.auto,
+    this.luma,
     super.key,
   });
 
@@ -1035,24 +1164,48 @@ class TemplatePlacementPage extends StatefulWidget {
   /// Placement automatique (bouton « Placement automatique »).
   final QrPlacement auto;
 
+  /// Luminance de l'image (couleurs « Auto » d'une invitation) ; `null` :
+  /// les couleurs restent celles enregistrées.
+  final ImageLuma? luma;
+
   @override
   State<TemplatePlacementPage> createState() => _TemplatePlacementPageState();
 }
 
 class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
   late QrPlacement _placement = widget.template.placement;
+  late CustomInvitationStyle? _style = widget.template.style;
   double _startSize = 0;
   bool _minReached = false;
 
   double get _aspect => widget.template.aspectRatio;
 
+  /// Taille minimale du QR : 35 % de la hauteur d'une bande, 2,5 cm
+  /// imprimé pour une carte (ADR 0074).
+  double get _min => widget.template.minQrSize;
+
+  bool get _invitation => widget.template.invitation;
+
+  /// Design tel qu'il sera enregistré.
+  CustomTemplate get _current =>
+      widget.template.withPlacement(_placement).withStyle(_style);
+
   void _update(QrPlacement next, {bool shrinking = false}) {
-    final clamped = next.clamped(_aspect);
+    final clamped = next.clamped(_aspect, min: _min);
     setState(() {
       _placement = clamped;
-      _minReached = shrinking && clamped.qrSize <= QrPlacement.minSize + 0.0001;
+      _minReached = shrinking && clamped.qrSize <= _min + 0.0001;
+      // Les couleurs « Auto » suivent l'image sous les textes déplacés.
+      _style = withAutoInks(_current, widget.luma).style;
     });
   }
+
+  void _restyle(CustomInvitationStyle next) => setState(
+    () => _style = withAutoInks(
+      widget.template.withPlacement(_placement).withStyle(next),
+      widget.luma,
+    ).style,
+  );
 
   QrPlacement _with({
     double? qrX,
@@ -1072,11 +1225,8 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
 
   /// Taille demandée : centre du QR gardé, minimum signalé.
   void _resize(double size) {
-    final shrinking = size < _placement.qrSize || size < QrPlacement.minSize;
-    final target = size.clamp(
-      QrPlacement.minSize,
-      QrPlacement.maxSize(_aspect),
-    );
+    final shrinking = size < _placement.qrSize || size < _min;
+    final target = size.clamp(_min, QrPlacement.maxSize(_aspect));
     final centerX = _placement.qrX + _placement.qrSize / _aspect / 2;
     final centerY = _placement.qrY + _placement.qrSize / 2;
     _update(
@@ -1085,22 +1235,42 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
         qrX: centerX - target / _aspect / 2,
         qrY: centerY - target / 2,
       ),
-      shrinking: shrinking && size <= QrPlacement.minSize + 0.0001,
+      shrinking: shrinking && size <= _min + 0.0001,
     );
   }
+
+  /// Cadre déplaçable posé sur l'aperçu.
+  Widget _handle({
+    required Key key,
+    required Rect rect,
+    required Color color,
+    required GestureDragUpdateCallback onPanUpdate,
+  }) => Positioned.fromRect(
+    rect: rect,
+    child: GestureDetector(
+      key: key,
+      onPanUpdate: onPanUpdate,
+      child: DecoratedBox(
+        decoration: BoxDecoration(border: Border.all(color: color, width: 2)),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final p = _placement;
+    final format = widget.template.format;
+    final style = _style;
+    final maxSize = QrPlacement.maxSize(_aspect);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.placementTitle),
         actions: [
           TextButton(
             key: const Key('placement-done'),
-            onPressed: () => Navigator.of(context).pop(_placement),
+            onPressed: () => Navigator.of(context).pop(_current),
             child: Text(l10n.placementDone),
           ),
         ],
@@ -1109,155 +1279,226 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
         key: const Key('placement'),
         padding: const EdgeInsets.all(TicketSurSpacing.md),
         children: [
-          Text(l10n.placementHelp, style: theme.textTheme.bodyMedium),
+          Text(
+            _invitation ? l10n.placementInvitationHelp : l10n.placementHelp,
+            style: theme.textTheme.bodyMedium,
+          ),
+          if (_invitation) ...[
+            const SizedBox(height: TicketSurSpacing.xxs),
+            Text(
+              l10n.placementFormat(ticketFormatName(l10n, format)),
+              key: const Key('placement-format'),
+              style: theme.textTheme.labelLarge,
+            ),
+          ],
           const SizedBox(height: TicketSurSpacing.md),
           LayoutBuilder(
             builder: (context, constraints) {
-              final width = constraints.maxWidth;
+              // Une carte portrait garde une hauteur raisonnable.
+              final width = math.min(
+                constraints.maxWidth,
+                format == TicketFormat.cardPortrait
+                    ? 420 * _aspect
+                    : constraints.maxWidth,
+              );
               final height = width / _aspect;
               final side = p.qrSize * height;
-              final blockWidth =
-                  TicketGeometry.customBlockWidth /
-                  TicketGeometry.width *
-                  width;
-              return SizedBox(
-                width: width,
-                height: height,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: TicketArtArtwork(
-                        art: widget.art,
-                        template: widget.template.withPlacement(p),
-                        categoryName: widget.categoryName,
-                        holderName: l10n.placementSampleHolder,
-                      ),
-                    ),
-                    Positioned(
-                      left: p.qrX * width,
-                      top: p.qrY * height,
-                      width: side,
-                      height: side,
-                      child: GestureDetector(
-                        key: const Key('placement-qr'),
-                        onScaleStart: (_) => _startSize = p.qrSize,
-                        onScaleUpdate: (details) {
-                          if (details.pointerCount > 1) {
-                            _resize(_startSize * details.scale);
-                          }
-                          final current = _placement;
-                          _update(
-                            QrPlacement(
-                              qrX:
-                                  current.qrX +
-                                  details.focalPointDelta.dx / width,
-                              qrY:
-                                  current.qrY +
-                                  details.focalPointDelta.dy / height,
-                              qrSize: current.qrSize,
-                              refX: current.refX,
-                              refY: current.refY,
-                              holderX: current.holderX,
-                              holderY: current.holderY,
-                            ),
-                            shrinking: _minReached,
-                          );
-                        },
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: theme.colorScheme.primary,
-                              width: 2,
-                            ),
-                          ),
+              final unit = width / TicketGeometry.width;
+              Rect scaled(Rect r) => Rect.fromLTWH(
+                r.left * unit,
+                r.top * unit,
+                r.width * unit,
+                r.height * unit,
+              );
+              final blockWidth = TicketGeometry.customBlockWidth * unit;
+              final texts = _invitation
+                  ? customInvitationTexts(_current)
+                  : null;
+              return Center(
+                child: SizedBox(
+                  width: width,
+                  height: height,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: TicketArtArtwork(
+                          art: widget.art,
+                          template: _current,
+                          categoryName: widget.categoryName,
+                          invitation: _invitation,
+                          holderName: l10n.placementSampleHolder,
                         ),
                       ),
-                    ),
-                    Positioned(
-                      left: p.refX * width - blockWidth / 2,
-                      top: p.refY * height,
-                      width: blockWidth,
-                      height: blockWidth * 0.32,
-                      child: GestureDetector(
-                        key: const Key('placement-ref'),
-                        onPanUpdate: (details) => _update(
-                          _with(
-                            refX: p.refX + details.delta.dx / width,
-                            refY: p.refY + details.delta.dy / height,
-                          ),
-                        ),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: theme.colorScheme.tertiary,
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (p.holderPlaced)
                       Positioned(
-                        left: p.holderX! * width - blockWidth / 2,
-                        top: p.holderY! * height,
-                        width: blockWidth,
-                        height: blockWidth * 0.14,
+                        left: p.qrX * width,
+                        top: p.qrY * height,
+                        width: side,
+                        height: side,
                         child: GestureDetector(
-                          key: const Key('placement-holder'),
-                          onPanUpdate: (details) => _update(
-                            _placement.withHolder(
-                              p.holderX! + details.delta.dx / width,
-                              p.holderY! + details.delta.dy / height,
-                            ),
-                          ),
+                          key: const Key('placement-qr'),
+                          onScaleStart: (_) => _startSize = p.qrSize,
+                          onScaleUpdate: (details) {
+                            if (details.pointerCount > 1) {
+                              _resize(_startSize * details.scale);
+                            }
+                            final current = _placement;
+                            _update(
+                              QrPlacement(
+                                qrX:
+                                    current.qrX +
+                                    details.focalPointDelta.dx / width,
+                                qrY:
+                                    current.qrY +
+                                    details.focalPointDelta.dy / height,
+                                qrSize: current.qrSize,
+                                refX: current.refX,
+                                refY: current.refY,
+                                holderX: current.holderX,
+                                holderY: current.holderY,
+                              ),
+                              shrinking: _minReached,
+                            );
+                          },
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: theme.colorScheme.secondary,
+                                color: theme.colorScheme.primary,
                                 width: 2,
                               ),
                             ),
                           ),
                         ),
                       ),
-                  ],
+                      _handle(
+                        key: const Key('placement-ref'),
+                        rect: texts == null
+                            ? Rect.fromLTWH(
+                                p.refX * width - blockWidth / 2,
+                                p.refY * height,
+                                blockWidth,
+                                blockWidth * 0.32,
+                              )
+                            : scaled(
+                                texts.number.rect.expandToInclude(
+                                  texts.reference.rect,
+                                ),
+                              ),
+                        color: theme.colorScheme.tertiary,
+                        onPanUpdate: (details) => _update(
+                          _with(
+                            refX: _placement.refX + details.delta.dx / width,
+                            refY: _placement.refY + details.delta.dy / height,
+                          ),
+                        ),
+                      ),
+                      if (p.holderPlaced)
+                        _handle(
+                          key: const Key('placement-holder'),
+                          rect: texts == null
+                              ? Rect.fromLTWH(
+                                  p.holderX! * width - blockWidth / 2,
+                                  p.holderY! * height,
+                                  blockWidth,
+                                  blockWidth * 0.14,
+                                )
+                              : scaled(texts.guest.rect),
+                          color: theme.colorScheme.secondary,
+                          onPanUpdate: (details) => _update(
+                            _placement.withHolder(
+                              _placement.holderX! + details.delta.dx / width,
+                              _placement.holderY! + details.delta.dy / height,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               );
             },
           ),
-          SwitchListTile(
-            key: const Key('placement-holder-free'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.placementHolderFree),
-            subtitle: Text(l10n.placementHolderFreeHint),
-            value: p.holderPlaced,
-            onChanged: (free) => _update(
-              free
-                  ? _placement.withHolder(p.refX, (p.refY + 0.2).clamp(0, 0.9))
-                  : _placement.withHolder(null, null),
+          if (!_invitation)
+            SwitchListTile(
+              key: const Key('placement-holder-free'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.placementHolderFree),
+              subtitle: Text(l10n.placementHolderFreeHint),
+              value: p.holderPlaced,
+              onChanged: (free) => _update(
+                free
+                    ? _placement.withHolder(
+                        p.refX,
+                        (p.refY + 0.2).clamp(0, 0.9),
+                      )
+                    : _placement.withHolder(null, null),
+              ),
             ),
-          ),
           const SizedBox(height: TicketSurSpacing.md),
           Text(l10n.placementSize, style: theme.textTheme.titleSmall),
           Slider(
             key: const Key('placement-qr-size'),
-            min: QrPlacement.minSize,
-            max: QrPlacement.maxSize(_aspect),
-            value: p.qrSize.clamp(
-              QrPlacement.minSize,
-              QrPlacement.maxSize(_aspect),
-            ),
+            min: _min,
+            max: maxSize,
+            value: p.qrSize.clamp(_min, maxSize),
             label: '${(p.qrSize * 100).round()} %',
             onChanged: _resize,
           ),
+          if (format.card)
+            Text(
+              l10n.placementQrPrinted(
+                (p.qrSize * cardPrintSizeMm(format, _aspect).height / 10)
+                    .toStringAsFixed(1)
+                    .replaceAll('.', l10n.localeName == 'fr' ? ',' : '.'),
+              ),
+              key: const Key('placement-qr-cm'),
+              style: theme.textTheme.bodySmall,
+            ),
           if (_minReached)
             Text(
-              l10n.placementMinReached,
+              format.card ? l10n.placementMinCard : l10n.placementMinReached,
               key: const Key('placement-min-message'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
             ),
+          if (style != null) ...[
+            const SizedBox(height: TicketSurSpacing.md),
+            Text(l10n.placementGuestSection, style: theme.textTheme.titleSmall),
+            const SizedBox(height: TicketSurSpacing.xxs),
+            _InkChoice(
+              keyPrefix: 'placement-holder-color',
+              value: style.holderInk,
+              onChanged: (ink) => _restyle(style.copyWith(holderInk: ink)),
+            ),
+            const SizedBox(height: TicketSurSpacing.xxs),
+            Wrap(
+              spacing: TicketSurSpacing.xs,
+              children: [
+                for (final font in CustomFont.values)
+                  ChoiceChip(
+                    key: Key('placement-holder-font-${font.wireName}'),
+                    label: Text(switch (font) {
+                      CustomFont.simple => l10n.placementFontSimple,
+                      CustomFont.elegant => l10n.placementFontElegant,
+                      CustomFont.script => l10n.placementFontScript,
+                    }),
+                    selected: style.holderFont == font,
+                    onSelected: (_) =>
+                        _restyle(style.copyWith(holderFont: font)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: TicketSurSpacing.sm),
+            Text(
+              l10n.placementNumberSection,
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: TicketSurSpacing.xxs),
+            _InkChoice(
+              keyPrefix: 'placement-number-color',
+              value: style.numberInk,
+              onChanged: (ink) => _restyle(style.copyWith(numberInk: ink)),
+            ),
+          ],
           const SizedBox(height: TicketSurSpacing.sm),
           OutlinedButton.icon(
             key: const Key('placement-auto'),
@@ -1267,6 +1508,71 @@ class _TemplatePlacementPageState extends State<TemplatePlacementPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Couleur d'un texte d'invitation : Auto, Nuit, Blanc ou Or.
+class _InkChoice extends StatelessWidget {
+  const new({
+    required this.keyPrefix,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String keyPrefix;
+  final CustomInk value;
+  final ValueChanged<CustomInk> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final choices = [
+      ('auto', l10n.placementColorAuto, null, value.auto, CustomInk.autoNuit),
+      (
+        'nuit',
+        l10n.placementColorNuit,
+        CustomInk.nuit.color,
+        value == CustomInk.nuit,
+        CustomInk.nuit,
+      ),
+      (
+        'white',
+        l10n.placementColorWhite,
+        CustomInk.white.color,
+        value == CustomInk.white,
+        CustomInk.white,
+      ),
+      (
+        'gold',
+        l10n.placementColorGold,
+        CustomInk.gold.color,
+        value == CustomInk.gold,
+        CustomInk.gold,
+      ),
+    ];
+    return Wrap(
+      spacing: TicketSurSpacing.xs,
+      children: [
+        for (final (name, label, color, selected, ink) in choices)
+          ChoiceChip(
+            key: Key('$keyPrefix-$name'),
+            avatar: color == null
+                ? const Icon(Icons.auto_awesome_rounded, size: 16)
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFF9CA3AF)),
+                    ),
+                    child: const SizedBox.square(dimension: 16),
+                  ),
+            label: Text(label),
+            selected: selected,
+            // « Auto » : la couleur est choisie d'après l'image.
+            onSelected: (_) => onChanged(ink),
+          ),
+      ],
     );
   }
 }

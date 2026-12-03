@@ -929,6 +929,7 @@ class _CustomTicket extends StatelessWidget {
     final number = shown.show(TicketField.number);
     final reference = shown.show(TicketField.reference);
     final holder = shown.show(TicketField.holder);
+    final invitation = template.invitation;
     return Stack(
       children: [
         const Positioned.fill(child: ColoredBox(color: Color(0xFFE5E7EB))),
@@ -947,7 +948,11 @@ class _CustomTicket extends StatelessWidget {
                 ? const ColoredBox(color: _white)
                 : _Qr(token: widget.token!, side: geometry.qr.width),
           ),
-        if (!widget.background &&
+        // Design d'invitation (ADR 0074) : textes écrits sur l'image.
+        if (invitation && !widget.background)
+          ..._invitationTexts(context, number, reference, holder),
+        if (!invitation &&
+            !widget.background &&
             ((number && widget.number != null) ||
                 (reference && widget.reference != null) ||
                 (holder &&
@@ -966,7 +971,8 @@ class _CustomTicket extends StatelessWidget {
               ),
             ),
           ),
-        if (!widget.background &&
+        if (!invitation &&
+            !widget.background &&
             placement.holderPlaced &&
             holder &&
             widget.holderName != null)
@@ -980,6 +986,38 @@ class _CustomTicket extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+extension on _CustomTicket {
+  /// Numéro, référence et nom de l'invité d'un design d'invitation, aux
+  /// places et dans le style choisis ([customInvitationTexts]).
+  List<Widget> _invitationTexts(
+    BuildContext context,
+    bool showNumber,
+    bool showReference,
+    bool showHolder,
+  ) {
+    final l10n = context.l10n;
+    final number = showNumber ? widget.number : null;
+    final texts = customInvitationTexts(template, showNumber: number != null);
+    final name = showHolder ? widget.holderName?.trim() : null;
+    return [
+      if (number != null)
+        _slotText(
+          texts.number,
+          l10n.ticketNumber(formatTicketNumber(number)),
+          key: const Key('artwork-number'),
+        ),
+      if (widget.reference case final reference? when showReference)
+        _slotText(
+          texts.reference,
+          reference,
+          key: const Key('artwork-reference'),
+        ),
+      if (name != null && name.isNotEmpty)
+        _slotText(texts.guest, name, key: const Key('artwork-holder')),
+    ];
   }
 }
 

@@ -12819,4 +12819,78 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get printCardsHint =>
       'Coupez le long des repères. Imprimez à 100 %, sans ajuster à la page.';
+
+  @override
+  String get invitationImport => 'Importer mon design';
+
+  @override
+  String get invitationImportHint =>
+      'PNG ou JPG. Carte A6 paysage (1748 × 1240 px conseillé), carte A6 portrait (1240 × 1748 px) ou bande aux proportions d\'un ticket. Le titre, la date et le lieu sont dans votre image ; Tikéo y pose le QR, le nom de l\'invité et le numéro.';
+
+  @override
+  String get invitationImportFormatError =>
+      'Format non reconnu. Formats acceptés : carte A6 paysage (1748 × 1240 px), carte A6 portrait (1240 × 1748 px), à 6 % près et 600 px au moins sur le grand côté, ou bande aux proportions d\'un ticket.';
+
+  @override
+  String invitationImportDetected(String format) {
+    return 'Format détecté : $format. Placez le QR, le nom de l\'invité et le numéro.';
+  }
+
+  @override
+  String invitationCustomChosen(String format) {
+    return 'Mon design · $format';
+  }
+
+  @override
+  String get invitationCustomAdjust => 'Placer les éléments';
+
+  @override
+  String templatesInvitationCustom(String format) {
+    return 'Design d\'invitation importé · $format';
+  }
+
+  @override
+  String placementFormat(String format) {
+    return 'Format détecté : $format';
+  }
+
+  @override
+  String get placementInvitationHelp =>
+      'Faites glisser le QR, le numéro et le nom de l\'invité. Pincez le QR ou utilisez le curseur pour changer sa taille.';
+
+  @override
+  String get placementGuestSection => 'Nom de l\'invité';
+
+  @override
+  String get placementNumberSection => 'Numéro et référence';
+
+  @override
+  String get placementColorAuto => 'Auto';
+
+  @override
+  String get placementColorNuit => 'Nuit';
+
+  @override
+  String get placementColorWhite => 'Blanc';
+
+  @override
+  String get placementColorGold => 'Or';
+
+  @override
+  String get placementFontSimple => 'Simple';
+
+  @override
+  String get placementFontElegant => 'Élégante';
+
+  @override
+  String get placementFontScript => 'Manuscrite';
+
+  @override
+  String placementQrPrinted(String size) {
+    return 'QR imprimé : $size cm';
+  }
+
+  @override
+  String get placementMinCard =>
+      'Taille minimale atteinte : le QR doit mesurer au moins 2,5 cm à l\'impression pour rester lisible à l\'entrée.';
 }
