@@ -439,7 +439,9 @@ final class QrPlacement {
     double aspect, {
     CardSize size = CardSize.a6,
   }) {
-    if (!format.card) return minSize;
+    // Bande : 35 % du petit côté (la hauteur d'une bande horizontale, la
+    // largeur d'un design de ticket en hauteur, ADR 0076).
+    if (!format.card) return minSize * math.min(1, aspect);
     return 25 / cardPrintSizeMm(format, aspect, size: size).height;
   }
 
@@ -474,9 +476,13 @@ final class QrPlacement {
   static double maxSize(double aspect) => math.min(1, aspect);
 
   /// Placement ramené dans le ticket (taille comprise entre le minimum
-  /// [min], 35 % par défaut, et le maximum, QR entièrement visible).
-  QrPlacement clamped(double aspect, {double min = minSize}) {
-    final size = qrSize.clamp(min, maxSize(aspect));
+  /// [min], 35 % du petit côté par défaut, et le maximum, QR entièrement
+  /// visible).
+  QrPlacement clamped(double aspect, {double? min}) {
+    final size = qrSize.clamp(
+      min ?? minSizeFor(TicketFormat.band, aspect),
+      maxSize(aspect),
+    );
     final widthShare = size / aspect;
     return QrPlacement(
       qrX: qrX.clamp(0, 1 - widthShare),
@@ -563,6 +569,7 @@ QrPlacement defaultPlacement({
   int? sampleHeight,
 }) {
   final aspect = width / height;
+  final min = QrPlacement.minSizeFor(TicketFormat.band, aspect);
   double qrX;
   double qrY;
   double size;
@@ -572,15 +579,17 @@ QrPlacement defaultPlacement({
   if (square != null &&
       sampleWidth != null &&
       sampleHeight != null &&
-      share >= QrPlacement.minSize) {
+      share >= min) {
     // Petite marge à l'intérieur du carré clair.
-    size = math.max(QrPlacement.minSize, share * 0.94);
+    size = math.max(min, share * 0.94);
     final centerX = (square.x + square.side / 2) / sampleWidth;
     final centerY = (square.y + square.side / 2) / sampleHeight;
     qrX = centerX - size / aspect / 2;
     qrY = centerY - size / 2;
   } else {
-    size = math.min(0.6, QrPlacement.maxSize(aspect));
+    // 60 % de la hauteur d'une bande, 60 % de la largeur d'un design en
+    // hauteur.
+    size = 0.6 * QrPlacement.maxSize(aspect);
     qrX = 0.875 - size / aspect / 2;
     qrY = (1 - size) / 2;
   }

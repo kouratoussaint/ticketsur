@@ -4,6 +4,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 ## [Non publié]
 
+### Modifié (ADR 0076)
+- **Plus aucune image de 2,4 × 1 imposée** : dans une catégorie d'invitations, tous les boutons d'import (y compris celui des thèmes de tickets) mènent à l'import libre (A6, A5, A4 ou bande). Un design de ticket accepte aussi des proportions de 1:4 à 4:1 (carré, en hauteur…). Son QR occupe au moins 35 % du petit côté, et la bande horizontale reste conseillée. Migration 8100.
+
 ### Modifié (ADR 0075)
 - **Design d'invitation importé de toute taille** : une image de n'importe quelles proportions (de 1:4 à 4:1, 400 px au moins) est acceptée. Le promoteur choisit la taille à l'impression — A6 (4 par feuille), A5 (2), A4 (1), ou bande comme un ticket pour une image allongée. L'image est imprimée sans être déformée, à la taille affichée. Le QR garde au moins 2,5 cm, et l'app avertit si l'image manque de netteté pour la taille choisie. Migration 8000.
 

@@ -444,6 +444,12 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
   };
 
   Future<void> _import(TicketArt art, TicketCategory category) async {
+    // Une catégorie d'invitations importe toujours un design d'invitation
+    // (proportions libres, taille à l'impression, ADR 0075).
+    if (category.isInvitation) {
+      await _importInvitation(art, category);
+      return;
+    }
     final toaster = Toaster.of(context);
     final l10n = context.l10n;
     final picked = await ref.read(templateImagePickerProvider)();
@@ -459,8 +465,8 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
       toaster.error(templateFailureText(l10n, TemplateFailure.imageFormat));
       return;
     }
-    final aspect = analyzed.width / analyzed.height;
-    if (aspect < 1.5 || aspect > 4) {
+    // Proportions libres de 1:4 à 4:1 (ADR 0076).
+    if (!importableImage(analyzed.width, analyzed.height)) {
       toaster.error(
         templateFailureText(l10n, TemplateFailure.imageFormat),
         key: const Key('template-import-error'),
@@ -477,7 +483,10 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
     final found =
         analyzed.lightSquare != null &&
         analyzed.lightSquare!.side / analyzed.sampleHeight >=
-            QrPlacement.minSize;
+            QrPlacement.minSizeFor(
+              TicketFormat.band,
+              analyzed.width / analyzed.height,
+            );
     final custom = CustomTemplate(
       width: analyzed.width,
       height: analyzed.height,
@@ -568,6 +577,7 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
       _selected = custom;
       _mimeType = picked.mimeType;
       _luma = analyzed.luma;
+      _invitationDesigns = true;
     });
     toaster.info(
       l10n.invitationImportDetected(printName(l10n, format, CardSize.a6)),
@@ -949,7 +959,12 @@ class _TemplateEditorPageState extends ConsumerState<TemplateEditorPage> {
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: TicketSurSpacing.xxs),
-            Text(l10n.templateImportHint, style: theme.textTheme.bodySmall),
+            Text(
+              category.isInvitation
+                  ? l10n.invitationImportHint
+                  : l10n.templateImportHint,
+              style: theme.textTheme.bodySmall,
+            ),
             const SizedBox(height: TicketSurSpacing.xs),
             OutlinedButton.icon(
               key: const Key('template-import'),

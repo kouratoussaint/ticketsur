@@ -138,6 +138,30 @@ void main() {
       );
     });
 
+    test('design de ticket : QR de 35 % du petit côté (ADR 0076)', () {
+      // Bande horizontale : 35 % de la hauteur, comme avant.
+      expect(QrPlacement.minSizeFor(TicketFormat.band, 2.4), 0.35);
+      // Carré : 35 % du côté ; en hauteur (1:2) : 35 % de la largeur.
+      expect(QrPlacement.minSizeFor(TicketFormat.band, 1), 0.35);
+      expect(
+        QrPlacement.minSizeFor(TicketFormat.band, 0.5),
+        closeTo(0.175, 1e-9),
+      );
+      // Le placement proposé reste dans l'image, au minimum ou plus.
+      for (final (width, height) in [(800, 1600), (1200, 1200), (400, 1600)]) {
+        final placement = defaultPlacement(width: width, height: height);
+        final aspect = width / height;
+        expect(
+          placement.qrSize,
+          greaterThanOrEqualTo(
+            QrPlacement.minSizeFor(TicketFormat.band, aspect) - 1e-9,
+          ),
+        );
+        expect(placement.qrX + placement.qrSize / aspect, lessThanOrEqualTo(1));
+        expect(placement.qrY + placement.qrSize, lessThanOrEqualTo(1));
+      }
+    });
+
     test('feuilles : 4 cartes A6, 2 A5, 1 A4 par feuille', () {
       expect(
         cardSheetCount([
@@ -524,6 +548,7 @@ void main() {
       required ({int width, int height}) image,
       Map<String, TicketTemplate> saved = const {},
       int luma = 230,
+      String categoryId = 'inv',
     }) async {
       tester.view.physicalSize = const Size(1080, 4000);
       tester.view.devicePixelRatio = 2.75;
@@ -593,7 +618,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(entry);
       await tester.pumpAndSettle();
-      final category = find.byKey(const Key('templates-category-inv'));
+      final category = find.byKey(Key('templates-category-$categoryId'));
       await tester.ensureVisible(category);
       await tester.pumpAndSettle();
       await tester.tap(category);
@@ -795,6 +820,62 @@ void main() {
       expect(saved.format, TicketFormat.cardLandscape);
       // QR au moins 2,5 cm sur 21 cm de haut.
       expect(saved.placement.qrSize * 210, greaterThanOrEqualTo(25 - 1e-6));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('invitation sur un thème de ticket : import libre aussi', (
+      tester,
+    ) async {
+      // Catégorie d'invitations ouverte sur les thèmes (thème enregistré) :
+      // « Importer un design » ne demande plus une bande de 2,4 × 1.
+      await openEditor(
+        tester,
+        image: (width: 1000, height: 1000),
+        saved: {'inv': const BuiltinTemplate(4)},
+      );
+      expect(find.byKey(const Key('template-theme-4')), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('template-import')));
+      expect(find.byKey(const Key('template-import-error')), findsNothing);
+      expect(find.byKey(const Key('placement-print-a5')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('placement-done')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('invitation-custom-chosen')))
+            .data,
+        'Mon design · A6 paysage',
+      );
+      // Le message « Taille proposée » couvre le bas de l'écran un moment.
+      await tester.pump(const Duration(seconds: 6));
+      await tapVisible(tester, find.byKey(const Key('template-save')));
+      expect(templates.calls, ['upload', 'save inv custom a6_landscape']);
+    });
+
+    testWidgets('design de ticket carré ou en hauteur accepté', (tester) async {
+      await openEditor(
+        tester,
+        image: (width: 800, height: 1600),
+        categoryId: 'std',
+      );
+      await tapVisible(tester, find.byKey(const Key('template-import')));
+      expect(find.byKey(const Key('template-import-error')), findsNothing);
+      expect(find.byKey(const Key('placement')), findsOneWidget);
+      // Pas de taille à l'impression pour un ticket (2 à 8 par feuille).
+      expect(find.byKey(const Key('placement-print-a6')), findsNothing);
+      final slider = find.byKey(const Key('placement-qr-size'));
+      await tester.ensureVisible(slider);
+      await tester.pumpAndSettle();
+      await tester.drag(slider, const Offset(-2000, 0));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('placement-min-message')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('placement-done')));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('template-save')));
+      expect(templates.calls, ['upload', 'save std custom']);
+      final saved = templates.templates['std']! as CustomTemplate;
+      // 35 % de la largeur : 0,175 de la hauteur.
+      expect(saved.placement.qrSize, closeTo(0.175, 1e-9));
+      expect(saved.format, TicketFormat.band);
       expect(tester.takeException(), isNull);
     });
   });

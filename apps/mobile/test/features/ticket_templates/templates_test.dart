@@ -758,7 +758,8 @@ void main() {
       );
     });
 
-    testWidgets('design aux mauvaises proportions refusé', (tester) async {
+    testWidgets('design aux proportions extrêmes refusé', (tester) async {
+      // Proportions libres de 1:4 à 4:1 (ADR 0076) : 5:1 est refusé.
       await openTemplates(
         tester,
         extra: [
@@ -768,7 +769,7 @@ void main() {
           ),
           templateImageAnalyzerProvider.overrideWithValue(
             (_) async => (
-              width: 1000,
+              width: 5000,
               height: 1000,
               lightSquare: null,
               sampleWidth: 240,
@@ -919,6 +920,17 @@ void main() {
       await tester.tap(find.byKey(const Key('templates-category-c1')));
       await tester.pumpAndSettle();
       final reset = find.byKey(const Key('template-reset'));
+      // L'éditeur est une liste paresseuse : défiler jusqu'au bouton.
+      await tester.scrollUntilVisible(
+        reset,
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('template-editor')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       await tester.ensureVisible(reset);
       await tester.pumpAndSettle();
       await tester.tap(reset);
