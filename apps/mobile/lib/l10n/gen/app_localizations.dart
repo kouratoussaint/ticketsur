@@ -7293,7 +7293,7 @@ abstract class AppLocalizations {
   /// No description provided for @templateImportHint.
   ///
   /// In fr, this message translates to:
-  /// **'Image JPG ou PNG à plat, en bande horizontale (environ 2,4 × 1), avec un espace libre pour le QR.'**
+  /// **'Image JPG ou PNG aux proportions de votre choix (de 1:4 à 4:1, 400 px au moins sur le grand côté). Une bande horizontale d\'environ 2,4 × 1 s\'imprime le mieux. Prévoyez un espace libre pour le QR.'**
   String get templateImportHint;
 
   /// No description provided for @templateImport.
@@ -7335,7 +7335,7 @@ abstract class AppLocalizations {
   /// No description provided for @templateErrorQrTooSmall.
   ///
   /// In fr, this message translates to:
-  /// **'Le QR doit occuper au moins 35 % de la hauteur du ticket.'**
+  /// **'Le QR doit occuper au moins 35 % du petit côté du ticket.'**
   String get templateErrorQrTooSmall;
 
   /// No description provided for @templateErrorImage.
@@ -7353,7 +7353,7 @@ abstract class AppLocalizations {
   /// No description provided for @templateErrorFormat.
   ///
   /// In fr, this message translates to:
-  /// **'Format attendu : une image en bande horizontale (environ 2,4 × 1).'**
+  /// **'Image refusée : il faut des proportions entre 1:4 et 4:1 et au moins 400 px sur le grand côté.'**
   String get templateErrorFormat;
 
   /// No description provided for @templateErrorLocked.
@@ -7401,7 +7401,7 @@ abstract class AppLocalizations {
   /// No description provided for @placementMinReached.
   ///
   /// In fr, this message translates to:
-  /// **'Taille minimale atteinte : le QR doit occuper au moins 35 % de la hauteur du ticket pour rester lisible à l\'entrée.'**
+  /// **'Taille minimale atteinte : le QR doit occuper au moins 35 % du petit côté du ticket pour rester lisible à l\'entrée.'**
   String get placementMinReached;
 
   /// No description provided for @placementAuto.

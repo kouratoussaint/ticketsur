@@ -4467,7 +4467,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get templateImportHint =>
-      'Image JPG ou PNG à plat, en bande horizontale (environ 2,4 × 1), avec un espace libre pour le QR.';
+      'Image JPG ou PNG aux proportions de votre choix (de 1:4 à 4:1, 400 px au moins sur le grand côté). Une bande horizontale d\'environ 2,4 × 1 s\'imprime le mieux. Prévoyez un espace libre pour le QR.';
 
   @override
   String get templateImport => 'Importer mon design';
@@ -4489,7 +4489,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get templateErrorQrTooSmall =>
-      'Le QR doit occuper au moins 35 % de la hauteur du ticket.';
+      'Le QR doit occuper au moins 35 % du petit côté du ticket.';
 
   @override
   String get templateErrorImage =>
@@ -4500,7 +4500,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get templateErrorFormat =>
-      'Format attendu : une image en bande horizontale (environ 2,4 × 1).';
+      'Image refusée : il faut des proportions entre 1:4 et 4:1 et au moins 400 px sur le grand côté.';
 
   @override
   String get templateErrorLocked =>
@@ -4530,7 +4530,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get placementMinReached =>
-      'Taille minimale atteinte : le QR doit occuper au moins 35 % de la hauteur du ticket pour rester lisible à l\'entrée.';
+      'Taille minimale atteinte : le QR doit occuper au moins 35 % du petit côté du ticket pour rester lisible à l\'entrée.';
 
   @override
   String get placementAuto => 'Placement automatique';

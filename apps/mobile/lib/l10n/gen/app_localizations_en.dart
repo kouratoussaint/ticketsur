@@ -4439,7 +4439,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templateImportHint =>
-      'Flat JPG or PNG image, as a horizontal strip (about 2.4 × 1), with free space for the QR.';
+      'JPG or PNG image in the proportions you like (1:4 to 4:1, at least 400 px on the long side). A horizontal strip of about 2.4 × 1 prints best. Leave free space for the QR.';
 
   @override
   String get templateImport => 'Import my design';
@@ -4461,7 +4461,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templateErrorQrTooSmall =>
-      'The QR must take up at least 35% of the ticket\'s height.';
+      'The QR must take up at least 35% of the ticket\'s shorter side.';
 
   @override
   String get templateErrorImage => 'Image not found: import it again.';
@@ -4471,7 +4471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templateErrorFormat =>
-      'Expected format: an image as a horizontal strip (about 2.4 × 1).';
+      'Image refused: it needs proportions between 1:4 and 4:1 and at least 400 px on the long side.';
 
   @override
   String get templateErrorLocked =>
@@ -4501,7 +4501,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placementMinReached =>
-      'Minimum size reached: the QR must take up at least 35% of the ticket\'s height to stay readable at the entrance.';
+      'Minimum size reached: the QR must take up at least 35% of the ticket\'s shorter side to stay readable at the entrance.';
 
   @override
   String get placementAuto => 'Automatic placement';

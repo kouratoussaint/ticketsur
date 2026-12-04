@@ -76,6 +76,7 @@ begin;
 \ir ../sql/99_invitation_templates.sql
 \ir ../sql/99_invitation_custom_design.sql
 \ir ../sql/99_invitation_free_size.sql
+\ir ../sql/99_ticket_design_free_size.sql
 \ir ../sql/99_safeupdate.sql
 rollback;
 
